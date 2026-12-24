@@ -55,4 +55,13 @@ R={}
 def add(k,*a,**kw):
     R[k]=line(*a,**kw);p=np.array(R[k]);print(k,len(p),'長',round(np.hypot(*np.diff(p,axis=0).T).sum()),p[0],p[-1])
 exec(open(sys.path[0]+'/north_list.py').read())
+# 分隔道兩側取平均後，頭尾或接合處會留下短折返：轉角超過約 100° 且有一側短於 22 m 就拿掉
+def unfold(p):
+    p=list(p);i=1
+    while 0<i<len(p)-1:
+        a=(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);b=(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);la,lb=math.hypot(*a),math.hypot(*b)
+        if min(la,lb)<.05 or (a[0]*b[0]+a[1]*b[1])/(la*lb)<-.2 and min(la,lb)<22: p.pop(i+1 if i+1==len(p)-1 and lb<=la else i);i=max(1,i-1)
+        else: i+=1
+    return p
+R={k:unfold(v) for k,v in R.items()}
 json.dump(R,open(S+'/osm/north_roads.json','w'),ensure_ascii=False,separators=(',',':'))
