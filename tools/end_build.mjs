@@ -36,7 +36,11 @@ function clip(kind,a,b){
   if(kind==='or')c.AddPaths([...a,...b].map(turn),C.PolyType.ptSubject,true);
   else{
     // 開孔略微越過中線，外框的中線邊才會真的被切開。
-    const past=b.map(r=>r.map(([q,h])=>[abs(q)<1e-6?-.02:q,h]));
+    // 用加點的方式越過，斜線與中線的交點才不會偏移而露縫。
+    const past=b.map(r=>r.flatMap(([q,h],i)=>{
+      const on=j=>abs(r[(j+r.length)%r.length][0])<1e-6;if(!on(i))return [[q,h]];
+      const a=on(i-1),z=on(i+1),out=[-.02,h];return a&&z?[out]:a?[out,[0,h]]:z?[[0,h],out]:[[0,h]];
+    }));
     c.AddPaths(a.map(io),C.PolyType.ptSubject,true);c.AddPaths(past.map(turn),C.PolyType.ptClip,true);
   }
   const out=new C.Paths(),T=C.ClipType,F=C.PolyFillType;
@@ -115,7 +119,7 @@ function build(c,name,f){
     const surf=o.off===undefined?base.point:(q,h)=>{const v=base.point(q,h);return {p:kit.lift(v,off(q,h)),n:v.n}};
     const guard=[],taken=[];
     if(!far)for(const g of o.folds||[]){
-      const path=thin(outline(g.l,false,.006),hi?.0009:.003,hi?g.step??.04:.12,false),rows=hi?g.rows??[-.022,-.010,-.003,.004,.013]:[-.022,.006];
+      const path=thin(outline(g.l,false,.006),hi?.0009:.003,hi?min(g.step??.04,.018):.12,false),rows=hi?g.rows??[-.022,-.010,-.003,.004,.013]:[-.022,.006];
       const shifted=rows.map(x=>kit.shift(path,x));
       for(const r of shifted)for(const i of [0,path.length-1])if(abs(path[i][0])<1e-6)r[i][0]=0;
       const free=(q,h)=>{const x=max(q,.004);if(!isIn(rings,x,h))return false;for(const r of [...rings,...taken])for(let i=0;i<r.length;i++){
@@ -237,8 +241,8 @@ function build(c,name,f){
       if(!far)kit.ribbon(mat(o.k||'dark'),skin,L(o.groove,false),lod(o.w??.0055,max(.008,o.w??0),0),{off:hi?o.off??-.0015:up(0,1)});
     }else if(o.reflector){
       const ref=L(o.reflector.map(([q,h,r=.004])=>[q,h,r]),true,{longest:lod(.035,.2,.5)}),[u,v]=size(ref),dist=depthIn(ref),mid=ref.reduce((s,p)=>[s[0]+p[0]/ref.length,s[1]+p[1]/ref.length],[0,0]);
-      region(hi?(q,h)=>[u(q),v(h),0,21]:[.30,.006,.009,3],[ref],{off:hi?(q,h)=>.004+.0018*sat(dist(q,h)/.01):up(0),tol:.003,seeds:[...ref.filter((_,i)=>i%2).map(p=>[mix(p[0],mid[0],.55),mix(p[1],mid[1],.55)]),mid]});
-      if(hi)kit.sweep(mat('dark'),skin,ref,[[0,-.004,-.6],[-.002,.003,-.9]]);
+      region(hi?(q,h)=>[u(q),v(h),0,21]:[.30,.006,.009,3],[ref],{off:hi?(q,h)=>.0095+.0018*sat(dist(q,h)/.01):up(0),tol:hi?.0012:.003,seeds:[...ref.filter((_,i)=>i%2).map(p=>[mix(p[0],mid[0],.55),mix(p[1],mid[1],.55)]),mid]});
+      if(hi)kit.sweep(mat('dark'),skin,ref,[[0,-.0095,-.6],[-.002,.003,-.9]]);
     }else if(o.sensor){
       if(hi)for(const [q,h] of o.sensor)for(const [k,r,y] of [[mat('grey'),.0112,.001],[mat(o.k||'paint'),.0092,.0016]])region(k,[kit.disc(q,h,r,12)],{off:y,tol:.01});
     }else if(o.pipe){
@@ -254,7 +258,9 @@ function build(c,name,f){
       if(!far)for(const q of o.fins)kit.panel(mat(o.k||'dark'),skin,[L([[q-.006,o.h[0],0],[q+.006,o.h[0],0],[q+.004,o.h[1],0],[q-.004,o.h[1],0]])],{off:o.off??.018});
     }else if(o.badge){
       const [q0,q1,h0,h1]=o.badge;
-      if(!far)kit.decal(skin,(u,v)=>[mix(q0,q1,u),(h0+h1)/2+(v-.5)*abs(q1-q0)*(o.tall??.62)+(o.rise??0)*(u-.5)],(u,v)=>[u,v,31,16],up(.004));
+      // 貼圖格為 6:1、字置中；照實車車標的字高約 3 公分、字形略寬。
+      const mid=(q0+q1)/2,w=(o.w??.31)*Math.sign(q1-q0);
+      if(!far)kit.decal(skin,(u,v)=>[mid+w*(u-.5),(h0+h1)/2+(v-.5)*(o.tall??.050)+(o.rise??0)*(u-.5)],(u,v)=>[u,v,31,16],up(.0065),24);
     }
   }
   if(f.glass)rearGlass(c,f,mat,ring,L);

@@ -33,5 +33,5 @@ export const camry8={
       {seam:F.fender,side:1},{sensor:[[1.03,.50]]}],
     plate:.44,crest:[.665,.074,.054]},
   hoodSeam:{low:[[0,.816],[.214,.806],[.45,.800],[.665,.800],[.80,.814],[.905,.824],[.973,.845]],plan:[[0,1.30],[.45,1.30],[.64,1.32],[.78,1.42]]},
-  extra(c){if(!c.kit.far){const z=c.skins.rear.point(0,.925).p[2];c.label(31,0,.925,z-.004,.46,.050,-1)}}
+  extra(c){if(!c.kit.far){const z=c.skins.rear.point(0,.917).p[2];c.label(31,0,.917,z-.007,.40,.042,-1)}}
 };

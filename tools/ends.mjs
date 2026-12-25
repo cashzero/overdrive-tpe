@@ -10,7 +10,7 @@ export const sides=[-1,1];
 
 export function endKit({hi,far,mesh}){
   const lod=(a,b,c)=>hi?a:far?c:b;
-  const fit={tol:lod(.0011,.0032,.016),bend:lod(.17,.34,1.1),least:lod(.011,.032,.12),longest:lod(.3,.42,.9)};
+  const fit={tol:lod(.0011,.0032,.016),bend:lod(.045,.34,1.1),least:lod(.006,.032,.12),longest:lod(.3,.42,.9)};
   const slack=lod(.0007,.0022,.011);
   // 貼在外皮上的零件離表面的高度，需大於該層的取樣誤差。
   const up=(k,n=0)=>lod(k,.0075+n*.004,.02+n*.006);
@@ -130,8 +130,8 @@ export function endKit({hi,far,mesh}){
   // 板件縫。36 mm 寬的帶子帶橫向座標，縫寬由 shader 濾波；近、遠景用窄黑線。
   const seam=(skin,pts,o={})=>{
     if(far)return;
-    const path=line(pts,{closed:false,slack:.8,longest:hi?o.longest??.12:.12});
-    if(hi)ribbon((u,v)=>[v,o.side??0,0,24],skin,path,.036,{across:2,off:o.off??.0035,only:o.only});
+    const path=line(pts,{closed:false,slack:.8,longest:hi?o.longest??.045:.12});
+    if(hi)ribbon((u,v)=>[v,o.side??0,0,24],skin,path,.036,{across:2,off:o.off??.0050,only:o.only});
     else ribbon([.02,.022,.026,3],skin,path,.008,{off:up(0)+(o.lift??0),only:o.only});
   };
   // 沿折線排成平行的點列，讓折痕清楚又不必整片加密。

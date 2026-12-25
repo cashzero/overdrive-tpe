@@ -126,7 +126,7 @@ export function inset(poly,d){
 }
 
 // 只在曲率需要的地方加點的 Delaunay 三角網。surf(q,h) 回傳 {p,n}。
-export function tessellate(loops,surf,{tol=.0012,bend=.16,least=.012,limit=2600,seeds=[],quiet=()=>false,guard=[],longest=.34}={}){
+export function tessellate(loops,surf,{tol=.0012,bend=.16,least=.012,limit=6000,seeds=[],quiet=()=>false,guard=[],longest=.34}={}){
   // guard 內的邊已有相鄰面共用，任何點都不可落進邊的直徑圓，否則邊會被切開而露縫。
   const spans=guard.flatMap(l=>l.slice(1).map((b,i)=>{const a=l[i];return [(a[0]+b[0])/2,(a[1]+b[1])/2,hypot(b[0]-a[0],b[1]-a[1])/2*1.02]}));
   const free=(q,h)=>spans.every(([x,y,r])=>hypot(q-x,h-y)>r);
@@ -288,6 +288,8 @@ export function wrapSkin({end,start,depth,power,width,deck,top,press=()=>0,roll,
     const a=place(q+e,h),b=place(q-e,h),c=place(q,hi),d=place(q,lo);
     const u=a.map((v,i)=>v-b[i]),v=c.map((v,i)=>v-d[i]);
     let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    // 對稱折線在中線有轉折，橫向分量在 6 公分內平順歸零，反光才不會出現直紋。
+    if(q<.06)n[0]*=smooth(q/.06);
     const l=hypot(...n)*end;
     return {p,n:n.map(x=>x/l)};
   };

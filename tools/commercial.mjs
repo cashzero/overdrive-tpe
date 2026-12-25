@@ -14,6 +14,10 @@ const sides=[-1,1],paint=0,chrome=2,head=4,tail=5,turn=8,alloy=9,gun=10,rubber=1
 const black=[.006,.008,.011,3],clad=[.027,.031,.036,3],white=[.73,.76,.79,3],silver=[.41,.44,.46,3];
 const jade=[.008,.248,.252,3],navy=[.007,.063,.119,3],gold=[.86,.39,.012,3],red=[.29,.004,.009,3];
 
+const strokes={
+  F:[[[1,1],[0,1],[0,0]],[[0,.52],[.8,.52]]],U:[[[0,1],[0,.12],[.14,0],[.86,0],[1,.12],[1,1]]],S:[[[1,1],[.1,1],[0,.9],[0,.6],[.1,.5],[.9,.5],[1,.4],[1,.1],[.9,0],[0,0]]],
+  O:[[[.14,1],[.86,1],[1,.86],[1,.14],[.86,0],[.14,0],[0,.14],[0,.86],[.14,1]]],H:[[[0,0],[0,1]],[[1,0],[1,1]],[[0,.5],[1,.5]]],I:[[[.5,0],[.5,1]]],N:[[[0,0],[0,1],[1,0],[1,1]]]
+};strokes[5]=[[[1,1],[0,1],[0,.55],[.9,.55],[1,.44],[1,.1],[.9,0],[0,0]]];strokes[0]=strokes.O;
 export function commercial({id,d,hi,far,mesh,busSign,patch,line,box,oval,label,plate}){
   const {hx:X,hz:Z,hy:Y,r:R,wh,heavy}=d;
   const bus=id==='bus',van=id==='jspace',town=id==='townace',hino=id==='hino500',canter=id==='canter';
@@ -142,6 +146,10 @@ export function commercial({id,d,hi,far,mesh,busSign,patch,line,box,oval,label,p
     label(6,0,y,z+end*.011,w,h,end);
   };
   if(cab.logo)badge(...cab.logo);
+  // 車頭字樣：以立體筆畫貼著面板排字，由觀看者左側往右。
+  if(!far)for(const {t,x,y,w,h,gap,k} of cab.letters??[])[...t].forEach((ch,i)=>{
+    for(const path of strokes[ch])line({chrome,gun,redtext:[.42,.006,.010,3]}[k],h*.17,path.map(([u,v])=>face(x+i*(w+gap)+u*w,y+v*h,.006)));
+  });
   plate(1,cab.plate,front(cab.plate,0)+.012);
   if(tailEnd){if(tailEnd.logo)badge(...tailEnd.logo,-1);plate(-1,tailEnd.plate,tailAt(tailEnd.plate,0)-.012)}
   if(!far&&heavy&&!bus)for(const s of sides){

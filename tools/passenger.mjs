@@ -133,7 +133,7 @@ export function passenger(ctx){
     +(noseProfile?.014*bell((abs(u)-.533-.124*(Z-z))/.073)*bell((z-F-.68)/.516)*sat((Z-z)/.188):0)
     +(benz?.016*bell((abs(u)-.374-.051*(Z-z))/.054)*bell((z-F-.661)/.513)*sat((Z-z)/.246):0));
   const trim=(suv||shape?.clad)&&!spec?.paintArch?clad:paint;
-  const cut=spec&&{deck:[-(spec.rear.deckTo??spec.rear.lid),spec.front.deckTo??spec.front.lid],foot:(z,a)=>z<0&&a<0?spec.rear.foot(9):z>0&&a>0?spec.front.foot(9):spec.sill??low,sill:spec.sill,skirt:spec.skirt,
+  const cut=spec&&{deck:[-(spec.rear.deckTo??spec.rear.lid),spec.front.deckTo??spec.front.lid],foot:(z,a)=>z<0&&a<0?spec.rear.archFoot??spec.rear.foot(9):z>0&&a>0?spec.front.foot(9):spec.sill??low,sill:spec.sill,skirt:spec.skirt,
     // 掀背與休旅的腰線往車尾漸漸修圓，與車尾外皮接續，反光才不會切成一塊。
     waist:spec.rear.tall&&(z=>{const t=sat((-z-.2)/.6);return t*t*(3-2*t)})};
   const {body,face,crown,cabin,edge,arch,rail,waistNormal}=shell({cut,lean:spec?.lean,d,patch,lod,sections:stations,belt,roof,floor,width,bend,ridge,low,lip,
