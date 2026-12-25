@@ -303,7 +303,10 @@ export function ends(spec,g){
     for(let i=1,m=joinRows(spec.rear);i<m;i++)top.push([-a,mix(belt(-a),arch(-a),i/m)]);
     const surf={joins:[b,-a],point:(z,y)=>{
       const e=.003,x=width0(z,y),p=(width0(z+e,y)-width0(z-e,y))/(2*e),q=(width0(z,y+e)-width0(z,y-e))/(2*e),l=hypot(1,p,q);
-      return {p:[x,y,z],n:[1/l,-q/l,-p/l]};
+      const n=[1/l,-q/l,-p/l],k=g.waist?g.waist(z)*sat(1-(belt(z)-y)/.02):0;
+      if(!k)return {p:[x,y,z],n};
+      const w=g.waistNormal(z),r=n.map((v,i)=>mix(v,w[i],k)),m=hypot(...r);
+      return {p:[x,y,z],n:r.map(v=>v/m)};
     }};
     // 腰線附近用順著折線的格子，折痕才不會被三角網切成鋸齒。
     const folds=[],rows=lod([-.055,-.028,-.011,-.0025,.0025,.011,.026],[-.03,0,.022],[0]);

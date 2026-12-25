@@ -133,8 +133,10 @@ export function passenger(ctx){
     +(noseProfile?.014*bell((abs(u)-.533-.124*(Z-z))/.073)*bell((z-F-.68)/.516)*sat((Z-z)/.188):0)
     +(benz?.016*bell((abs(u)-.374-.051*(Z-z))/.054)*bell((z-F-.661)/.513)*sat((Z-z)/.246):0));
   const trim=(suv||shape?.clad)&&!spec?.paintArch?clad:paint;
-  const cut=spec&&{deck:[-(spec.rear.deckTo??spec.rear.lid),spec.front.deckTo??spec.front.lid],foot:(z,a)=>z<0&&a<0?spec.rear.foot(9):z>0&&a>0?spec.front.foot(9):spec.sill??low,sill:spec.sill,skirt:spec.skirt};
-  const {body,face,crown,cabin,edge,arch,rail}=shell({cut,lean:spec?.lean,d,patch,lod,sections:stations,belt,roof,floor,width,bend,ridge,low,lip,
+  const cut=spec&&{deck:[-(spec.rear.deckTo??spec.rear.lid),spec.front.deckTo??spec.front.lid],foot:(z,a)=>z<0&&a<0?spec.rear.foot(9):z>0&&a>0?spec.front.foot(9):spec.sill??low,sill:spec.sill,skirt:spec.skirt,
+    // 掀背與休旅的腰線往車尾漸漸修圓，與車尾外皮接續，反光才不會切成一塊。
+    waist:spec.rear.tall&&(z=>{const t=sat((-z-.2)/.6);return t*t*(3-2*t)})};
+  const {body,face,crown,cabin,edge,arch,rail,waistNormal}=shell({cut,lean:spec?.lean,d,patch,lod,sections:stations,belt,roof,floor,width,bend,ridge,low,lip,
     sculptFront:!!noseProfile||wish||camry,trim,archWidth:spec?.arch??(suv?.049:.019),skirtHeight:suv||shape?.clad?.142:.081,incline,railLimits:[-Z,Z],
     square:id==='rav4'&&!shape,archPow:spec?.archPow,
     lowerTrim(s,dir,body){
@@ -416,7 +418,7 @@ export function passenger(ctx){
     }
   }
   if(spec){
-    spec.draw({...ctx,line,...ends(spec,{creases:pressed.map(o=>o.y),d,hi,far,mesh:ctx.mesh,width0,belt,roof,rail,edge,ridge,floor,arch,lip,incline,probe:ctx.probe}),
+    spec.draw({...ctx,line,...ends(spec,{creases:pressed.map(o=>o.y),d,hi,far,mesh:ctx.mesh,width0,belt,roof,rail,edge,ridge,floor,arch,lip,incline,waistNormal,waist:cut.waist,probe:ctx.probe}),
       d,X,Y,Z,R,low,lip,wh,body,belt,floor,arch,rail,edge,crown,cabin,width,width0,windowMat,
       // 以垂直軸轉 180 度，車頭用的徽章零件可直接用在車尾。
       turned:z0=>(k,n,m,f,dir)=>patch(k,n,m,(u,v)=>{const p=f(u,v);return [-p[0],p[1],2*z0-p[2]]},[-dir[0],dir[1],-dir[2]])});

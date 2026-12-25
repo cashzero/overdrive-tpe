@@ -30,6 +30,18 @@ export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,wi
     const x=rail(z)+h*(1-t)*(incline+lean(z)+.147*t),y=belt(z)+t*h;
     return [s*(x+o),y,bend(z,x,y)];
   };
+  const cabinNormal=(z,t)=>{
+    const e=.002,lo=min(t,1-e),a=cabin(1,z+e,t),b=cabin(1,z-e,t),c=cabin(1,z,lo+e),f=cabin(1,z,lo);
+    const [p,q,r]=[0,1,2].map(i=>a[i]-b[i]),[x,y,w]=[0,1,2].map(i=>c[i]-f[i]);
+    const n=[y*r-w*q,w*p-x*r,x*q-y*p],l=Math.hypot(...n)*(n[0]<0?-1:1);
+    return edge(z)>.004?n.map(i=>i/l):[1,0,0];
+  };
+  // 腰線折角兩側共用的法線：座艙側面與車門側面的平均。
+  const waistNormal=z=>{
+    const e=.003,y=belt(z),p=(width(z+e,y)-width(z-e,y))/(2*e),q=(width(z,y)-width(z,y-2*e))/(2*e),l=Math.hypot(1,p,q);
+    const n=cabinNormal(z,0),r=[n[0]+1/l,n[1]-q/l,n[2]-p/l],m=Math.hypot(...r);
+    return r.map(i=>i/m);
+  };
   const crown=(z,u,o=0)=>{
     const x=rail(z)*u,shoulder=belt(z)+edge(z);
     const y=mix(roof(z),shoulder,u*u)+ridge(z,u);
@@ -79,7 +91,10 @@ export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,wi
       const z=mix(back,front,u),y=cut?.sill?mix(cut.sill,cut.skirt(z),v):low+v*(skirtHeight-.025*u);
       return body(s,z,y,.012);
     },dir);
-    patch(paint,rails.length-1,cut?lod(4,2,1):lod(6,3,2),(u,v)=>cabin(s,sample(u,rails),v),dir);
+    patch(paint,rails.length-1,cut?lod(4,2,1):lod(6,3,2),(u,v)=>cabin(s,sample(u,rails),v),dir,cut?.waist&&((u,v)=>{
+      const z=sample(u,rails),n=cabinNormal(z,v),k=v<1e-6?cut.waist(z):0,b=k?waistNormal(z):n,r=n.map((x,i)=>mix(x,b[i],k)),l=Math.hypot(...r);
+      return [s*r[0]/l,r[1]/l,r[2]/l];
+    }));
     lowerTrim?.(s,dir,body);
   }
   underbody();
@@ -95,5 +110,5 @@ export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,wi
     },[0,0,s]);
   }
 
-  return {body,face,cabin,edge,crown,arch,rail};
+  return {body,face,cabin,edge,crown,arch,rail,waistNormal};
 }
