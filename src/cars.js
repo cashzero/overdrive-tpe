@@ -53,7 +53,7 @@ const CAR_PANEL=`
    float roll=.24*smoothstep(.44,.91,position.y)-.042;
    objectNormal.y+=side*roll*(1.-smoothstep(1.02,1.32,position.y));
  }`;
-const CARF=`varying vec4 vM;varying vec3 vLp;varying float vWh;uniform vec3 uP1,uP2;uniform vec4 uLt;uniform vec2 uTn;uniform samplerCube uCube;uniform float uCubeK,uDirt;uniform sampler2D uLabels,uPlate;flat varying float vPv;float cK,cCoat,cCoatR,cR,cMt;vec3 cE;
+const CARF=`varying vec4 vM;varying vec3 vLp;varying float vWh;uniform vec3 uP1,uP2;uniform vec4 uLt;uniform vec2 uTn;uniform samplerCube uCube;uniform float uCubeK,uDirt;uniform sampler2D uLabels,uPlate;flat varying float vPv;float cK,cCoat,cCoatR,cR,cMt,cH;vec3 cE;
 bool isC(float a){return abs(cK-a)<.24;}
 // The opaque body under each window stays closed for shadows and depth.
 // Trace the view ray inside a small cabin in vehicle coordinates so headrests,
@@ -126,7 +126,7 @@ vec3 cabinTint(){
   float fade=1.-smoothstep(19.,38.,length(vCabRay));
   return mix(vec3(.011,.022,.029),tint,fade);
 }
-void carM(inout vec3 col){cK=vM.a;cCoat=0.;cCoatR=.18;cR=.6;cMt=0.;cE=vec3(0.);
+void carM(inout vec3 col){cK=vM.a;cCoat=0.;cCoatR=.18;cR=.6;cMt=0.;cH=0.;cE=vec3(0.);
  // Palette colours arrive in linear sRGB. Keep pearl whites and dark solids
  // mostly dielectric while giving silver paint a broader metallic reflection.
  if(isC(0.)||isC(15.)||isC(.5)||isC(24.)||isC(30.)){
@@ -154,7 +154,8 @@ void carM(inout vec3 col){cK=vM.a;cCoat=0.;cCoatR=.18;cR=.6;cMt=0.;cE=vec3(0.);
    }
    #endif
  }else if(isC(1.)){col=vM.x>.5?cabinTint():vec3(.011,.022,.029);cR=.105;}
- else if(isC(2.)){col=vec3(.68,.70,.73);cR=.13;cMt=1.;}
+ else if(isC(2.)){col=vec3(.68,.70,.73);cR=.13;cMt=1.;
+}
  else if(isC(3.)){col=vM.rgb*.9+.004;cR=.55;}
  #ifndef CARI
  else if(isC(27.)){ // Satin and polished faces of grille jewellery.
@@ -171,6 +172,25 @@ void carM(inout vec3 col){cK=vM.a;cCoat=0.;cCoatR=.18;cR=.6;cMt=0.;cE=vec3(0.);
    float wire=mix(max(line.x,line.y),.23,smoothstep(.28,.85,max(width.x,width.y)));
    col=mix(vec3(.002,.003,.005),vec3(.048,.057,.069)*(isC(28.)?1.:.56),wire);
    cR=.33;cMt=.28;cCoat=.25*wire;
+ }
+ else if(isC(31.)){ // 燈罩或亮面飾板後方的深色零件。清漆層沿用外皮法線，反光不會在零件邊緣斷開。
+   col=vM.rgb;cR=.44;cMt=.1;cCoat=1.;cCoatR=.05;
+ }
+ else if(isC(32.)||isC(22.)&&vM.z<-.5){ // 燈內的鍍銀反射片，vM.z 為橫紋數；22 號會隨方向燈亮。
+   float a=vM.y*abs(vM.z),k=1.-smoothstep(.22,.6,fwidth(a));
+   cH=.00055*k*cos(a*6.2831853);
+   col=vec3(.42,.45,.48)*(.55+.45*vM.y);cR=.24;cMt=.82;cCoat=1.;cCoatR=.05;
+   if(isC(22.))cE=vec3(1.,.3,.02)*(vLp.x>0.?uTn.x:uTn.y)*(4.+3.*cos(a*6.2831853)*k);
+ }
+ else if(isC(5.)&&vM.z<-.5){ // 紅色導光體，vM.y 為橫向 0–1。
+   float e=sin(3.1415927*clamp(vM.y,0.,1.));
+   col=vec3(.62,.006,.008)*(.45+.55*e);cR=.24;cCoat=1.;cCoatR=.05;
+   cE=vec3(1.,.006,.003)*(.4+.6*e)*(.13*(1.-uNight)+uLt.y*.62+uLt.z*2.);
+ }
+ else if(isC(18.)&&vM.z<-.5){ // 白色導光體。
+   float e=sin(3.1415927*clamp(vM.y,0.,1.));
+   col=vec3(.70,.74,.79)*(.5+.5*e);cR=.18;cMt=.45;cCoat=1.;cCoatR=.05;
+   cE=vec3(.86,.93,1.)*e*(.42+uLt.x*2.6);
  }
  else if(isC(25.)){ // Smoked carrier behind the optics, with a polished inner lip.
    float edge=min(min(vM.x,1.-vM.x),min(vM.y,1.-vM.y));
@@ -272,6 +292,17 @@ void carM(inout vec3 col){cK=vM.a;cCoat=0.;cCoatR=.18;cR=.6;cMt=0.;cE=vec3(0.);
 `;
 // Share one physical material per draw. Only painted panels and lamp lenses
 // have a clear layer. Preserve Three's normal-derivative specular filtering.
+// 燈內起伏只影響底層，外層清漆維持燈罩的平順反光。
+const CAR_RELIEF=`
+{
+ float hx=dFdx(cH),hy=dFdy(cH);
+ if(abs(hx)+abs(hy)>1e-9){
+   vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);
+   float det=dot(sx,r1);
+   normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2));
+ }
+}
+`;
 const CAR_FINISH=`
 material.clearcoat=cCoat;
 material.clearcoatRoughness=min(cCoatR+geometryRoughness,1.);
@@ -321,7 +352,7 @@ function carMaterial(inst,useCube=false){const u={uP1:{value:new T.Color('#c0140
   V.vb+='\nmat4 cabModel='+(inst?'modelMatrix*instanceMatrix':'modelMatrix')+
     ';vCabRay=position-(cameraPosition-cabModel[3].xyz)*mat3(cabModel);\n';
   V.vn=CAR_PANEL+V.vn;
-  patch(m,{key:'car'+(inst?'I':''),u,...V,nosvf:1,fp,map:'carM(diffuseColor.rgb);',rough:'roughnessFactor=cR;',emi:'metalnessFactor=cMt;totalEmissiveRadiance+=cE;',physical:CAR_FINISH,ibl:CAR_ENV,out:'gl_FragColor.a=1.;'});return m}
+  patch(m,{key:'car'+(inst?'I':''),u,...V,nosvf:1,fp,map:'carM(diffuseColor.rgb);',rough:'roughnessFactor=cR;',norm:inst?'':CAR_RELIEF,emi:'metalnessFactor=cMt;totalEmissiveRadiance+=cE;',physical:CAR_FINISH,ibl:CAR_ENV,out:'gl_FragColor.a=1.;'});return m}
 function carDepth(u,inst){const d=new T.MeshDepthMaterial({depthPacking:T.BasicDepthPacking});d.onBeforeCompile=s=>{if(u.uWM)s.uniforms.uWM=u.uWM;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aW;uniform mat4 uWM[8];').replace('#include <begin_vertex>','#include <begin_vertex>\n'+CAR_MOVE)};d.customProgramCacheKey=()=>'cardepth';return d}
 // 車庫與車流共用 GLB、車身座標、車牌及徽章貼圖。
 const CARLIB={},TRL={},TRK=FLEET;
@@ -406,7 +437,7 @@ function fleetAtlas(){
       if(!d.heavy)oval(0,0,29,26);
       g.fillStyle='#e9ecf0';g.font='bold '+(str.length>3?27:42)+'px Arial';g.fillText(str,0,2,56);
     }
-    g.restore();text(first+1,b==='Tesla'?'T E S L A':b==='Lexus'?'L E X U S':d.series==='focus'?'FOCUS':d.series==='altis'?'ALTIS':d.n.slice(b.length+1).toUpperCase(),'#dee1e5',null,50);
+    g.restore();text(first+1,b==='Tesla'?'T E S L A':b==='Lexus'?'L E X U S':d.series==='focus'?'FOCUS':d.series==='altis'&&d.id!=='altis'&&i!==Object.keys(FLEET).indexOf('altis')?'ALTIS':d.n.slice(b.length+1).toUpperCase(),'#dee1e5',null,50);
     const prefix=d.bike?(d.ev?'EQA':'MKT'):d.heavy?'KPA':d.ev?'EAC':['BKE','AHD','BCF','BJT'][i%4];
     const number=1000+(4287+i*1373)%9000;
     text(first+2,prefix+'-'+number,d.heavy?'#fff':'#14161a',d.heavy?'#167249':'#f8f9f3');

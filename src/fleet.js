@@ -19,7 +19,7 @@ function vehicle(id,n,body,dims,profile,drive,weight,col,desc){
     desc,weight,heavy,play:pr!=null, taxi:body==='taxi'};
 }
 const bodyName={sedan:'四門房車',suv:'休旅車',hatch:'掀背車',mpv:'七人座 MPV',ev:'雙馬達電動車',coupe:'雙門跑車',van:'廂型車',pickup:'小貨車',taxi:'計程車',box:'廂式貨車',flat:'大貨車',bus:'市區公車'};
-vehicle('altis','Toyota Corolla Altis','sedan',[4.63,1.78,1.435,2.7,.935,.316],[1.19,.32,-.86,-1.84,.78,.95],[1280,103,195,0],14,'#e7e9ed','1.8 升前驅房車，起步溫和，適合熟悉市區路線。');
+vehicle('altis','Toyota Corolla Altis','sedan',[4.63,1.78,1.435,2.7,.935,.316],[1.19,.32,-1.0,-1.84,.742,1.045],[1280,103,195,0],14,'#e7e9ed','1.8 升前驅房車，起步溫和，適合熟悉市區路線。');
 vehicle('fit','Honda Fit','hatch',[4.045,1.695,1.535,2.53,.83,.3],[1.38,.49,-1.27,-1.89,.71,.99],[1110,89,185,8500],5,'#80bacc','短車尾與大面積前擋，穿梭巷弄很靈活。');
 vehicle('sienta','Toyota Sienta','mpv',[4.235,1.695,1.675,2.75,.8,.31],[1.42,.48,-1.64,-2.04,.76,1.02],[1325,103,180,10000],4,'#adbe51','窄車身配上長軸距，過彎時記得留意內輪差。');
 vehicle('yarisCross','Toyota Yaris Cross','suv',[4.31,1.77,1.655,2.62,.85,.341],[1.17,.5,-1.31,-1.96,.90,1.06],[1155,78,175,11500],6,'#dfcdc0','輕巧的 1.5 升小休旅，適合走走停停的市區。');

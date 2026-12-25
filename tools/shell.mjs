@@ -19,7 +19,7 @@ export function curve(rows,col){
 }
 
 export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,width,bend,ridge,low,lip,
-                       trim,archWidth,skirtHeight,incline,railLimits,square=false,lowerTrim,underbody}){
+                       trim,archWidth,skirtHeight,incline,railLimits,square=false,lowerTrim,underbody,cut=null}){
   const {hz:Z,r:R,wh}=d;
   const body=(s,z,y,o=0)=>[s*(width(z,y)+o),y,bend(z,width(z,y),y)];
   const face=(s,x,y,o=0)=>[x,y,bend(s*Z,x,y)+s*o];
@@ -40,10 +40,11 @@ export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,wi
     const t=min(...wh.map(w=>abs(z-w[2])))/lip;
     return t>=1?floor(z):R+lip*arcHeight(t);
   };
-  const n=lod(28,13,6),m=lod(14,7,3);
-  const stations=[...sections.map(p=>p[0]),...seq(lod(44,16,1),u=>mix(-Z,Z,u))];
-  for(const [,,z] of wh)stations.push(z-lip-.001,...seq(n,u=>z-lip*.999999*cos(PI*u)),z+lip+.001);
-  const zs=[...new Set(stations)].sort((a,b)=>a-b);
+  const n=cut?lod(20,10,6):lod(28,13,6),m=lod(14,7,3);
+  // 一體式車頭車尾的車型，車側改由自適應網格處理，這裡只剩平順的車頂與座艙。
+  const stations=[...sections.map(p=>p[0]),...(cut?[...cut.deck,...seq(lod(22,12,3),u=>mix(...cut.deck,u))]:seq(lod(44,16,1),u=>mix(-Z,Z,u)))];
+  if(!cut)for(const [,,z] of wh)stations.push(z-lip-.001,...seq(n,u=>z-lip*.999999*cos(PI*u)),z+lip+.001);
+  const zs=[...new Set(stations)].sort((a,b)=>a-b).filter((z,i,a)=>!cut||z>=cut.deck[0]&&z<=cut.deck[1]&&!(i&&z-a[i-1]<.004));
   const sample=(t,rows=zs)=>{
     const p=t*(rows.length-1),i=min(rows.length-2,Math.floor(p));
     return mix(rows[i],rows[i+1],p-i);
@@ -53,7 +54,7 @@ export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,wi
   // Use consistent normals across the wheel cutouts, where vertex rows bunch up.
   for(const s of sides){
     const dir=[s,0,0];
-    patch(paint,zs.length-1,m,(u,v)=>{
+    if(!cut)patch(paint,zs.length-1,m,(u,v)=>{
       const z=sample(u);return body(s,z,mix(arch(z),belt(z),v));
     },dir,(u,v)=>{
       const z=sample(u),y=mix(arch(z),belt(z),v),e=.002;
@@ -65,9 +66,9 @@ export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,wi
     });
     for(const [,,center] of wh){
       const arc=(u,v)=>[center-(lip+v*archWidth)*cos(PI*u),R+(lip+v*archWidth)*arcHeight(cos(PI*u))];
-      patch(trim,n,2,(u,v)=>body(s,...arc(u,v),.011-.009*v*v),dir);
+      patch(trim,n,2,(u,v)=>body(s,...arc(u,v),cut&&trim===0?.005-.0045*v*v:.011-.009*v*v),dir);
       patch(black,n,1,(u,v)=>body(s,...arc(u,0),.011-v*.345),[0,-1,0]);
-      for(const a of [-1,1])patch(trim,2,1,(u,v)=>body(s,center+a*(lip+archWidth*u),mix(low,R+lip*arcHeight(1),v),.013-.003*u),dir);
+      for(const a of [-1,1])patch(trim,2,1,(u,v)=>body(s,center+a*(lip+archWidth*u),mix(cut?.foot(center,a)??low,R+lip*arcHeight(1),v),cut?.004-.003*u:.013-.003*u),dir);
       patch(black,n,1,(u,v)=>{
         const [z,y]=arc(u,0);
         return [s*.633,mix(low,y,v),z];
@@ -75,12 +76,12 @@ export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,wi
     }
     const back=wh[1][2]+lip,front=wh[0][2]-lip;
     patch(trim,lod(16,10,4),lod(4,3,1),(u,v)=>body(s,mix(back,front,u),low+v*(skirtHeight-.025*u),.012),dir);
-    patch(paint,rails.length-1,lod(6,3,2),(u,v)=>cabin(s,sample(u,rails),v),dir);
+    patch(paint,rails.length-1,cut?lod(4,2,1):lod(6,3,2),(u,v)=>cabin(s,sample(u,rails),v),dir);
     lowerTrim?.(s,dir,body);
   }
   underbody();
-  patch(paint,lod(36,20,9),zs.length-1,(u,v)=>crown(sample(v),u*2-1),[0,1,0]);
-  for(const s of sides){
+  patch(paint,cut?lod(18,12,8):lod(36,20,9),zs.length-1,(u,v)=>crown(sample(v),u*2-1),[0,1,0]);
+  if(!cut)for(const s of sides){
     const end=s*Z;
     const hatch=s<0&&d.body==='suv';
     // Resolve the tight creases of the boot and pressed bumpers only at hero detail.
@@ -91,5 +92,5 @@ export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,wi
     },[0,0,s]);
   }
 
-  return {body,face,cabin,edge,crown,arch};
+  return {body,face,cabin,edge,crown,arch,rail};
 }

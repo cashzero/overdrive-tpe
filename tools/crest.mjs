@@ -3,15 +3,16 @@
 const {PI,sin,cos,abs,sign}=Math;
 const mix=(a,b,t)=>a+(b-a)*t,spow=(x,p)=>sign(x)*abs(x)**p;
 const black=[.002,.004,.007,3],metal=27,chrome=2,dir=[0,0,1];
-export function crest({patch,label,d},y,z){
+export function crest({patch,label,d},y,z,size,round=48){
   const brand=d.n.split(' ')[0];
-  const [w,h,p=1]=({
+  let [w,h,p=1]=({
     Toyota:[.084,.056],Honda:[.073,.058,.5],Mazda:[.083,.068],
     Volkswagen:[.069,.069],BMW:[.046,.046],Lexus:[.096,.067],
     Nissan:[.068,.068],Ford:[.093,.041],CMC:[.085,.034]
   })[brand]||[.072,.054];
+  if(size)[w,h]=size;
   const point=(a,b,c)=>[w*a,y+h*b,z+c];
-  const ring=(k,r0,r1,z0,z1,rx=1,ry=1,dy=0,e=p)=>patch(k,48,1,(u,v)=>{
+  const ring=(k,r0,r1,z0,z1,rx=1,ry=1,dy=0,e=p)=>patch(k,round,1,(u,v)=>{
     const a=2*PI*u,r=mix(r0,r1,v);
     return point(rx*r*spow(cos(a),e),dy+ry*r*spow(sin(a),e),mix(z0,z1,v));
   },dir);

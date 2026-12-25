@@ -60,13 +60,20 @@ function patch(k,n,m,f,dir,normal){
   }else N.push(...g.attributes.normal.array);
   for(const i of idx)I.push(i+start);
 }
+// 直接輸出任意三角網，頂點自帶法線與材質。
+function mesh(p,n,a,idx){
+  const start=P.length/3;
+  for(const v of p)P.push(v);for(const v of n)N.push(v);for(const v of a)A.push(v);
+  for(let i=0;i<p.length/3;i++)W.push(wheel);
+  for(const i of idx)I.push(i+start);
+}
 // Shared label atlas. Image rows are defined in src/cars.js.
 function label(row,x,y,z,w,h,s,side=false,lit=false){
   if(far&&!lit)return;
   patch((u,v)=>[u,v,row,lit?17:16],1,1,(u,v)=>side?[x,y+(v-.5)*h,z-s*(u-.5)*w]:[x+s*(u-.5)*w,y+(v-.5)*h,z],side?[s,0,0]:[0,0,s]);
 }
-function plate(s,y,z){
-  box(black,0,y,z,.407,.178,.025);
+function plate(s,y,z,frame=true){
+  if(frame)box(black,0,y,z,.407,.178,.025);
   box(14,0,y,z+s*.014,.383,.156,.01);
   label(d.taxi?1:d.heavy?2:0,0,y,z+s*.021,.378,.15,s);
 }
@@ -584,7 +591,7 @@ for(const [key,def] of Object.entries(fleet)){
       // body ahead of the vehicle origin, keeping the physics hubs fixed.
       const offset=id==='rav4xa30'?.117:0;
       const body=offset?{...d,hz:d.hz-offset,wh:d.wh.map(([x,y,z])=>[x,y,z-offset])}:d;
-      passenger({id,d:body,hi,far,patch,line,box,oval,label,plate});
+      passenger({id,d:body,hi,far,patch,mesh,line,box,oval,label,plate});
       if(offset)for(let i=2;i<P.length;i+=3)P[i]+=offset;
     }
     else commercial({id,d,hi,far,patch,line,box,oval,label,plate});

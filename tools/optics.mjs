@@ -8,9 +8,9 @@ export const smoked=(u,v)=>[u,v,0,25];
 // A rolled surround, silvered bowl, inner retaining ring and convex lens.
 // Material 4 keeps the original light switching. Its xy channels carry a
 // continuous optical coordinate, avoiding a texture seam at the first spoke.
-export function optic(patch,face,dir,x,y,rx,ry,o,kind='lens'){
+export function optic(patch,face,dir,x,y,rx,ry,o,kind='lens',segments=0){
   const led=kind==='matrix',bulb=kind==='bulb',e=led?.35:bulb?.74:1;
-  const n=led?16:32;
+  const n=segments||(led?16:32);
   const point=(u,r,h)=>{
     const a=2*PI*u,dx=power(cos(a),e),dy=power(sin(a),e);
     return face(x+rx*r*dx,y+ry*r*dy,o+h);
@@ -24,7 +24,7 @@ export function optic(patch,face,dir,x,y,rx,ry,o,kind='lens'){
   ring(black,radius,-.002,radius*.97,.003);
   ring(alloy,radius*.97,.003,radius*.894,.004);
   patch((u,v)=>[.5+.5*v*cos(2*PI*u),.5+.5*v*sin(2*PI*u),bulb?2:led?3:1,4],
-    n,led?3:6,(u,v)=>point(u,radius*.895*v,.004+(led?.0025:.009)*(1-v*v)),dir);
+    n,led?3:segments?3:6,(u,v)=>point(u,radius*.895*v,.004+(led?.0025:.009)*(1-v*v)),dir);
 }
 
 // Return the edges of the casting into the body instead of leaving open
