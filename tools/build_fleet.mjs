@@ -83,6 +83,7 @@ const wheelStyles={
   altis10:[7,0,.039,alloy,.345],altis11:[8,0,-.076,alloy,.218],
   camry7:[10,0,.056,alloy,.193],camry8:[5,.182,.197,gun,.22],
   fit2:[6,0,.128,alloy,.331],fit3:[5,.194,-.102,gun,.207],
+  yaris150:[5,.135,.03,alloy,.17],yaris90:[7,0,.05,alloy,.26],
   tiida1:[6,0,-.064,alloy,.32],focus3:[8,.118,.041,alloy,.132],
   rav4xa30:[5,0,.017,alloy,.388],rav4xa40:[5,.172,.135,alloy,.183],
   crv4:[10,0,.113,alloy,.172],crv5:[5,.204,.235,gun,.196],

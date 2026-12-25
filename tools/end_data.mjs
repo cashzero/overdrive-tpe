@@ -34,7 +34,9 @@ import {model3} from './ends_data/model3.mjs';
 import {modelY} from './ends_data/modelY.mjs';
 import {modelYJuniper} from './ends_data/modelYJuniper.mjs';
 import {carrera} from './ends_data/carrera.mjs';
-const data={fit,fit2,fit3,golf,sienta,yarisCross,kicks,hrv,mazda3,rav4,rav4xa40,rav4xa30,camry,camry8,camry7,altis11,altis10,crv,crv5,crv4,nx,glc,c300,m3,focus,wish,gr,focus3,tiida,tiida1,model3,modelY,modelYJuniper,carrera};
+import {yaris150} from './ends_data/yaris150.mjs';
+import {yaris90} from './ends_data/yaris90.mjs';
+const data={fit,fit2,fit3,golf,sienta,yarisCross,kicks,hrv,mazda3,rav4,rav4xa40,rav4xa30,camry,camry8,camry7,altis11,altis10,crv,crv5,crv4,nx,glc,c300,m3,focus,wish,gr,focus3,tiida,tiida1,model3,modelY,modelYJuniper,carrera,yaris150,yaris90};
 export const cars=Object.fromEntries(Object.entries(data).map(([id,x])=>[id,endsFrom(x)]));
 // 由側面照片量得的車身剖面，取代 fleet.js 與 passenger.mjs 的估計值。
 export const shapes=Object.fromEntries(Object.entries(data).filter(([,x])=>x.shape).map(([id,x])=>[id,x.shape]));

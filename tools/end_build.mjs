@@ -260,8 +260,10 @@ function build(c,name,f){
   if(f.glass)rearGlass(c,f,mat,ring,L);
   if(f.foot)kit.apron(mat('dark'),skin,c.footOf(name),f.under?.[0]??.32,f.under?.[1]??.025,f.under?.[2]??0);
   if(f.plate){
-    const [y,out=.003]=[].concat(f.plate),zs=[-.075,-.04,0,.035,.07].flatMap(t=>[0,.17].map(q=>skin.point(q,y+t).p[2]*end));
-    plate(end,y,end*(max(...zs)-(f.platePress??0)+out-.009),false);
+    const [y,out=.003]=[].concat(f.plate),zs=[-.075,-.04,0,.035,.07].flatMap(t=>[0,.1,.17].map(q=>skin.point(q,y+t).p[2]*end));
+    const z=max(...zs)-(f.platePress??0)+out-.009;
+    // 遠景的車身較粗，車牌往外推一點才不會被吃掉，但不超出車長。
+    plate(end,y,end*(far?max(z,min(z+.022,d.hz-.022)):z),false);
   }
   if(f.crest){
     const [y,rx,ry,o=.003]=f.crest,z=end*max(...[-.8,-.4,0,.4,.8].map(t=>end*skin.point(0,y+t*ry).p[2]))+end*o;

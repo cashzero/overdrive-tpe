@@ -123,7 +123,7 @@ function checkStar(id,model,ray){
     assert.equal(probe(a+Math.PI/3,.63),3,id+' star backing');
   }
 }
-const frontProjectors={fit:1,fit2:1,fit3:1,golf:2,sienta:2,altis:3,modelYJuniper:3,modelY:3,camry:2,wish:2,jspace:2,crv:3,hrv:5,nx:3,cross:3,kicks:2,yarisCross:3,camry7:2,camry8:2,mazda3:1,rav4:3,rav4xa30:2,rav4xa40:1,altis10:2,altis11:2,c300:3,crv4:1,crv5:3,glc:3,focus:3,m3:2,focus3:2,gr:3,tiida:1,tiida1:1,carrera:1,model3:3};
+const frontProjectors={fit:1,fit2:1,fit3:1,golf:2,sienta:2,altis:3,modelYJuniper:3,modelY:3,camry:2,wish:2,jspace:2,crv:3,hrv:5,nx:3,cross:3,kicks:2,yarisCross:3,camry7:2,camry8:2,mazda3:1,rav4:3,rav4xa30:2,rav4xa40:1,altis10:2,altis11:2,c300:3,crv4:1,crv5:3,glc:3,focus:3,m3:2,focus3:2,gr:3,tiida:1,tiida1:1,carrera:1,model3:3,yaris150:1,yaris90:1};
 function checkPlayerDetail(id,d,lib){
   const {position:p,normal:n,aM:m,aW}=lib.hi.attributes;
   const glass=[new T.Box3(),new T.Box3()],v=new T.Vector3();
@@ -272,7 +272,7 @@ assert(Object.keys(CARS).length>=20);
 assert(CARS.wish&&CARS.townace&&CARS.jspace);
 for(const [id,date] of Object.entries({
   fit:'2021-09-11',glc:'2022-12-19',modelY:'2022-09-23',modelYJuniper:'2025-03-01',model3:'2024-04-24',
-  tiida:'2012-12-19',tiida1:'2006-07-15',focus:'2023-02-01',crv:'2023-08-12'
+  tiida:'2012-12-19',tiida1:'2006-07-15',yaris150:'2014-09-10',yaris90:'2006-11-08',focus:'2023-02-01',crv:'2023-08-12'
 })){
   assert.equal(CARS[id].launch,date,id);
   assert(CARS[id].weight>0,id);
@@ -281,7 +281,8 @@ for(const [id,date] of Object.entries({
 assert.deepEqual([...fleetOrder].sort(),Object.keys(FLEET).sort());
 for(const [series,[weight,...years]] of Object.entries({
   modelY:[6,2025,2022],altis:[14,2019,2013,2007],camry:[4,2024,2018,2011],rav4:[9,2019,2012,2008],
-  fit:[5,2021,2014,2008],crv:[6,2023,2017,2012],focus:[5,2023,2012],tiida:[5,2012,2006]
+  fit:[5,2021,2014,2008],crv:[6,2023,2017,2012],focus:[5,2023,2012],tiida:[5,2012,2006],
+  yaris150:[12,2014,2006]
 })){
   const ids=fleetSeries[series],models=ids.map(k=>CARS[k]);
   assert.deepEqual(models.map(d=>d.year),years,series);
