@@ -37,6 +37,15 @@ export function crest({patch,label,d},y,z,size,round=48){
   }else if(brand==='Honda'){
     for(const s of [-1,1])ribbon((u,v)=>[s*(.41+.159*u-.174*sin(PI*u)+v*(.159-.066*u)),mix(-.848,.852,u)]);
     ribbon((u,v)=>[(u-.5)*.814,(v-.5)*.279-.013]);
+  }else if(brand==='Mercedes-Benz'){
+    // Three tapering arms, each split along a raised centre ridge.
+    for(let j=0;j<3;j++){
+      const a=PI/2+j*2*PI/3,c=cos(a),s=sin(a);
+      patch(chrome,6,4,(u,v)=>{
+        const r=mix(0,.93,u),t=(v-.5)*mix(.30,.035,u);
+        return point(r*c-t*s,r*s+t*c,.008+.007*(1-abs(2*v-1)));
+      },dir);
+    }
   }else if(brand==='Volkswagen'){
     for(const s of [-1,1]){
       stroke(0,.057,s*.371,.849,.136);

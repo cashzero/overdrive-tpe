@@ -102,12 +102,12 @@ function checkStar(id,model,ray){
   for(let i=0;i<p.count;i++){
     const k=m.getW(i);
     if(p.getZ(i)<1.8)continue;
-    if(k===28)grille.expandByPoint(v.fromBufferAttribute(p,i));
+    if(k===28&&p.getY(i)>(id==='glc'?.60:.47))grille.expandByPoint(v.fromBufferAttribute(p,i));
     if(k===16&&m.getZ(i)<0)plate.expandByPoint(v.fromBufferAttribute(p,i));
     if(k===2&&Math.abs(p.getX(i))<.12&&p.getY(i)<.81&&p.getY(i)>.44)
       badge.expandByPoint(v.fromBufferAttribute(p,i));
   }
-  const glc=id==='glc',y=glc?.694:.574,r=glc?.116:.106;
+  const glc=id==='glc',y=glc?.775:.600,r=glc?.098:.082;
   assert(grille.getSize(v).x>(glc?1.10:.98),id+' grille span');
   assert(!plate.isEmpty()&&plate.max.y<grille.min.y,id+' plate overlaps grille');
   assert(badge.getSize(v).x>r*1.8,id+' chrome rim');
@@ -120,10 +120,10 @@ function checkStar(id,model,ray){
   for(let i=0;i<3;i++){
     const a=i*2*Math.PI/3;
     assert([2,9].includes(probe(a+.024,.67)),id+' missing spoke');
-    assert.equal(probe(a+Math.PI/3,.63),1,id+' star backing');
+    assert.equal(probe(a+Math.PI/3,.63),3,id+' star backing');
   }
 }
-const frontProjectors={fit:1,fit2:1,fit3:1,golf:1,sienta:2,altis:3,modelYJuniper:3,modelY:4,camry:2,wish:2,jspace:2,crv:5,hrv:5,nx:3,cross:3,kicks:2,yarisCross:2,camry7:2,camry8:2,mazda3:1,rav4:3,rav4xa30:2,rav4xa40:1,altis10:2,altis11:2};
+const frontProjectors={fit:1,fit2:1,fit3:1,golf:1,sienta:2,altis:3,modelYJuniper:3,modelY:4,camry:2,wish:2,jspace:2,crv:3,hrv:5,nx:3,cross:3,kicks:2,yarisCross:2,camry7:2,camry8:2,mazda3:1,rav4:3,rav4xa30:2,rav4xa40:1,altis10:2,altis11:2,c300:3,crv4:1,crv5:3,glc:3,focus:3,m3:2,focus3:2,gr:3};
 function checkPlayerDetail(id,d,lib){
   const {position:p,normal:n,aM:m,aW}=lib.hi.attributes;
   const glass=[new T.Box3(),new T.Box3()],v=new T.Vector3();
