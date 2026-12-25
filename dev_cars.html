@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>車輛預覽 · 盆地狂飆</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#18202a;color:#fafafa;font:15px system-ui,sans-serif}
+#gl{width:100vw;height:100dvh;display:block;cursor:grab;touch-action:none}#gl:active{cursor:grabbing}
+header,footer{position:fixed;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;width:max-content;max-width:96vw;background:#12181dee;padding:10px 14px;border:1px solid #ffffff26;border-radius:13px}
+header{top:3vh}footer{bottom:3vh;font-variant-numeric:tabular-nums}button,select,input{color:inherit;font:inherit;background:#2c363d;padding:7px 10px;border:1px solid #60707b;border-radius:6px;accent-color:#f7cb48;cursor:pointer}
+select{max-width:88vw}button:hover{background:#43525d}label{white-space:nowrap}input[type=color]{height:35px;padding:2px;width:42px}
+#eras:not([hidden]){display:flex;gap:4px}#eras button{font-size:13px;padding:4px 9px}#eras button[aria-pressed=true]{background:#ffda79;color:#18202a}
+#stats{text-align:center;font-size:13px;color:#c7d3d9}#name{font-weight:700;color:#ffda79}
+@media(max-width:640px){header,footer{gap:5px;font-size:12px;padding:6px}select{max-width:60vw}#stats{width:100%}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<header>
+<button id="prev" aria-label="上一款">◀</button><select id="list" aria-label="選車"></select><button id="next" aria-label="下一款">▶</button>
+<select id="detail" aria-label="模型細節"><option value="auto">最高細節</option><option value="near">近距車流</option><option value="far">遠距車流</option><option id="parkMode" value="park">路邊停放</option></select>
+<input type="color" id="paint" aria-label="車色">
+<label><input type="checkbox" id="fixed">換車時保留車色</label>
+<select id="angle" aria-label="檢視角度">
+<option value="">自由旋轉</option><option value=".8">前側</option><option value="0">車頭</option>
+<option value="1.570796">左側</option><option value="-1.570796">右側</option>
+<option value="2.44">後側</option><option value="3.141593">車尾</option>
+<optgroup label="局部特寫">
+<option value="front">正面全貌</option><option value="head">頭燈與燈組</option><option value="rim">前輪與煞車</option>
+<option value="mirror">後照鏡鏡面</option><option value="cap">後照鏡外殼</option>
+<option value="door">門把與門縫／座墊</option><option value="cabin">車窗／騎士</option><option value="tail">尾燈與尾門</option>
+</optgroup>
+</select>
+<label><input type="checkbox" id="night">夜間</label>
+<label><input type="checkbox" id="wet">濕車身</label>
+<label><input type="checkbox" id="brake">煞車</label>
+<label><input type="checkbox" id="signal">方向燈</label>
+<label><input type="checkbox" id="roll">試轉</label>
+</header>
+<footer><span id="name">載入車隊中…</span><span id="eras" role="group" aria-label="同車系上市年" hidden></span><span id="stats">拖曳旋轉　滾輪縮放　方向鍵換車</span></footer>
+<script src="src/vendor.js"></script><script src="src/core.js"></script><script src="src/gfx.js"></script>
+<script src="src/tex.js"></script><script src="src/fleet.js"></script><script src="src/cars.js"></script>
+<script src="src/traffic.js"></script>
+<script>
+const state={focus:'',yaw:.82,pitch:.22,zoom:1,mode:'auto',night:false,wet:false,brake:false,signal:false,spin:0};
+const ids=fleetOrder, list=$('#list');
+let current,view,prevTime=0;
+function selectCar(id){
+  const d=FLEET[id];
+  list.value=id;current=id;
+  $('#parkMode').disabled=!d.parkable;
+  if(!d.parkable&&state.mode==='park')$('#detail').value=state.mode='auto';
+  view?.dispose();view=d.play?new CarView(id,{cube:false}):null;
+  if(!$('#fixed').checked)$('#paint').value=d.col;
+  $('#name').textContent=d.n;
+  const family=fleetSeries[d.series],eras=$('#eras');
+  eras.hidden=family.length<2;
+  eras.innerHTML=eras.hidden?'':family.map(k=>`<button data-id="${k}" aria-pressed="${k===id}" title="${FLEET[k].gen}">${FLEET[k].year}</button>`).join('');
+}
+// Find the glass once per model. Switching to a traffic LOD keeps the camera fixed.
+const mirrorTargets=new Map(),pullTargets=new Map();
+function frontPull(){
+  if(!pullTargets.has(current)){
+    const {position:p,aM}=CARLIB[current].hi.attributes;
+    // The frontmost finger pocket is the driver’s door, including on three-door cars.
+    let best=-1;
+    for(let i=0;i<p.count;i++)if(aM.getW(i)===30&&aM.getX(i)===0&&p.getX(i)>0&&
+      (best<0||p.getZ(i)>p.getZ(best)))best=i;
+    pullTargets.set(current,best<0?null:[p.getX(best),p.getY(best),p.getZ(best)]);
+  }
+  return pullTargets.get(current);
+}
+function mirrorTarget(){
+  const d=FLEET[current];
+  if(!mirrorTargets.has(d)){
+    let target=d.bike?[.332,1.19,.45]:[d.hx+.21,1.58,d.hz-.52];
+    if(d.play&&!d.bike){
+      const {position:p,aM}=CARLIB[current].hi.attributes;
+      const box=new T.Box3(),v=new T.Vector3();
+      for(let i=0;i<p.count;i++)if(aM.getW(i)===20&&p.getX(i)>0)box.expandByPoint(v.fromBufferAttribute(p,i));
+      if(!box.isEmpty())target=box.getCenter(v).toArray();
+    }
+    mirrorTargets.set(d,target);
+  }
+  return mirrorTargets.get(d);
+}
+function framing(d,aspect){
+  // Recompute the anchor on every vehicle change so the same part stays in view.
+  const {lamp}=TRL[current],fit=Math.max(1,1.56/aspect);
+  switch(state.focus){
+    case 'mirror':case 'cap':return [...mirrorTarget(),(d.bike?.63:d.heavy?1.8:.82)*fit];
+    case 'head':return [lamp.h[0],lamp.h[1],lamp.h[2]-.04,(d.bike?1.18:d.hx*1.42)*fit];
+    case 'front':return [0,d.hy*.505,d.hz-.025,Math.max(d.hy*2.05,d.hx*4.48/aspect)];
+    case 'tail':{
+      if(d.bike)return [0,lamp.t[1],lamp.t[2],1.19*fit];
+      const h=d.hy+(d.taxi?.16:0);
+      // Include the roof and lower valance even on vans with low tail lamps.
+      return [0,h*.52,lamp.t[2],Math.max(h*2.045,d.hx*4.15/aspect)];
+    }
+    case 'door':{
+      if(d.bike)return [0,.82,-.232,1.32*fit];
+      if(!d.profile&&d.series!=='modelY'&&current!=='model3'&&current!=='carrera')
+        return [d.hx,d.heavy?1.27:.906,d.hz-1.39,1.56*fit];
+      const target=d.play&&d.profile&&frontPull();
+      if(target)return [...target,1.15*fit];
+      const sport=current==='carrera',ev=d.series==='modelY'||current==='model3';
+      return [d.hx-.014,sport?.755:d.hy*.55,sport?-.43:ev?.072:.018,1.344*fit];
+    }
+    case 'rim':return [d.wh[0][0]+d.ww*.5,d.r,d.wh[0][2],d.r*5.3*fit];
+    case 'cabin':return d.bike?[0,1.19,.07,1.96*fit]:
+      [d.hx*.76,d.hy*.776,d.heavy?d.hz-1.04:.287,2.66*fit];
+    default:{
+      // Hold the camera still across generations, preserving size differences.
+      const family=fleetSeries[d.series].map(k=>FLEET[k]);
+      const h=Math.max(...family.map(v=>v.hy)),z=Math.max(...family.map(v=>v.hz));
+      return [0,h*.48,0,Math.max(d.bike?3.98:0,z*Math.max(3.06,4.8/aspect))];
+    }
+  }
+}
+function draw(){
+  if(!current)return;
+  const d=FLEET[current],hero=view&&state.mode==='auto',far=state.mode==='far';
+  const time=state.night?20:9.5;
+  U.uWet.value=Number(state.wet);
+  if(GL.w?.h!==time){setTimeOfDay(time,.2,1);updateSky(true)}
+  const h=Number(state.night||!!d.bike),b=Number(state.brake),col=$('#paint').value;
+  const angle=$('#roll').checked?.31*Math.sin(state.spin*.22):0;
+  const parked=state.mode==='park'&&d.parkable;
+  const key=parked?'park_'+current:current;
+  const lean=parked?-.156:d.bike?-angle:0;
+  TRQ.begin();BLOB.count=0;
+  if(view)view.root.visible=!!hero;
+  if(hero){
+    view.u.uTn.value.setScalar(state.signal?1:0);
+    view.root.rotation.z=lean;view.setPaint(col);view.u.uLt.value.set(h,h,b,0);
+    view.wheels([0,1,2,3].map(i=>({sus:0,sp:state.spin,st:i<2?angle:0})));
+  }else if(parked){
+    TRQ.add(key,new T.Matrix4().makeRotationZ(lean),new T.Color(col),0,.42,0,0,0,0);
+  }else TRQ.add(current,new T.Matrix4().makeRotationZ(lean),new T.Color(col),state.spin,angle,h,b,state.signal?2:0,far?80:0);
+  TRQ.end();blob(0,0,0,0,d.hx,d.hz);BLOB.instanceMatrix.needsUpdate=true;
+  const c=GL.cam,[x,y,z,radius]=framing(d,c.aspect),r=radius*state.zoom;
+  const {pitch,yaw}=state;
+  c.position.set(x+Math.sin(yaw)*Math.cos(pitch)*r,y+Math.sin(pitch)*r,z+Math.cos(yaw)*Math.cos(pitch)*r);
+  c.lookAt(x,y,z);c.updateMatrixWorld();
+  const tris=(hero?CARLIB[current].hi:TRL[key].g[+far]).index.count/3;
+  $('#stats').textContent=[d.gen,d.era,hero?(d.bike?'騎乘模型':'可駕駛'):parked?'路邊停放':far?'遠距車流':'近距車流',d.kind,(2*d.hz).toFixed(2)+' m',tris.toLocaleString()+' 三角面'].join('　·　');
+  renderFrame(.016);
+}
+function step(n){selectCar(ids[(list.selectedIndex+n+ids.length)%ids.length]);draw()}
+(async()=>{
+  initGfx();GL.cam.fov=33;GL.cam.updateProjectionMatrix();buildBlob();U.uAmb.value=0;U.uLFr.value.w=0;
+  GL.sun.shadow.normalBias=.012;GL.sun.shadow.mapSize.set(2048,2048);
+  const ground=new T.Mesh(new T.PlaneGeometry(150,150),new T.MeshStandardMaterial({color:0x65707a,roughness:.91}));
+  patch(ground.material,{key:'fleetFloor',nosvf:1});ground.rotation.x=-PI/2;ground.position.y=-.008;ground.receiveShadow=true;GL.scene.add(ground);
+  await loadTraffic();
+  for(const k of ids)list.add(new Option([FLEET[k].n,FLEET[k].year,FLEET[k].gen].filter(Boolean).join(' · '),k));
+  selectCar(FLEET[urlq.get('car')]?urlq.get('car'):ids[0]);
+  $('#eras').onclick=e=>{
+    const k=e.target.dataset.id;
+    if(k&&k!==current){selectCar(k);draw()}
+  };
+  list.onchange=()=>{selectCar(list.value);draw()};
+  $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+  $('#paint').oninput=draw;$('#detail').onchange=e=>{state.mode=e.target.value;draw()};
+  $('#angle').onchange=e=>{
+    const value=e.target.value,angle={front:0,mirror:2.66,cap:.72,head:.48,rim:1.379,door:1.22,cabin:1.159,tail:2.944}[value];
+    state.focus=angle!=null?value:'';
+    if(value!=='')state.yaw=angle??Number(value);
+    state.pitch=value==="front"?.054:.16;state.zoom=1;draw();
+  };
+  for(const k of ['night','wet','brake','signal'])$('#'+k).onchange=e=>{state[k]=e.target.checked;draw()};
+  addEventListener('keydown',e=>{if(e.target===list||e.target===$('#angle')||e.target===$('#detail'))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+  const cv=$('#gl');
+  cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId);
+  cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){if(!state.focus)$('#angle').value='';state.yaw-=e.movementX*.009;state.pitch=clamp(state.pitch+e.movementY*.006,.02,1.45);draw()}};
+  cv.onwheel=e=>{state.zoom=clamp(state.zoom*Math.exp(e.deltaY*.001),.55,2.3);draw()};
+  addEventListener('resize',draw);
+  function animate(t){
+    if($('#roll').checked){state.spin+=Math.min(t-prevTime,50)*.007;draw()}
+    prevTime=t;requestAnimationFrame(animate);
+  }
+  $('#roll').onchange=draw;draw();requestAnimationFrame(animate);window.READY=1;
+})().catch(e=>{window.err=$('#name').textContent=e.message;console.error(e)});
+</script></body></html>
