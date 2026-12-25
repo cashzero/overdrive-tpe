@@ -3,8 +3,9 @@
 import {wrapSkin,outline,thin,inset,ccw,tessellate,mix,sat,smooth,within,sideOf} from './surface.mjs';
 import {altis} from './altis_ends.mjs';
 import {cross} from './cross_ends.mjs';
+import {cars} from './end_data.mjs';
 const {abs,min,max,sin,cos,hypot,PI}=Math;
-export const endSpecs={altis,...(cross&&{cross})};
+export const endSpecs={altis,cross,...cars};
 export const sides=[-1,1];
 
 export function endKit({hi,far,mesh}){
@@ -43,7 +44,7 @@ export function endKit({hi,far,mesh}){
     if(!far)for(const f of o.folds||[]){
       const path=thin(f.line,hi?.0009:.003,hi?f.step??.035:.11,false),rows=(hi?f.rows:f.near).map(d=>shift(path,d)),n=path.length;
       // 走到中線的折線直接從外框切入，左右兩側才會共用中線上的點。
-      const mid=path[n-1][0]<1e-6;
+      const mid=abs(path[n-1][0])<1e-6;
       if(mid)for(const r of rows)r[n-1][0]=0;
       const back=[...rows].reverse(),open=[...rows.at(-1)].reverse();
       if(mid){
@@ -195,7 +196,7 @@ export function endKit({hi,far,mesh}){
   const M=(a,b)=>hi?a:b;
   // 到輪廓邊緣的距離寫進材質座標，供導光體做圓邊。
   const pillow=(path,w,k)=>(q,h)=>[sat(within(path,q,h)/w),0,-1,k];
-  return {oneSide,rimWall,up,strip,disc,decal,apron,inset,along,M,pillow,lod,hi,far,fit,panel,sweep,ribbon,solid,seam,line,emit,slack,lift};
+  return {paint,shift,oneSide,rimWall,up,strip,disc,decal,apron,inset,along,M,pillow,lod,hi,far,fit,panel,sweep,ribbon,solid,seam,line,emit,slack,lift};
 }
 
 // 組出前後外皮、車側、引擎蓋與尾廂蓋，並回傳給各車細部使用。
@@ -203,7 +204,7 @@ export function ends(spec,g){
   const {d,hi,far,mesh,width0,belt,roof,rail,edge,ridge,floor}=g;
   // 有輪拱飾板的車，鈑金開口略大於飾板內緣，邊界藏在飾板後面。
   const lip=g.lip+(spec.arch?.012:0),arch=z=>{
-    const t=min(...d.wh.map(w=>abs(z-w[2])))/lip;return t>=1?floor(z):d.r+lip*Math.sqrt(1-t*t);
+    const t=min(...d.wh.map(w=>abs(z-w[2])))/lip;return t>=1?floor(z):d.r+lip*(1-t**(spec.archPow??2))**(1/(spec.archPow??2));
   };
   const kit=endKit({hi,far,mesh}),Z=d.hz,{lod}=kit;
   const skins={};
@@ -291,9 +292,10 @@ export function ends(spec,g){
   const flank=(k,foot)=>{
     const a=spec.rear.join,b=spec.front.join,step=lod(.12,.2,.5),bottom=[],top=[];
     const [fz,rz]=[d.wh[0][2],d.wh[1][2]],n=lod(18,8,4),lo=foot??floor;
-    const arc=(c,from,to)=>{for(let i=0;i<=n;i++){const z=c-lip*cos(PI*i/n);if(z>=from&&z<=to)bottom.push([z,arch(z)])}};
+    const arc=(c,from,to)=>{for(let i=0;i<=n;i++){const z=c-lip*cos(PI*i/n);if(z>=from&&z<=to)bottom.push([z,spec.arch?max(arch(z),lo(z)):arch(z)])}};
     bottom.push([-a,arch(-a)]);arc(rz,-a+.004,9);
-    for(let i=1;i<6;i++){const z=mix(rz+lip,fz-lip,i/6);bottom.push([z,lo(z)])}
+    const c0=spec.arch?1:0;
+    for(let i=c0;i<=6-c0;i++){const z=mix(rz+lip+(i?0:1e-4),fz-lip-(i<6?0:1e-4),i/6);bottom.push([z,lo(z)])}
     arc(fz,-9,b-.004);bottom.push([b,arch(b)]);
     const tall=(z,s)=>s.tall?belt(z):belt(z);
     for(let i=1,m=joinRows(spec.front);i<=m;i++)top.push([b,mix(arch(b),tall(b,spec.front),i/m)]);
@@ -303,7 +305,18 @@ export function ends(spec,g){
       const e=.003,x=width0(z,y),p=(width0(z+e,y)-width0(z-e,y))/(2*e),q=(width0(z,y+e)-width0(z,y-e))/(2*e),l=hypot(1,p,q);
       return {p:[x,y,z],n:[1/l,-q/l,-p/l]};
     }};
-    kit.panel(k??0,surf,[dedupe([...bottom,...top])],{longest:lod(.42,.6,1.2)});
+    // 腰線附近用順著折線的格子，折痕才不會被三角網切成鋸齒。
+    const folds=[],rows=lod([-.055,-.028,-.011,-.0025,.0025,.011,.026],[-.03,0,.022],[0]);
+    if(!far)for(const l of g.creases||[]){
+      let run=[],best=[];
+      for(let i=0;i<=90;i++){
+        const z=mix(b-.05,-a+.05,i/90),y=l(z),e=.004;
+        const ok=y-.07>max(lo(z),arch(z))&&y+.045<belt(z)&&folds.every(f=>f.line.every(p=>hypot(p[0]-z,p[1]-y)>.125));
+        if(ok)run.push([z,y]);if(!ok||i===90){if(run.length>best.length)best=run;run=[]}
+      }
+      if(best.length>12)folds.push({line:best,rows,near:rows,step:.05});
+    }
+    kit.panel(k??0,surf,[dedupe([...bottom,...top])],{longest:lod(.42,.6,1.2),folds});
     return surf;
   };
   g.probe?.({skins,frame});

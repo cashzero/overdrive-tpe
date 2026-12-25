@@ -1,11 +1,12 @@
 import {crossflow} from './juniper.mjs';
 // node tools/build_fleet.mjs [dependency directory] [comma-separated IDs]
-// npm install three@0.186 @gltf-transform/{core,extensions,functions}@4.5 meshoptimizer@1.2
+// npm install three@0.186 @gltf-transform/{core,extensions,functions}@4.5 meshoptimizer@1.2 clipper-lib@6.4
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {readFileSync,writeFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {passenger} from './passenger.mjs';
+import {useClipper} from './end_build.mjs';
 import {carrera} from './carrera.mjs';
 import {model3} from './model_3.mjs';
 import {commercial} from './commercial.mjs';
@@ -15,6 +16,7 @@ const T=await import(req.resolve('three').replace('three.cjs','three.module.js')
 const {ALL_EXTENSIONS}=req('@gltf-transform/extensions'),{meshopt}=req('@gltf-transform/functions');
 const {MeshoptEncoder}=await import(req.resolve('meshoptimizer'));
 await MeshoptEncoder.ready;
+useClipper(req('clipper-lib'));
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder});
 const fleet=vm.runInNewContext(readFileSync('src/fleet.js','utf8')+';FLEET');
 const {PI,cos,sin,abs,min,max}=Math, mix=(a,b,t)=>a+(b-a)*t;

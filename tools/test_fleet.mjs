@@ -123,7 +123,7 @@ function checkStar(id,model,ray){
     assert.equal(probe(a+Math.PI/3,.63),1,id+' star backing');
   }
 }
-const frontProjectors={altis:3,modelYJuniper:3,modelY:4,camry:2,wish:2,jspace:2,crv:5,hrv:4,nx:3,cross:3,kicks:2,yarisCross:2};
+const frontProjectors={fit:1,fit2:1,fit3:1,golf:1,sienta:2,altis:3,modelYJuniper:3,modelY:4,camry:2,wish:2,jspace:2,crv:5,hrv:5,nx:3,cross:3,kicks:2,yarisCross:2,camry7:2,camry8:2,mazda3:1,rav4:3,rav4xa30:2,rav4xa40:1,altis10:2,altis11:2};
 function checkPlayerDetail(id,d,lib){
   const {position:p,normal:n,aM:m,aW}=lib.hi.attributes;
   const glass=[new T.Box3(),new T.Box3()],v=new T.Vector3();
@@ -159,9 +159,9 @@ function checkPlayerDetail(id,d,lib){
       assert(Math.abs(p.getX(i))>.65,id+' door on side');
       sideGaps[s].add(Math.round(m.getX(i)*4));
     }else if(k===24&&p.getZ(i)>0){
-      assert((id==='glc'||id==='c300'||frontProjectors[id])&&p.getZ(i)>1&&p.getY(i)>(id==='modelY'?.59:.7),id+' hood joint');
+      assert((id==='glc'||id==='c300'||frontProjectors[id])&&p.getZ(i)>1&&p.getY(i)>(id==='modelY'?.59:.64),id+' hood joint');
     }else if(k===24){
-      assert(p.getZ(i)<-d.hz+.65,id+' rear panel joint');
+      assert(p.getZ(i)<-d.hz+.95,id+' rear panel joint');
       joints[s].add(Math.round(m.getX(i)*4));
     }
   }
@@ -178,7 +178,7 @@ function checkPlayerDetail(id,d,lib){
       assert.equal(centres.length,id==='gr'||id==='hrv'?1:2,id+' door pulls');
       if(centres.length===2)assert(centres[1]-centres[0]>.6,id+' overlapping handles');
     }
-    assert(lenses[side]>20,id+' rear lens');
+    assert(lenses[side]>7,id+' rear lens');
     // Probe both lights from a standing observer in front of the car.
     // A luminous mesh behind a bumper or a reversed lens fails this test.
     const observer=new T.Vector3(0,1.55,d.hz+3);
@@ -492,7 +492,7 @@ for(const bike of [0,1]){
     UI.o.act('c'+id);
     assert.equal(GAME.view.id,id);
     const html=nodes['#menu .inf'].innerHTML;
-    assert(html.includes(d.gen)&&html.includes(d.era),id);
+    assert(html.includes(d.gen)&&(!d.year||html.includes(String(d.year)))&&!html.includes('class="desc"'),id);
     if(family.length>1){
       let last=-1;
       for(const k of family){

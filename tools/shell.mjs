@@ -19,7 +19,7 @@ export function curve(rows,col){
 }
 
 export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,width,bend,ridge,low,lip,
-                       trim,archWidth,skirtHeight,incline,railLimits,square=false,lowerTrim,underbody,cut=null,lean=()=>0}){
+                       trim,archWidth,skirtHeight,incline,railLimits,square=false,archPow=2,lowerTrim,underbody,cut=null,lean=()=>0}){
   const {hz:Z,r:R,wh}=d;
   const body=(s,z,y,o=0)=>[s*(width(z,y)+o),y,bend(z,width(z,y),y)];
   const face=(s,x,y,o=0)=>[x,y,bend(s*Z,x,y)+s*o];
@@ -35,7 +35,7 @@ export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,wi
     const y=mix(roof(z),shoulder,u*u)+ridge(z,u);
     return [x,y+o,bend(z,x,y)];
   };
-  const arcHeight=t=>square?min(.967,.326+1.78*(1-abs(t))):sqrt(max(0,1-t*t));
+  const arcHeight=t=>square?min(.967,.326+1.78*(1-abs(t))):max(0,1-abs(t)**archPow)**(1/archPow);
   const arch=z=>{
     const t=min(...wh.map(w=>abs(z-w[2])))/lip;
     return t>=1?floor(z):R+lip*arcHeight(t);

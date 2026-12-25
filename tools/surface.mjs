@@ -158,8 +158,10 @@ export function tessellate(loops,surf,{tol=.0012,bend=.16,least=.012,limit=2600,
     return fresh;
   };
   // 輪廓加入極小的位移，避免四點共圓。
-  const rings=loops.map(l=>l.map(([q,h],i)=>point(q,h)));
-  const order=rings.flat();
+  // 相鄰開孔共用的頂點只能放一次，重複點會讓邊永遠接不回來。
+  const seen=new Map(),once=(q,h)=>{const k=Math.round(q*1e7)+','+Math.round(h*1e7);if(!seen.has(k))seen.set(k,point(q,h));return seen.get(k)};
+  const rings=loops.map(l=>l.map(([q,h])=>once(q,h)).filter((v,i,r)=>v!==r[(i+r.length-1)%r.length]));
+  const order=[...new Set(rings.flat())];
   for(let i=order.length-1,s=7;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[order[i],order[j]]=[order[j],order[i]]}
   for(const i of order)insert(i);
   const hasEdge=(a,b)=>{for(const t of tris){if((t.a===a||t.b===a||t.c===a)&&(t.a===b||t.b===b||t.c===b))return true}return false};
@@ -171,6 +173,7 @@ export function tessellate(loops,surf,{tol=.0012,bend=.16,least=.012,limit=2600,
       for(let i=0;i<r.length;i++){
         const a=r[i],b=r[(i+1)%r.length];
         if(keys.has(a<b?a*1e6+b:b*1e6+a))continue;
+        if(hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1])<.002)continue;
         const m=point((pts[a][0]+pts[b][0])/2,(pts[a][1]+pts[b][1])/2);
         insert(m);r.splice(i+1,0,m);i++;added=true;
       }
