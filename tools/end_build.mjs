@@ -62,7 +62,7 @@ const ease={line:t=>t,round:t=>1-(1-t)**2,soft:t=>smooth(t)};
 // 折線只需保留轉折點，距離計算會快很多。
 const fine=(p,step)=>thin(outline(mirrored(p),false,step),.0004,.6,false);
 const mirrored=p=>abs(p[0][0])<1e-9?[...p.slice(1,4).reverse().map(([q,h,...r])=>[-q,h,...r]),p[0],...p.slice(1)]:p;
-function relief(f){
+export function relief(f){
   // step：折線一側整面高低差；dent：封閉範圍內的凹陷；crease：沿線的稜；bump：局部鼓起。
   const fade=o=>{
     const a=o.fq&&track([[o.fq[0],0],[o.fq[1],1]]),b=o.fh;

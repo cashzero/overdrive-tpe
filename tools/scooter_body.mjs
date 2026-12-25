@@ -2,7 +2,7 @@
 // 燈具開孔、折線與三個細節層沿用汽車車端的做法。
 import {wrapSkin,track} from './surface.mjs';
 import {endKit} from './ends.mjs';
-import {drawEnd} from './end_build.mjs';
+import {drawEnd,relief} from './end_build.mjs';
 import {scooters} from './scooter_data.mjs';
 const mix=(a,b,t)=>a+(b-a)*t,seq=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 const clad=[.027,.031,.035,3],black=[.006,.008,.011,3];
@@ -11,7 +11,7 @@ export function scooterBody({id,d,hi,far,mesh,patch,line,label,oval,steer}){
   const data=scooters[id],kit=endKit({hi,far,mesh}),{lod}=kit;
   const shell=(end,f,width,outline)=>{
     const p=f.power??2.4;
-    const skin=wrapSkin({end,start:f.start,depth:track(f.depth),power:()=>p,width,deck:()=>9,top:()=>9,roll:()=>[0,0],ref:[f.ref??f.depth[2][0]]});
+    const skin=wrapSkin({end,start:f.start,depth:track(f.depth),power:()=>p,width,press:relief({creases:f.creases}),deck:()=>9,top:()=>9,roll:()=>[0,0],ref:[f.ref??f.depth[2][0]]});
     skin.joins=[];
     // 曲率半徑小，燈面與燈座要多留一點間距；折線範圍短，不另排格子。
     f={...f,creases:f.creases?.map(o=>({...o,fold:false})),parts:f.parts.map(o=>o.cell?{off:.001,wall:0,tol:.001,far:o.k==='head',...o}:o.lamp?{tol:.001,...o,deep:.008,soft:.020}:o.tube?{off:-.001,...o}:o)};

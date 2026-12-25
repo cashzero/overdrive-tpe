@@ -53,7 +53,7 @@ const CAR_PANEL=`
    float roll=.24*smoothstep(.44,.91,position.y)-.042;
    objectNormal.y+=side*roll*(1.-smoothstep(1.02,1.32,position.y));
  }`;
-const CARF=`varying vec4 vM;varying vec3 vLp;varying float vWh;uniform vec3 uP1,uP2;uniform vec4 uLt;uniform vec2 uTn;uniform samplerCube uCube;uniform float uCubeK,uDirt;uniform sampler2D uLabels,uPlate;flat varying float vPv;float cK,cCoat,cCoatR,cR,cMt,cH;vec3 cE;
+const CARF=`varying vec4 vM;varying vec3 vLp;varying float vWh;uniform vec3 uP1,uP2;uniform vec4 uLt;uniform vec2 uTn;uniform samplerCube uCube;uniform float uCubeK,uDirt;uniform sampler2D uLabels,uPlate,uLed;uniform float uLedLen[8];flat varying float vPv;float cK,cCoat,cCoatR,cR,cMt,cH;vec3 cE;
 bool isC(float a){return abs(cK-a)<.24;}
 // The opaque body under each window stays closed for shadows and depth.
 // Trace the view ray inside a small cabin in vehicle coordinates so headrests,
@@ -67,6 +67,49 @@ float cabSeat(vec3 p,vec3 ray,vec3 center,vec3 size){
   // Squared cushions, with a highlight on the upper piping.
   float r=dot(v*v,v*v);
   return (1.-smoothstep(.72,1.15,r))*step(.006,t)*(.84+.15*v.y);
+}
+// 字幕機：視線穿過玻璃後與燈板平面求交，所以燈箱有深度；燈點依時間逐格更新。
+float ledAt(vec2 c,float row,float lod){return textureLod(uLed,vec2(c.x,row*LEDROW+2.+c.y)/vec2(textureSize(uLed,0)),lod).r;}
+vec3 ledBoard(vec3 plane,vec2 size,float kind,out vec3 base){
+  vec3 ray=normalize(vCabRay),q;vec2 p;
+  if(kind<1.5){
+    q=vLp+ray*max(0.,(plane.x-vLp.z)/(abs(ray.z)<.001?.001:ray.z));
+    p=vec2(kind<.5?q.x:-q.x,q.y-plane.y);
+  }else{
+    float s=sign(vLp.x);
+    q=vLp+ray*max(0.,(s*plane.x-vLp.x)/(abs(ray.x)<.001?.001:ray.x));
+    p=vec2(-s*(q.z-plane.z),q.y-plane.y);
+  }
+  vec2 a=abs(p)-size;
+  float frame=max(a.x,a.y);
+  // 燈箱內壁與燈板鋁框。
+  base=mix(vec3(.034,.037,.041),vec3(.006),smoothstep(.006,.012,frame));
+  if(frame>0.)return vec3(0.);
+  float pitch=size.y/9.;
+  vec2 cell=vec2(p.x+size.x,size.y-p.y)/pitch-1.;
+  float cols=floor(2.*size.x/pitch)-2.;
+  float px=max(length(dFdx(cell)),length(dFdy(cell))),blur=smoothstep(.45,1.1,px),lod=clamp(log2(max(px,1.)),0.,3.);
+  vec2 dotUv=fract(cell)-.5;
+  float bead=mix(smoothstep(.47,.29,length(dotUv)),.48,blur);
+  base=mix(vec3(.007),vec3(.047,.034,.022),bead);
+  if(cell.x<0.||cell.x>cols||cell.y<0.||cell.y>16.)return vec3(0.);
+  vec2 c=mix(floor(cell)+.5,cell,blur);
+  float id=mod(max(vPv,0.),LEDN),row=id*2.,area=cols-LEDNUM-3.,lit=0.;
+  if(c.x<LEDNUM)lit=ledAt(c,row,lod);
+  else if(c.x>LEDNUM+3.){
+    float x=c.x-LEDNUM-3.,now=uTime+vPv*1.37,run=uLedLen[int(row)+1]+116.;
+    float t=mod(now,6.+run/42.);
+    if(t<6.){
+      x-=floor((area-uLedLen[int(row)])*.5);
+      if(x>0.&&x<uLedLen[int(row)])lit=ledAt(vec2(x+LEDNUM+4.,c.y),row,lod);
+    }else{
+      x+=floor((t-6.)*42.)-area;
+      if(x>0.&&x<uLedLen[int(row)+1])lit=ledAt(vec2(x,c.y),row+1.,lod);
+    }
+  }
+  // 琥珀色燈珠，中心較亮；斜看時亮度略降。
+  float face=kind<1.5?abs(ray.z):abs(ray.x);
+  return vec3(1.,.37,.035)*lit*bead*(3.4+1.6*uNight)*mix(.35,1.,smoothstep(.15,.7,face));
 }
 vec3 cabinTint(){
   vec3 ray=normalize(vCabRay);
@@ -248,6 +291,12 @@ void carM(inout vec3 col){cK=vM.a;cCoat=0.;cCoatR=.18;cR=.6;cMt=0.;cH=0.;cE=vec3
    col=texture2D(uPlate,uv).rgb;cR=.36;
    if(vLp.z<0.)cE=col*vec3(.48,.49,.52)*uLt.y*(.31+.69*uv.y);
  }
+ else if(isC(17.)&&vM.z>49.5){
+   if(vM.z<50.5)cE=ledBoard(vec3(BUSF),vec2(BUSFS),0.,col);
+   else if(vM.z<51.5)cE=ledBoard(vec3(BUSR),vec2(BUSRS),1.,col);
+   else cE=ledBoard(vec3(BUSS),vec2(BUSSS),2.,col);
+   cR=.10;
+ }
  else if(isC(16.)||isC(17.)){
    vec2 uv=vec2(vM.x,1.-(vM.z+mix(.96,.04,vM.y))/${LABEL_ROWS}.);
    // Crests occupy a square in the middle of a wide plate row. A full-row
@@ -339,7 +388,7 @@ const CAR_ENV=`
  iblIrradiance*=mix(ground,1.,step(.5,vWh));
 }
 `;
-function carMaterial(inst,useCube=false){const u={uP1:{value:new T.Color('#c0140f')},uP2:{value:new T.Color('#111')},uLt:{value:new T.Vector4()},uTn:{value:new T.Vector2()},uCube:{value:useCube?GL.cube.texture:null},uCubeK:useCube?GL.cubeReady:{value:0},uDirt:{value:0},uLabels:{value:TX.labels},uPlate:{value:inst?TX.plates:null},uTrack:{value:.75},uWM:{value:Array.from({length:8},()=>new T.Matrix4())}};
+function carMaterial(inst,useCube=false){const u={uP1:{value:new T.Color('#c0140f')},uP2:{value:new T.Color('#111')},uLt:{value:new T.Vector4()},uTn:{value:new T.Vector2()},uCube:{value:useCube?GL.cube.texture:null},uCubeK:useCube?GL.cubeReady:{value:0},uDirt:{value:0},uLabels:{value:TX.labels},uLed:{value:TX.led},uLedLen:{value:LED.len},uPlate:{value:inst?TX.plates:null},uTrack:{value:.75},uWM:{value:Array.from({length:8},()=>new T.Matrix4())}};
   if(inst)delete u.uWM;
   const m=new T.MeshPhysicalMaterial({roughness:.5,metalness:0,clearcoat:1,clearcoatRoughness:.155});m.userData.u=u;
   const V=inst?{vp:'attribute vec4 aM;attribute vec3 aH;uniform float uTrack;attribute vec4 aI1,aI2;varying vec4 vM;varying vec3 vLp;varying float vWh;varying vec3 vIc;varying vec4 vIl;flat varying float vPv;',
@@ -356,7 +405,7 @@ function carMaterial(inst,useCube=false){const u={uP1:{value:new T.Color('#c0140
    :{vp:CARV+'flat varying float vPv;',vn:`if(aW>.5){int wi=int(aW-.5);objectNormal=mat3(uWM[wi])*objectNormal;}
       else if(aW<0.)objectNormal=mix(objectNormal,mat3(uWM[4])*objectNormal,-aW);`,
       vb:`vPv=-1.;vM=aM;vLp=position;vWh=aW;`+CAR_MOVE};
-  let fp=CARF;if(inst)fp='#define CARI\n'+CARF.replace('uniform vec3 uP1,uP2;uniform vec4 uLt;uniform vec2 uTn;','varying vec3 vIc;varying vec4 vIl;\n#define uP1 vIc\n#define uP2 vec3(.03)\n#define uLt vec4(vIl.x,vIl.x,vIl.y,0.)\n#define uTn vec2(vIl.z>1.9?1.:vIl.z>.5?vIl.z-.5:0.,vIl.z>1.9?1.:vIl.z<-.5?-vIl.z-.5:0.)\n');
+  let fp=LED_CONST+CARF;if(inst)fp=LED_CONST+'#define CARI\n'+CARF.replace('uniform vec3 uP1,uP2;uniform vec4 uLt;uniform vec2 uTn;','varying vec3 vIc;varying vec4 vIl;\n#define uP1 vIc\n#define uP2 vec3(.03)\n#define uLt vec4(vIl.x,vIl.x,vIl.y,0.)\n#define uTn vec2(vIl.z>1.9?1.:vIl.z>.5?vIl.z-.5:0.,vIl.z>1.9?1.:vIl.z<-.5?-vIl.z-.5:0.)\n');
   // Rigid instance transforms. Transpose the rotation to take the camera
   // back to the unrotated body, independent of steering and suspension.
   V.vp+='\nvarying vec3 vCabRay;\n';
@@ -376,6 +425,42 @@ for(const d of Object.values(FLEET)){
 const gltfL=()=>{if(!GL.gl){GL.gl=new T.GLTFLoader();GL.gl.setMeshoptDecoder(T.MeshoptDecoder)}return GL.gl};
 const parseGLB=async n=>{const b=await asset('cars/'+n+'.glb');return new Promise((r,j)=>gltfL().parse(b,'',r,j))};
 
+// 公車 LED 字幕機。路線與站名依維基百科 2026-12 所列，字形取自 GNU Unifont 16（SIL OFL 1.1）。
+const LED_ROUTES=[['307', '板橋前站', '往板橋前站\u3000經由 民生國中・小巨蛋・南京復興站・松江南京站・台北車站\u3000上下車請刷卡'],
+  ['307', '莊敬里', '往松山莊敬里\u3000經由 台北車站・松江南京站・南京復興站・小巨蛋・民生國中\u3000上下車請刷卡'],
+  ['299', '新莊', '往新莊\u3000經由 永春站・國父紀念館・忠孝敦化站・台北車站・幸福站\u3000上下車請刷卡'],
+  ['299', '永春高中', '往永春高中\u3000經由 幸福站・台北車站・忠孝敦化站・國父紀念館・永春站\u3000上下車請刷卡']];
+const LED_GLYPHS='000000000182442464A52624224180000 2000000003C4242020C102040407E0000 3000000003C4242021C020242423C0000 7000000007E0202040404080808080000 9000000003C4242423E02020204380000 ・0000000000000000000000000300078007800300000000000000000000000000 上02000200020002000200020003F80200020002000200020002000200FFFE0000 下0000FFFE02000200020002000240022002100208020802000200020002000200 中01000100010001003FF8210821082108210821083FF821080100010001000100 京02000100FFFE000000001FF01010101010101FF0010011101108210445040200 刷00023FC2204220423FD22212221222123FD252525252525293421282020A0204 前101008100820FFFE00003E08224822483E48224822483E48220822082A282410 化0880088008841088109030A030C05080918012801480108210821082107E1000 北044004400440044404487C500460044004400440044004421C42E442443E0400 南01000100FFFE010001007FFC482444444FE4410441045FF44104410441144008 卡0200020003F8020002000200FFFE020002000240022002100208020002000200 台0200020004000820101020087FFC200400001FF010101010101010101FF01010 國00007FFC40A440947FFC40845E94529452A45EA4405446B4591440047FFC4004 孝020002083FD002200240FFFE010002003FE0104020805FFC8080008002800100 小0100010001000100010011101108110421042102410281020100010005000200 山01000100010001002108210821082108210821082108210821083FF800080000 巨00003FF82000200020003FF02010201020103FF020002000200020003FFC0000 幸010001003FF801000100FFFE082004403FF801000100FFFE0100010001000100 往08800840100027FC484008401040304057FC904010401040104010401FFE1000 復0900090011FE22004DFC090411FC310451FC908010FC11081290106011981606 忠010001003FF82108210821083FF8210801000100088848844812481287F00000 念01000100028004400A203118C1060FE000400080010008844892481287F00000 敦10200820FF20003E7E4442447E4400A47E28042808100F10F828084828841102 敬22202220FFA0223E40447F44414481A47D28452845107D10452801280A440482 新100008047F78004022401440FF7E084808487F4808482A484948888828881108 春010001007FFC01003FF80200FFFE082010102FE8C82608200FE0082008200FE0 松1010109010901088FC88112431243A225440544090881084110413FE11021000 板1008101C11E01100FD0011FC3144394455445528912811101110122812441482 橋101811E0104013FEFC88117432523870540055FC91041174115411741104110C 民00003FF82008200820083FF8208020803FFC20802040204024242814300C2004 永0200010000801F00010401087D9005A005400940092011102108C10605000200 江0000200017FC1040804040404840084010401040E040204020402FFE20000000 父044008201010200840240820082004400440028001000280044008203018C006 生01001100110011003FFC21004100810001003FF80100010001000100FFFE0000 由01000100010001003FF821082108210821083FF821082108210821083FF82008 福400023FE2000F9FC1104110421FC30006BFEAA22222223FE2222222223FE2202 站1020082008207E20003E04204420442025FC290429040F04F104410401FC0104 紀1000100021F824084408F808100821F84908FD00050001005502550280FE0000 經100011FE200028924924F248112420924800FDFE042000205420542083FE0000 興00002FEC48244BA4682C4BA44AA46AAC4BA44824FFFE00000820101020084004 莊04400440FFFE044000002420242024203C2007FE0420FC202420242025FC4400 蛋7FFC0104110011F81100290047FE81001FF0111011101FF0110001087FFC2004 請2020102003FEFC2001FC782003FE780001FC790449FC490449FC790449140108 車010001007FFC01003FF8210821083FF8210821083FF80100FFFE010001000100 里00003FF8210821083FF8210821083FF8010001003FF8010001000100FFFE0000 館0820081014FE128229047E7CA2443E44227C3E402040287E24422A42327E2042 高02000100FFFE00000FE0082008200FE000007FFC40044FE4482448244FE4400C';
+// 一個像素對應一顆 LED。每條路線兩列：目的地（停留顯示）與跑馬燈；路線號碼放在目的地列的最前面。
+const LED={w:1024,row:20,num:28,len:[]};
+const ledFont=Object.fromEntries(LED_GLYPHS.split(' ').map(s=>[s[0],s.slice(1)]));
+const LED_CONST=(()=>{
+  const f=n=>Number(n).toFixed(4),o={LEDROW:LED.row,LEDNUM:LED.num,LEDN:LED_ROUTES.length};let s='';
+  for(const k in o)s+=`#define ${k} ${f(o[k])}\n`;
+  for(const [k,[at,y,z,w,h]] of [['F',BUS_SIGN.front],['R',BUS_SIGN.rear],['S',BUS_SIGN.side]])s+=`#define BUS${k} ${f(at)},${f(y)},${f(z)}\n#define BUS${k}S ${f(w)},${f(h)}\n`;
+  return s;
+})();
+function ledTexture(){
+  const h=LED_ROUTES.length*2*LED.row,D=new Uint8Array(LED.w*h);
+  const write=(str,x,y,bold)=>{
+    for(const c of str){
+      const g=ledFont[c],w=g?g.length/4:c===' '?8:16;
+      if(g)for(let r=0;r<16;r++){
+        let b=parseInt(g.substr(r*w/4,w/4),16);if(bold)b=b<<1|b;
+        for(let i=0;i<=w;i++)if(b>>i&1){const X=x+w-i;if(X<LED.w)D[(y+r)*LED.w+X]=255}
+      }
+      x+=w+(bold?1:0);
+    }
+    return x;
+  };
+  LED_ROUTES.forEach(([no,to,msg],i)=>{
+    const y=i*2*LED.row+2;
+    write(no,0,y,true);
+    LED.len[i*2]=write(to,LED.num+4,y)-LED.num-4;LED.len[i*2+1]=write(msg,0,y+LED.row);
+  });
+  const t=new T.DataTexture(D,LED.w,h,T.RedFormat,T.UnsignedByteType);
+  t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.unpackAlignment=1;t.needsUpdate=true;return t;
+}
 function fleetAtlas(){
   const c=mkC(384,Math.min(4096,LABEL_ROWS*56)),g=c.getContext('2d');
   g.scale(1,c.height/(64*LABEL_ROWS));
@@ -393,22 +478,6 @@ function fleetAtlas(){
   text(1,'TDX-3186','#bc1622','#fff');
   text(3,'T A X I','#161912','#fff9d2');
   text(4,'台 北 市  3186','#8a2318','#ffbc08',43);
-  // 307 臺北車站. Canvas atlases may be built before web fonts load.
-  // Use sign strokes for the destination so no system CJK font is required.
-  g.save();
-  g.fillStyle='#110e09';g.fillRect(0,320,384,64);
-  g.fillStyle=g.strokeStyle='#ffb227';g.font='900 57px sans-serif';
-  g.fillText('307',66,354,114);
-  g.translate(137,325);g.scale(3.5,3.5);g.lineWidth=1.14;
-  for(const path of [
-    'M1 1.5H14M7.5 0V3.5M3 3.5H12V6H3ZM1 9.5V8H14V9.5M4 10H11M7.5 10V15M3 12H12M1 14.5H14',
-    'M1 5H6M6 0V15M1 13L6 11M9 0V13Q9 14 10 14H13Q14 14 14 11M9 7L14 3',
-    'M1 2H14M7.5 0V15M2.5 4.5H12.5V10H2.5ZM2.5 7.25H12.5M1 12.5H14',
-    'M3 0L4 2M.5 3H7M1.5 5L2.5 12M6 5L4.5 12M.5 13.5L7 12M10 0V7M10 3.5H15M8 7.5H14V14H8Z'
-  ]){
-    g.stroke(new Path2D(path));g.translate(17,0);
-  }
-  g.restore();
   Object.values(FLEET).forEach((d,i)=>{
     const b=d.n.split(' ')[0],first=6+i*3,y=first*64+32;
     g.save();g.translate(192,y);g.scale(.918,1);g.strokeStyle='#e0e4e9';g.lineWidth=3.8;
@@ -539,7 +608,7 @@ function stepCube(pos,hide,all){if(!GL.cube)return;const r=GL.r,cc=GL.cubeCam;if
   U.uRefl.value=ws;r.shadowMap.autoUpdate=sh;hide.forEach(h=>h.visible=true)}
 // Parked variants share the commuter bikes' asset and badge atlas.
 async function loadTraffic(){
-  TX.labels=fleetAtlas();TX.plates=plateAtlas();
+  TX.labels=fleetAtlas();TX.led=ledTexture();TX.plates=plateAtlas();
   await Promise.all(Object.keys(FLEET).map(loadFleetCar));
   for(const id of [...Object.keys(FLEET),...PARK_MODELS]){
     const t=TRL[id],max=t.parked?700:64;

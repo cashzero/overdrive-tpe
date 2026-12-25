@@ -317,3 +317,5 @@ function carSpec(id,trimId){
     ev:t.ev,rpm:t.ev?16000:t.pw>200?7500:6600,snd:t.ev?'ev':d.snd,cls:t.cls,kind,
     n:t.name,displayName,desc:t.desc,trim:t.id,trimLabel:t.label};
 }
+// 公車三處字幕機的燈板：[平面位置, 中心高, 中心 z, 半寬, 半高]，單位公尺。燈板裝在玻璃後方的燈箱內。
+const BUS_SIGN={front:[5.517,2.715,0,.925,.155],rear:[-5.637,2.625,0,.81,.135],side:[1.203,2.766,2.938,.98,.128]};

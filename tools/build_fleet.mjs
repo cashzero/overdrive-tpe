@@ -17,7 +17,7 @@ const {MeshoptEncoder}=await import(req.resolve('meshoptimizer'));
 await MeshoptEncoder.ready;
 useClipper(req('clipper-lib'));
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder});
-const fleet=vm.runInNewContext(readFileSync('src/fleet.js','utf8')+';FLEET');
+const [fleet,busSign]=vm.runInNewContext(readFileSync('src/fleet.js','utf8')+';[FLEET,BUS_SIGN]');
 const {PI,cos,sin,abs,min,max}=Math, mix=(a,b,t)=>a+(b-a)*t;
 const seq=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n,i));
 const sides=[-1,1], clamp=t=>min(1,max(0,t)), smooth=t=>clamp(t)**2*(3-2*clamp(t));
@@ -293,6 +293,8 @@ function scooter(parked){
       bar(gun,[s*.083,.56,rear+.049],[s*.187,.578,rear+.033],.009);
       ball(turn,s*.192,.58,rear+.028,.042,.021,.023);
     }
+    // Gogoro 的方向燈獨立裝在尾燈下方的擋泥板支架上。
+    if(d.ev){bar(clad,[s*.060,.560,rear+.040],[s*.110,.562,rear+.020],.010);ball(turn,s*.128,.562,rear+.012,.034,.017,.018)}
     bar(gun,[s*.073,R,B],[s*.085,.25,-.205],.035);
     bar(steel,[s*.096,R,B],[s*.124,.598,B-.065],.021);
     if(!far){
@@ -503,7 +505,7 @@ for(const [key,def] of Object.entries(fleet)){
       passenger({id,d:body,hi,far,patch,mesh,line,box,oval,label,plate});
       if(offset)for(let i=2;i<P.length;i+=3)P[i]+=offset;
     }
-    else commercial({id,d,hi,far,patch,line,box,oval,label,plate});
+    else commercial({id,d,hi,far,mesh,busSign,patch,line,box,oval,label,plate});
     if(!d.bike)wheels();
     if(P.length!==N.length||P.length!==W.length*3||A.length!==W.length*4||![P,N,A].every(a=>a.every(Number.isFinite)))throw new Error(id);
     const acc=(a,t)=>doc.createAccessor().setType(t).setArray(a).setBuffer(buf);

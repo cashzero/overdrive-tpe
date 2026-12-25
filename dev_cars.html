@@ -147,6 +147,8 @@ function draw(){
   $('#stats').textContent=[d.gen,d.era,hero?(d.bike?'騎乘模型':'可駕駛'):parked?'路邊停放':far?'遠距車流':'近距車流',d.kind,(2*d.hz).toFixed(2)+' m',tris.toLocaleString()+' 三角面'].join('　·　');
   renderFrame(.016);
 }
+// 公車字幕機需要時間前進。
+let _led=0;requestAnimationFrame(function tick(t){const dt=Math.min(.1,(t-_led)/1000);_led=t;if(current==='bus'&&!document.hidden){U.uTime.value+=dt;draw()}requestAnimationFrame(tick)});
 function step(n){selectCar(ids[(list.selectedIndex+n+ids.length)%ids.length]);draw()}
 (async()=>{
   initGfx();GL.cam.fov=33;GL.cam.updateProjectionMatrix();buildBlob();U.uAmb.value=0;U.uLFr.value.w=0;
