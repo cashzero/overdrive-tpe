@@ -105,9 +105,9 @@ function stStreet(){const b=new KB(0,0,0),G=new KB(0,0,0),D=new KB(0,0,0),X0=-17
   for(let z=10;z<120;z+=11)for(const x of[-94.4,-79.6]){b.c('#77736c',.8).t(2,.7).box(x,0,z+5.5,1.1,.5,3);G.c('#e8f0dc',.8).t(22,1).box(x,.4,z+5.5,.8,.6,2.7);D.c('#33413f',.45).t(0).cyl(x,0,z,.09,.07,5,8);D.c('#fff0cc').t(7,1).lathe(x,5,z,[[0,0],[.3,.2],[.3,.5],[0,.75]],10)}
   // 博物館後方：圓形噴水池與草坪、紅柱涼亭
   b.push(-60,0,205);ktWater(b,ngon(24,9),.45,{col:'#3d6a66',rw:.8,rh:.6});b.c('#6f6b62',.9).t(0).loft(0,0,0,[[0,2.2,2,2.2],[.9,1.6,1.4,2],[1.6,.4,.4,2]],9);b.c('#dfe9ea',.2).lathe(0,1.5,0,[[.18,0],[.1,2.6],[0,3.4]],8);b.c('#a39c8c',.8).t(2,1.2).lathe(0,.02,0,[[12.4,0],[12.4,.09],[9.4,.09]],32);b.pop();const E=new KB(0,0,0);b.push(-30,0,196);E.push(-30,0,196);ktPav(b,E,{n:6,r:3.6,h:3.4,k:.36});b.pop();E.pop();E.done(420);
-  for(let i=0;i<9;i++)ktBush(G,-121+i*8.5,147.2,i%2?ktBall(1):ktCone(3.2,1),1);ktFl(G,2).box(-110,.05,145,20,.5,1.2).box(-63,.05,145,20,.5,1.2);
+  for(let i=0;i<9;i++)i!==3&&ktBush(G,-121+i*8.5,146.3,i%2?ktBall(1):ktCone(3.2,1),1);ktFl(G,2).box(-110,.05,145,20,.5,1.2).box(-63,.05,145,20,.5,1.2);
   b.done();G.done(420);D.done(360);ktTrees([[4,0],[4,224],[-112,224],[-172,0]],[[-52,140,-8,186,9],[-124,178,-76,220,9.5],[-46,206,-6,222,9],[-44,186,-38,200,8]],{seed:228});
-  {const o=[];for(let z=14;z<118;z+=11)for(const x of[-95.6,-78.4]){if(x>-90&&z>84&&z<92)continue;const p=ktW(SKX,x,z);o.push(Math.round(p[0]*10),Math.round(p[1]*10),2,58)}M.trees=M.trees.concat(o)}}
+  {const o=[];for(let z=12.2;z<118;z+=11)for(const x of[-95.6,-78.4]){if(x>-90&&z>84&&z<92)continue;const p=ktW(SKX,x,z);o.push(Math.round(p[0]*10),Math.round(p[1]*10),2,58)}M.trees=M.trees.concat(o)}}
 // ── 大直橋：米白色單一曲塔立於中央分隔島，塔頂前傾向北跨河；暗紅鋼索，北側八索、南側兩面背索
 ktMedian('大直橋',2.6,-60,0,-1374,-1594);
 function lmDazhi(){const D=lmDeck('大直橋',-29.5,-1512);if(!D)return;const b=new KB(D.x,D.z,D.ry+PI),R=new KB(D.x,D.z,D.ry+PI),CR='#d3cdb9',RD='#6e2026',E=D.h; // +z 朝北
@@ -119,9 +119,9 @@ function lmDazhi(){const D=lmDeck('大直橋',-29.5,-1512);if(!D)return;const b=
   const at=t=>{const f=t*N,i=Math.min(N-1,f|0);return[lerp(L[i][0],L[i+1][0],f-i),lerp(L[i][1],L[i+1][1],f-i)]};
   // 主索（中央雙索，錨在分隔島）與背索（錨在橋面兩側）
   R.c(RD,.45).t(0);for(let i=0;i<8;i++){const p=at(.985-i*.075),z=79-i*8.2;for(const s of[-1,1])R.tube([[s*.5,p[1]-.7,p[0]+.3],[s*.62,.9,z]],.13,6);b.c('#8f8a7c',.6).t(0).box(0,.2,z,1.7,.8,1.6)}
-  for(let i=0;i<6;i++){const p=at(.96-i*.085),z=-32+i*2.4;for(const s of[-1,1]){R.tube([[s*.7,p[1],p[0]-.8],[s*(E+1.0),.9,z]],.14,6);b.c('#b9b4a3',.7).t(0).box(s*(E+1.0),0,z,.9,1.1,1.5)}}
+  for(let i=0;i<6;i++){const p=at(.96-i*.085),z=-33.4+i*2.4;for(const s of[-1,1]){R.tube([[s*.7,p[1],p[0]-.8],[s*(E+1.6),.9,z]],.14,6);b.c('#b9b4a3',.7).t(0).box(s*(E+1.6),0,z,.8,1.1,1.5)}}for(const s of[-1,1])b.zone([[s*(E+1.6)-.5,-18.8],[s*(E+1.6)+.5,-18.8],[s*(E+1.6)+.5,-34.4],[s*(E+1.6)-.5,-34.4]],.05,1.2);
   // 橋上分隔島不種樹
-  {const m=b.M,W=(x,z)=>{const v=V3(x,0,z).applyMatrix4(m);return[v.x,v.z]};(LMK.clr??=[]).push(...[-1,1].map(s=>[[s*(E+1)-1,-18],[s*(E+1)+1,-18],[s*(E+1)+1,-34],[s*(E+1)-1,-34]].map(p=>W(...p))));b.zone([[-1.25,86],[1.25,86],[1.25,-138],[-1.25,-138]],.05,1.2)}
+  {const m=b.M,W=(x,z)=>{const v=V3(x,0,z).applyMatrix4(m);return[v.x,v.z]};(LMK.clr??=[]).push(...[-1,1].map(s=>[[s*(E+1.6)-1.2,-14],[s*(E+1.6)+1.2,-14],[s*(E+1.6)+1.2,-35],[s*(E+1.6)-1.2,-35]].map(p=>W(...p))));b.zone([[-1.25,86],[1.25,86],[1.25,-138],[-1.25,-138]],.05,1.2)}
   // 橋名石（南端路側）
   b.push(-(E+4.6),0,-58,PI);b.c('#8f8b82',.85).t(17,.8).loft(0,0,0,[[0,2.6,.7,3],[1.6,2.5,.6,3],[2.4,1.6,.45,2.4],[2.7,.5,.3,2]],18);ktSign(b,'dazhi',0,1.15,.78,3.4,1.1,0,{bg:'#77736a'});b.wall(b.rect(0,0,5.2,1.5),0,2.6);b.pop();
   b.wall([[-1.05,4.2],[1.05,4.2],[1.05,-4.2],[-1.05,-4.2]],0,8);b.done();R.done(900)}
