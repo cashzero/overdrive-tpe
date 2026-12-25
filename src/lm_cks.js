@@ -69,7 +69,7 @@ function ckPark(){const b=new KB(0,0,0),G=new KB(0,0,0),flat=(x0,z0,x1,z1,y)=>b.
     for(let i=0;i<4;i++){const cx=-1075.5+i*11;for(const m of[-1,1]){const L=[];for(let k=0;k<=26;k++){const t=k/26,a=t*TAU*1.35+(m>0?0:PI),r=4.3*(1-t*.8);L.push([cx+Math.cos(a)*r*1.05*m,.05,zc+m*4.6+Math.sin(a)*r*.95])}G.c('#ffffff',.8).t(22,m>0?0:1).bar(L,.8,.62)}ktBush(G,cx,zc,[[0,1.6],[.42,1.6],[.62,1.1],[.72,0]],2,'#ffffff');for(const w of[-1,1])ktBush(G,cx+5.4,zc+w*4.4,ktBall(.95),0,'#ffffff')}
     for(let i=0;i<13;i++){const x=-1079+i*3.35;ktBush(G,x,zc+s*13.0,ktCone(4.2+hash2(x,s)*.9,1.15),1,'#c9d8bd')}
     // 梯前與步道旁的球形、錐形灌木、花帶
-    for(let i=0;i<8;i++){const x=-1009+(i%2)*3,z=531+s*(26+i*4.6);ktBush(G,x,z,i%2?ktBall(1.15):ktCone(3.7,1.15),i%2?(i%4===1?0:1):1)}
+    for(let i=0;i<8;i++){const x=-1016.2+(i%2)*2,z=531+s*(38.6+i*3.1);ktBush(G,x,z,i%2?ktBall(1.15):ktCone(3.7,1.15),i%2?(i%4===1?0:1):1)}
     G.c('#ffffff',.8).t(22,2);for(const q of[[-1034,33,1.6,10],[-1034,47,1.6,10]])G.box(q[0]+6.5,.05,531+s*q[1],q[2],.55,q[3]);G.t(22,3).box(-1020.5,.05,531+s*40,1.6,.5,22);
     // 自由廣場兩側的燈
     for(const x of[-1200,-1184,-1084,-1040]){const z=531+s*(x<-1090?31:12);b.c('#455558',.4).t(8).lathe(x,0,z,[[.42,0],[.32,1.1],[.19,1.4],[.14,6.2],[.5,6.5]],8);b.c('#fff1bc').t(7,1.5).box(x-.7,6.5,z,.7,1.0,.7).box(x+.7,6.5,z,.7,1.0,.7);b.c('#2d3a3c',.5).t(0).box(x,6.45,z,2.4,.14,.5)}}

@@ -136,6 +136,34 @@ t=np.clip(g*1.6,0,1)[...,None];C[1080:1380,1648:2048]=C[1080:1380,1648:2048]*(1-
 # ── 牌樓「自由廣場」白底黑字 y1700，400×120
 q=Q['plaza'];g=np.asarray(L.crop((int(q[0]*L.width),int(q[1]*L.height),int(q[2]*L.width),int(q[3]*L.height))).resize((400,120),Image.LANCZOS),np.float32)/255;l=g[...,0]
 t=np.clip((l.max()*.80-l)/(l.max()*.35),0,1)[...,None];t[:10]=t[-10:]=0;t[:,:10]=t[:,-10:]=0;C[1700:1820,1648:2048]=np.array(WHITE)*(1-t)+np.array([.02,.02,.025])*t;H[1700:1820,1648:2048]=.5
+# ── 景福門匾額 y1824（400×100）與剪黏花帶 y1932（400×112，橫向可接）
+from PIL import ImageFont
+import os
+FT=os.path.expanduser('~/.local/share/fonts/noto-tc/');FT+=next(f for f in sorted(os.listdir(FT)) if 'Serif' in f)
+w,h=400,100;im,d=canvas(w,h);box(d,2,2,w-2,h-2,150);box(d,34,20,w-34,h-20,60);put(1648,1824,blur(arr(im),1),(.36,.03,.025),.4);C[1844:1904,1682:2014]=(.78,.72,.55)
+im,d=canvas(w,h);F=ImageFont.truetype(FT,56*S)
+try:F.set_variation_by_axes([900])
+except Exception:pass
+for i,t in enumerate('門福景'):d.text(((100+i*100)*S,50*S),t,fill=255,font=F,anchor='mm')
+t=arr(im)[...,None];C[1824:1924,1648:2048]=C[1824:1924,1648:2048]*(1-t)+np.array([.62,.36,.05])*t;H[1824:1924,1648:2048]+=t[...,0]*.5
+w,h=400,112;Y0=1932;C[Y0:Y0+h,1648:2048]=(.42,.17,.17);H[Y0:Y0+h,1648:2048]=.3
+for y0,y1,c in((0,14,(.05,.22,.18)),(14,18,(.75,.68,.5)),(94,98,(.75,.68,.5)),(98,112,(.05,.22,.18))):C[Y0+y0:Y0+y1,1648:2048]=c;H[Y0+y0:Y0+y1,1648:2048]=.55
+rr=np.random.default_rng(3);PC=[(.75,.50,.08),(.62,.08,.05),(.80,.76,.66),(.10,.25,.45),(.70,.28,.30)]
+def blot(poly,col,z):
+    im,d=canvas(w,h)
+    for ox in(-w,0,w):d.polygon([((x+ox)*S,y*S) for x,y in poly],fill=255)
+    m=arr(im);C[Y0:Y0+h,1648:2048]=C[Y0:Y0+h,1648:2048]*(1-m[...,None])+np.array(col)*m[...,None];H[Y0:Y0+h,1648:2048]=np.maximum(H[Y0:Y0+h,1648:2048],m*z)
+for i in range(26):
+    x,y,a=rr.uniform(0,w),rr.uniform(28,84),rr.uniform(0,6.28);L=rr.uniform(16,26);c,s_=math.cos(a),math.sin(a);blot([(x+c*L*u-s_*L*.28*v,y+(s_*L*u+c*L*.28*v)*.8) for u,v in((-1,0),(-.3,1),(.4,.8),(1,0),(.4,-.8),(-.3,-1))],(.06,.24+rr.uniform(0,.12),.14),.6)
+for i in range(6):
+    x,y=33+i*66.6,56+(-1)**i*9;c=PC[i%5]
+    for r,kk,f in((21,8,1),(13,7,.72),(6,6,1.25)):blot([(x+math.cos(t)*r*(1+.16*math.cos(kk*t)),y+math.sin(t)*r*(1+.16*math.cos(kk*t))) for t in np.linspace(0,6.28,48)],tuple(min(1,q*f) for q in c),.95-r*.01)
+# ── 承恩門匾額：黑底金字，借用欄板列的第三格 x1100–1500、y300–440
+w,h=400,140;im,d=canvas(w,h);box(d,2,2,w-2,h-2,150);box(d,26,26,w-26,h-26,50);put(1100,300,blur(arr(im),1),(.10,.10,.095),.4);C[326:414,1126:1474]=(.045,.04,.035)
+for x in range(1122,1480,44):blot2=[(x,313),(x,427)];[C.__setitem__((slice(y-4,y+5),slice(x-15,x+16)),(.42,.45,.42)) for x,y in blot2]
+im,d=canvas(w,h)
+for i,t in enumerate('門恩承'):d.text(((92+i*108)*S,68*S),t,fill=255,font=F,anchor='mm')
+t=np.clip(blur(arr(im),.4)*1.3,0,1)[...,None];C[300:440,1100:1500]=C[300:440,1100:1500]*(1-t)+np.array([.72,.46,.09])*t;H[300:440,1100:1500]+=t[...,0]*.5
 # ── 輸出
 gx=np.gradient(H,axis=1);gy=np.gradient(H,axis=0);k=3.2;nx,ny=-gx*k,gy*k;l=np.sqrt(nx*nx+ny*ny+1)
 nm=np.stack([nx/l*.5+.5,ny/l*.5+.5,np.clip(.5+(H-blur(H,6)),0,1)],-1)
