@@ -164,6 +164,21 @@ for x in range(1122,1480,44):blot2=[(x,313),(x,427)];[C.__setitem__((slice(y-4,y
 im,d=canvas(w,h)
 for i,t in enumerate('門恩承'):d.text(((92+i*108)*S,68*S),t,fill=255,font=F,anchor='mm')
 t=np.clip(blur(arr(im),.4)*1.3,0,1)[...,None];C[300:440,1100:1500]=C[300:440,1100:1500]*(1-t)+np.array([.72,.46,.09])*t;H[300:440,1100:1500]+=t[...,0]*.5
+# ── 站前招牌：借用欄板列重複的兩格（x516–1012、x1536–2032，y262–506），每列高 80
+def sign(x,y,w,rows,bg,fg,hh=80):
+    from PIL import ImageFont
+    import glob,os
+    fs=sorted(glob.glob(os.path.expanduser('~/.local/share/fonts/noto-tc/*Sans*')));im,d=canvas(w,hh)
+    for t,cx,cy,z in rows:d.text((cx*S,cy*S),t,fill=255,font=ImageFont.truetype(fs[0],z*S),anchor='mm',stroke_width=S,stroke_fill=255)
+    t=np.clip(arr(im)*1.15,0,1);H[y:y+hh,x:x+w]=t*.5;C[y:y+hh,x:x+w]=np.array(bg)*(1-t[...,None])+np.array(fg)*t[...,None]
+GD=(.62,.44,.14);WT=(.86,.86,.84)
+sign(516,262,496,[('新光人壽保險摩天大樓',248,29,42),('SHIN KONG LIFE TOWER',248,64,20)],(.105,.075,.065),GD)
+sign(516,344,496,[('天成大飯店',150,40,52),('COSMOS HOTEL',385,42,26)],(.13,.125,.115),WT)
+sign(516,426,496,[('桃園機場捷運',150,28,36),('Taoyuan Airport MRT',150,62,18),('A1 台北車站',390,40,36)],(.13,.03,.24),WT)
+sign(1536,262,496,[('Q square',120,38,42),('京站時尚廣場',355,40,42)],(.02,.025,.03),WT)
+sign(1536,344,496,[('台北凱撒大飯店',165,40,42),('CAESAR PARK',410,41,22)],(.34,.012,.03),WT)
+sign(1536,426,246,[('大直橋',123,40,58)],(.23,.225,.21),(.75,.6,.2))
+sign(1784,426,248,[('新光三越',124,40,54)],(.45,.01,.02),WT)
 # ── 輸出
 gx=np.gradient(H,axis=1);gy=np.gradient(H,axis=0);k=3.2;nx,ny=-gx*k,gy*k;l=np.sqrt(nx*nx+ny*ny+1)
 nm=np.stack([nx/l*.5+.5,ny/l*.5+.5,np.clip(.5+(H-blur(H,6)),0,1)],-1)

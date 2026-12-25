@@ -8,6 +8,9 @@
 //   ktGrade 地形整平（蓋地形前登記）、ktSite 清掉佔用基地的一般建物、ktH 取地面高、ktDrape 順坡鋪路、ktWater 水池、ktPav 攢尖亭、ktWall 瓦頂圍牆、ktRedGate 紅柱牌樓、ktFlag 旗桿
 //   閩南廟宇：ktTai 屋頂（燕尾脊、剪黏花帶、龍、寶塔；硬山或歇山）、ktTaiCol 石柱／龍柱、ktTaiFace 廟門牆面、ktTaiHall 整座殿、ktTaiGate 山門；配色 KTP.tai
 //   ktTunnel 拱門城座（可穿透）
+//   現代樓房：ktOff 多邊形外擴、ktFloors 逐層樓板帶＋玻璃、ktPiers 沿邊立柱、ktSign 圖集招牌、ktWalk 拱頂連廊、ktPave 多邊形鋪面
+//   ktSkip 跳過某座標的舊模型（舊函式一次蓋多棟時用）、ktMedian 替某條路加中央分隔島
+//   ktLion 獅子、ktPom 盆景樹
 //   ktBush＋ktCone／ktBall 修剪灌木、ktGrass 近景草葉
 const ktTex={a:{value:null},n:{value:null}};
 async function ktLoad(){try{for(const[k,f,srgb]of[['a','cks_a',1],['n','cks_n',0]]){const im=await createImageBitmap(new Blob([await asset('tex/'+f+'.webp')],{type:'image/webp'}),{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'});const t=new T.Texture(im);t.flipY=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=Math.max(8,GL.aniso||1);t.needsUpdate=true;ktTex[k].value=t}}catch(e){console.error('cks tex',e)}}
@@ -35,7 +38,7 @@ else if(ty>21.5){ // 修剪綠籬、花叢：葉片貼圖三向投影
 let _ktm=null;const ktMat=()=>_ktm??=(()=>{const px=new T.DataTexture(new Uint8Array([128,128,128,255]),1,1);px.needsUpdate=true;ktTex.a.value=ktTex.n.value=px;ktLoad();const m=lkMk();const nm=`{vec3 N=normalize(vN_)*faceDirection,p0=dFdx(vWP),p1=dFdy(vWP);vec2 s0=dFdx(vU.xy),s1=dFdy(vU.xy);vec3 a=cross(p1,N),b=cross(N,p0);vec3 Tn=a*s0.x+b*s1.x,Bn=a*s0.y+b*s1.y;float iv=inversesqrt(max(max(dot(Tn,Tn),dot(Bn,Bn)),1e-20));normal=normalize((viewMatrix*vec4(normalize(Tn*iv*tn.x+Bn*iv*tn.y+N),0.)).xyz);}`;
   return patch(m,{key:'ktm',nosvf:1,u:{...RDTX(),tCA:ktTex.a,tCN:ktTex.n,tD:{value:TX.grassD},tHA:{value:TX.hgA},tHB:{value:TX.hgB}},vp:'attribute vec4 aC,aU;varying vec4 vC,vU;varying vec3 vN_;',vb:'vC=aC;vU=aU;vN_=mat3(modelMatrix)*normal;',fp:'precision highp sampler2DArray;uniform sampler2DArray tHA,tHB;varying vec4 vC,vU;varying vec3 vN_;uniform sampler2D tCA,tCN,tD;'+RDG,map:KTSH,rough:'roughnessFactor=mix(rR,rR*.7,uWet);',norm:nm,emi:'metalnessFactor=mt;totalEmissiveRadiance+=em;'})})();
 // 圖集區塊 [u0,v0,u1,v1]（v 向上）
-const KTA=((f)=>({fret:f(0,0,2048,256),rail:f(4,262,508,506),door:f(0,512,1100,2042),dan:f(1112,512,1636,2048),name:f(1648,512,2048,1072),gable:f(1648,1080,2048,1380),music:f(1648,1400,1848,1680),drama:f(1848,1400,2048,1680),plaza:f(1650,1702,2046,1818),jing:f(1648,1824,2048,1924),cut:f(1648,1932,2048,2044),north:f(1100,300,1500,440)}))((a,b,c,d)=>[a/2048,1-d/2048,c/2048,1-b/2048]);
+const KTA=((f)=>({fret:f(0,0,2048,256),rail:f(4,262,508,506),door:f(0,512,1100,2042),dan:f(1112,512,1636,2048),name:f(1648,512,2048,1072),gable:f(1648,1080,2048,1380),music:f(1648,1400,1848,1680),drama:f(1848,1400,2048,1680),plaza:f(1650,1702,2046,1818),jing:f(1648,1824,2048,1924),cut:f(1648,1932,2048,2044),north:f(1100,300,1500,440),skl:f(516,262,1012,342),cosmos:f(516,344,1012,424),a1:f(516,426,1012,506),qsq:f(1536,262,2032,342),caesar:f(1536,344,2032,424),dazhi:f(1536,426,1782,506),mits:f(1784,426,2032,506)}))((a,b,c,d)=>[a/2048,1-d/2048,c/2048,1-b/2048]);
 class KB extends LB{
   done(vis=0){const m=super.done(vis,ktMat());m.castShadow=true;const e=this.M.elements;m.userData.kb=e[12].toFixed(1)+','+e[14].toFixed(1);/* 同一棟的主體與細部，重疊檢查用 */return m}
   // 指定 uv 的四邊形（法線由三點求得）
@@ -158,7 +161,7 @@ const ktIn=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){cons
 const ktDist=(P,x,z)=>{let m=1e9;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));m=Math.min(m,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return m};
 // X＝基地座標轉世界；P 為基地座標多邊形；y(u,v) 回傳世界高度；m 為外緣順接寬
 const ktGrade=(X,P,y,m=16,deep=0)=>KTG.push({X,P,y,m,deep}),ktSite=(X,P)=>KTS.push({X,P});
-const ktXf=(x,z,ry,k)=>new T.Matrix4().makeRotationY(ry).setPosition(x,0,z).scale(V3(k,k,k));
+const ktXf=(x,z,ry,k=1)=>new T.Matrix4().makeRotationY(ry).setPosition(x,0,z).scale(V3(k,k,k));
 const ktW=(X,u,v)=>{const e=X.elements;return[e[0]*u+e[8]*v+e[12],e[2]*u+e[10]*v+e[14]]};
 const ktH=(u,v)=>{const X=LB.X,p=ktW(X,u,v);return GND.terr(p[0],p[1])/X.elements[5]};
 {const f0=lmFlat,v0=lmView;lmFlat=function(){f0();const h=GND.hf,G=M.g;for(const q of KTG){const W=q.P.map(p=>ktW(q.X,p[0],p[1])),iv=q.X.clone().invert(),b=OCC.bb(W);for(let j=Math.ceil((b[1]-q.m-M.b[1])/G);j<=(b[3]+q.m-M.b[1])/G;j++)for(let i=Math.ceil((b[0]-q.m-M.b[0])/G);i<=(b[2]+q.m-M.b[0])/G;i++){const x=M.b[0]+i*G,z=M.b[1]+j*G,k=j*M.gx+i;if(h[k]<-.3&&!q.deep)continue;const d=ktIn(W,x,z)?0:ktDist(W,x,z);if(d>=q.m)continue;const l=ktW(iv,x,z),t=d/q.m;h[k]=lerp(q.y(l[0],l[1]),h[k],t*t*(3-2*t))}}};
@@ -252,3 +255,20 @@ function ktLion(b,x,y,z,ry,o={}){const{k=1,col='#5f594f',dk='#3b372f',s=1}=o,C=(
   for(const e of[-1,1]){b.lathe(e*.42,4.02,1.42,[[.2,0],[.24,.14],[0,.34]],8);b.c(dk,.4).lathe(e*.42,4.05,1.6,[[.09,0],[.1,.08],[0,.18]],6);C();b.tube([[e*.2,4.3,1.38],[e*.5,4.42,1.3],[e*.78,4.3,1.05]],[.1,.13,.03],5);b.tube([[e*.86,4.1,.75],[e*1.12,4.38,.68],[e*1.05,4.62,.6]],[.2,.16,.03],6)}
   for(let j=0;j<5;j++){const yy=2.75+j*.42,r=[.98,1.14,1.14,1.0,.7][j],n=[11,13,13,11,8][j];for(let i=0;i<n;i++){const a=lerp(.95,TAU-.95,(i+(j%2)*.5)/(n-.5));b.lathe(Math.sin(a)*r,yy,.62+Math.cos(a)*r*.9,[[0,-.05],[.2,.04],[.25,.18],[.16,.34],[0,.4]],7)}}
   b.tube([[0,.5,-1.95],[0,1.3,-2.25],[0,2.3,-2.05],[0,2.9,-1.75]],[.2,.34,.4,.04],8);b.c('#8f7436',.45).lathe(0,2.35,1.42,[[0,0],[.2,.05],[.22,.24],[.1,.36],[0,.38]],10);b.pop();return b}
+// ── 現代樓房。多邊形順序同 prism：正面左→右→後
+function ktOff(P,e){const n=P.length,S=ktSides(P).map(s=>({a:[s.a[0]+s.n[0]*e,s.a[1]+s.n[1]*e],d:s.d}));return P.map((_,i)=>{const p=S[(i+n-1)%n],q=S[i],k=p.d[0]*q.d[1]-p.d[1]*q.d[0];if(Math.abs(k)<1e-3)return q.a;const t=((q.a[0]-p.a[0])*q.d[1]-(q.a[1]-p.a[1])*q.d[0])/k;return[p.a[0]+p.d[0]*t,p.a[1]+p.d[1]*t]})}
+// 逐層：玻璃（或淺色石材）為底，每層外凸一圈樓板帶；f＝帶高比例，e＝外凸
+function ktFloors(b,P,y0,y1,fh,o={}){const{col='#9a8f86',gl='#26323a',f=.45,e=.2,r=.65,gt=1,gp=1.5,gr=.14,t=2,tp=1.4}=o,n=Math.max(1,Math.round((y1-y0)/fh)),h=(y1-y0)/n,Q=ktOff(P,e);b.c(gl,gr).t(gt,gp).prism(P,y0,y1,{cap:0});b.c(col,r).t(t,tp);for(let i=0;i<n;i++){b.prism(Q,y0+i*h,y0+(i+f)*h,{bot:i?1:0})}b.prism(Q,y1-h*.12,y1,{bot:1});return b}
+function ktPiers(b,P,y0,y1,sp,w,d,o={}){for(const s of ktSides(P)){const n=Math.max(1,Math.round(s.l/sp)),ry=-Math.atan2(s.d[1],s.d[0]);for(let i=o.in?1:0;i<n;i++){const t=(i+(o.mid?.5:0))/n*s.l;b.box(s.a[0]+s.d[0]*t,y0,s.a[1]+s.d[1]*t,w,y1-y0,d,ry)}}return b}
+// 圖集招牌：中心 (x,y,z)、寬 w、高 h，附背板
+function ktSign(b,k,x,y,z,w,h,ry=0,o={}){b.push(x,y,z,ry);b.c(o.bg||'#2a2826',.6).t(0).box(0,-h/2-.12,-.12,w+.24,h+.24,.2);b.pic(k,[[-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0]],.4);b.pop();return b}
+function ktPave(b,P,y,col,pr=1.6,t=2){const A=T.ShapeUtils.area(P.map(p=>new T.Vector2(p[0],-p[1])));b.c(col,.85).t(t,pr).cap(A<0?[...P].reverse():P,y);return b}
+// 拱頂連廊：折線 P，粉色金屬拱頂、白拱肋、成對立柱
+function ktWalk(b,D,P,o={}){const{w=5,h=3.5,col='#b58a80',sp=6,post='#8c7468'}=o,N=8,R=w/2;for(let i=0;i<P.length-1;i++){const a=P[i],c=P[i+1],dx=c[0]-a[0],dz=c[1]-a[1],l=Math.hypot(dx,dz),m=Math.max(1,Math.round(l/sp));b.push(a[0],0,a[1],-Math.atan2(dz,dx));D.push(a[0],0,a[1],-Math.atan2(dz,dx));const A=k=>{const t=k/N*PI;return[h+.35+Math.sin(t)*R*.42,Math.cos(t)*(R+.5)]};
+  for(let k=0;k<N;k++){const p=A(k),q=A(k+1);b.c(col,.5).t(8,.8).quad([0,p[0],p[1]],[l,p[0],p[1]],[l,q[0],q[1]],[0,q[0],q[1]]);b.c('#d8cfc6',.7).t(0).quad([l,p[0]-.1,p[1]],[0,p[0]-.1,p[1]],[0,q[0]-.1,q[1]],[l,q[0]-.1,q[1]])}
+  for(const s of[-1,1])b.c('#d5cdc4',.6).t(0).box(l/2,h,s*R,l,.4,.35);for(let j=0;j<=m;j++){const x=lerp(.4,l-.4,j/m);for(const s of[-1,1]){b.c(post,.7).t(2,.8).box(x,0,s*R,.55,h,.55);b.wall([[x-.3,s*R+.3],[x+.3,s*R+.3],[x+.3,s*R-.3],[x-.3,s*R-.3]],0,h)}for(let k=0;k<N;k++){const p=A(k),q=A(k+1);D.c('#d5cdc4',.6).t(0).bar([[x,p[0]+.02,p[1]],[x,q[0]+.02,q[1]]],.3,.14)}}b.pop();D.pop()}return b}
+// 舊函式一次蓋多棟時，跳過座標落在 P（[x,z]，容許 r 公尺）的那幾棟
+function ktSkip(f,P,r=4){const L=LB;LB=class extends L{constructor(x,z,ry,y){super(x,z,ry,y);this.no_=P.some(p=>Math.hypot(p[0]-x,p[1]-z)<r)}done(...a){return this.no_?this:super.done(...a)}wall(...a){return this.no_?this:super.wall(...a)}zone(...a){return this.no_?this:super.zone(...a)}};LB.X=L.X;try{f()}finally{LB=L}}
+// 替某條路加中央分隔島：n 路名、w 島寬、z0–z1 為島的世界 z 範圍（只支援近南北向的直線路段）；路網建立前執行
+const KTM=[],ktMedian=(n,w,x0,x1,z0,z1)=>KTM.push({n,w,x0,x1,z0,z1});
+{const f=NAV.init;NAV.init=function(){for(const q of KTM)for(const e of M.edges){if(!e||M.names[e[3]]!==q.n)continue;const p=e[7];if(!(p[0]/10>q.x0&&p[0]/10<q.x1&&Math.min(p[1],p.at(-2))/10<q.z0&&Math.max(p[1],p.at(-2))/10>q.z1))continue;e[9]=q.w*10;const X=z=>lerp(p[0],p.at(-3),(z*10-p[1])/(p.at(-2)-p[1])),h=q.w*5,a=q.z0,c=q.z1;M.med.push(['C',[[X(a)-h,a*10,X(a)+h,a*10,X(c)+h,c*10,X(c)-h,c*10].map(Math.round)]])}return f.call(this)}}
