@@ -89,6 +89,7 @@ function relief(f){
 }
 
 // ───────── 單一車端 ─────────
+export const drawEnd=(...a)=>build(...a);
 function build(c,name,f){
   const {kit,skins,deck,d,patch,label,plate,oval,line,deckAt,windowMat}=c,{hi,far,lod,up,M}=kit,skin=skins[name],end=skin.end;
   const L=(p,closed=true,o)=>kit.line(corners(p,closed),{closed,...o});
@@ -186,7 +187,7 @@ function build(c,name,f){
     const n=o.z??0;
     if(o.lamp){
       const p=ring(o.lamp),inner=hi&&!isOpen(p)?kit.inset(p,.0032):p,deep=o.deep??.016,dist=depthIn(inner);
-      region(mat(o.k||'smoke'),[inner],{off:hi?(q,h)=>-(.0022+deep*smooth(dist(q,h)/(o.soft??.018))):.002,tol:.003,bend:.5});
+      region(mat(o.k||'smoke'),[inner],{off:hi?(q,h)=>-(.0022+deep*smooth(dist(q,h)/(o.soft??.018))):.002,tol:o.tol??.003,bend:.5});
     }else if(o.tube){
       const [a,b]=o.tube,k=o.k||'tail';
       const m=hi&&(k==='tail'||k==='drl')?(u,v)=>[u,v,-1,mats[k][0]]:mat(k);
@@ -195,9 +196,9 @@ function build(c,name,f){
       const [a,b]=o.bar,k=o.k||'chrome',off=o.off??.003;
       kit.strip(mat(k),skin,a,b,{off:up(off,n),crown:o.crown??.004,wall:[wallOf[k]??mat(k),max(.004,-off+.012)],across:o.across&&lod(...o.across)});
     }else if(o.cell){
-      if(far&&!['tail','turn','amber','prism','glow'].includes(o.k))continue;
+      if(far&&!o.far&&!['tail','turn','amber','prism','glow'].includes(o.k))continue;
       const p=ring(o.cell),off=o.off??-.008;
-      region(cellMat(o.k,p),[p],{off:up(off,n),tol:.003,bend:.5});
+      region(cellMat(o.k,p),[p],{off:up(off,n),tol:o.tol??.003,bend:.5});
       if(hi&&!isOpen(p)&&o.wall!==0)kit.sweep(mat(o.k==='tail'||o.k==='prism'?'wine':'grey'),skin,p,[[0,-off,-.6],[-.0012,-off+.0095,-.95]]);
     }else if(o.pan){
       const p=ring(o.pan),off=o.hole?hi?o.off??-.002:o.off>.002?.004:.001:up(o.off??.003,n);

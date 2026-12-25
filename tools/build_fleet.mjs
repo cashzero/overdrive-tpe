@@ -9,6 +9,7 @@ import {passenger} from './passenger.mjs';
 import {shapes} from './end_data.mjs';
 import {useClipper} from './end_build.mjs';
 import {commercial} from './commercial.mjs';
+import {scooterBody} from './scooter_body.mjs';
 const req=createRequire(resolve(process.argv[2]||'.','package.json'));
 const T=await import(req.resolve('three').replace('three.cjs','three.module.js')),{Document,NodeIO}=req('@gltf-transform/core');
 const {ALL_EXTENSIONS}=req('@gltf-transform/extensions'),{meshopt}=req('@gltf-transform/functions');
@@ -257,7 +258,7 @@ function scooter(parked){
   // Continuous sections from the step-through to the grab rail. A shortened
   // passenger pad and upswept sill distinguish the sports frames.
   const rear=-Z+.022;
-  const [rise,pad,waist,back,angle,crest]={
+  const [rise,pad,,back,angle]={
     duke:[.045,.19,.204,.175,.012,.044],gp:[.063,.17,.214,.147,.014,.057],
     jog:[.031,.163,.187,.151,.006,.049],gogoro2:[.021,.182,.216,.165,.007,.071],
     cygnus:[.112,.177,.228,.119,.055,.029],jet:[.137,.168,.234,.097,.071,.022]
@@ -266,17 +267,10 @@ function scooter(parked){
   const up=t=>rise*smooth((t-.245)/.546);
   const seat=(t,a,offset=0)=>{
     const w=(pad-.036*cos(PI*t)-.039*t*t)*(.613+.387*sin(PI*t)**.36);
-    return [(w+offset)*sin(a),saddle+up(t)-.056+.061*cos(a),
-      mix(.028,rear+.076,t)-(.057*sin(a)**2+.023*(1-cos(a)))*(1-t)**7];
+    return [(w+offset)*sin(a),saddle+up(t)-.056+.061*cos(a)*(cos(a)<0?.35:1),
+      mix(.028,rear+(sport?.185:.150),t)-(.057*sin(a)**2+.023*(1-cos(a)))*(1-t)**7];
   };
-  const fairing=(t,a,o=0)=>{
-    const top=saddle+up(t)-.046;
-    const bottom=mix(.271,saddle-.217+angle,t**.704)+.041*sin(PI*t)+(sport?.097:.022)*t**5;
-    const w=mix(.174,back,t)+(waist-(.174+back)/2)*sin(PI*t)**.643;
-    return [(w+o)*Math.sign(sin(a))*abs(sin(a))**(round?.71:.47),
-      mix(bottom,top,.5+.5*Math.sign(cos(a))*abs(cos(a))**.707),mix(-.018,rear,t)-.112*(1-t)**7*abs(sin(a))**2+(.047*abs(sin(a))**3+.035*(1-cos(a)))*t**6];
-  };
-  for(const [surface,k] of [[seat,black],[fairing,paint]]){
+  for(const [surface,k] of [[seat,black]]){
     for(const s of sides){
       patch(k,N,N,(u,v)=>surface(u,s*v*PI),[s,0,0]);
       patch(k,N,1,(u,v)=>{
@@ -285,51 +279,31 @@ function scooter(parked){
       },[0,0,s]);
     }
   }
-  const lampYRear=saddle+rise-.129;
   // Rear splash shield connects the plate bracket to the swing arm.
   patch(black,far?7:18,far?2:6,(u,v)=>{
     const a=mix(-.47,1.301,u),b=v*2-1,r=R+.036-.018*b*b;
     return [.081*b,R+r*cos(a),B-r*sin(a)];
   },[0,1,-1]);
-  bar(clad,[0,lampYRear,rear+.084],[0,.384,rear+.011],.061,.045);
   box(clad,0,.458,rear-.004,.247,.148,.019);
   box(14,0,.457,rear-.016,.237,.13,.009);
   label(0,0,.457,rear-.023,.229,.127,-1);
   if(!far)box(red,0,.363,rear-.009,.114,.028,.018);
-  const lamp=(x,v,o)=>{
-    const y=lampYRear+(jet?.044*abs(x):sport?.037*x*x:gp?.037*abs(x):jog?-.014*x*x:.008*x*x);
-    return [x*(back+.027),y+(v-.5)*(.101-crest*abs(x)**3),rear-o+.103*abs(x)**3];
-  };
-  const ribbon=(k,a,b,c,e,o)=>patch(k,N,3,(u,v)=>lamp(mix(a,b,u),mix(c,e,v),o),[0,0,-1]);
-  ribbon(black,-1,1,0,1,.029);
-  for(const v of [0,1])patch(clad,N,1,(u,t)=>lamp(u*2-1,v,.029-t*.064),[0,v?1:-1,0]);
-  ribbon(red,-.93,.93,.074,.935,.035);
-  if(d.ev||jog){
-    ribbon(tail,-.836,.836,.289,.737,.041);
-  }else for(const s of sides){
-    ribbon(tail,s*(jet?.13:.033),s*.786,.499,.851,.042);
-    ribbon(tail,s*.069,s*(gp?.435:.682),.132,.349,.041);
-    if(jet||gp)ribbon(tail,s*.061,s*.171,.179,.631,.044);
-  }
   for(const s of sides){
     if(sport){
       bar(gun,[s*.083,.56,rear+.049],[s*.187,.578,rear+.033],.009);
       ball(turn,s*.192,.58,rear+.028,.042,.021,.023);
-    }else ribbon(turn,s*.783,s*.958,.19,.729,.047);
+    }
     bar(gun,[s*.073,R,B],[s*.085,.25,-.205],.035);
     bar(steel,[s*.096,R,B],[s*.124,.598,B-.065],.021);
     if(!far){
-      patch(sport?gun:clad,N,4,(u,v)=>{
-        const t=mix(.073,.934,u);
-        return fairing(t,s*(1.481+.805*v+.484*(1-u)-angle*u*5),.006);
-      },[s,0,0]);
-      line(d.ev?alloy:gun,.005,seq(N,t=>fairing(.111+t*.791,s*(1.21+.416*(1-t)),.009)));
       line(clad,.004,seq(N,t=>seat(t,s*1.359,.004)));
       const handle=[[s*.151,saddle+up(.53)-.074,-.446],[s*(pad+.028),saddle+up(.53)-.015,-.466],[s*(pad+.037),saddle+rise+.014,rear+.225],
         [s*(back+.012),saddle+rise+.032,rear+.062]];
-      bar(gun,handle[2],[s*(back-.017),saddle+rise-.088,rear+.102],.014);
-      if(!sport)handle.push([0,saddle+rise+.029,rear+.032]);
+      bar(gun,handle[2],[s*(back-.030),saddle+rise-.022,rear+.215],.012);
+      if(sport)handle[3]=[s*(back+.030),saddle+rise+.034,rear+.105];
+      else handle.push([s*.06,saddle+rise+.030,rear+.033],[-s*.004,saddle+rise+.030,rear+.033]);
       line(d.ev||jog?alloy:gun,sport?.019:.015,handle);
+      if(sport)ball(gun,...handle[3],.020,.020,.020);
       if(hi){
         line(sport?red:gun,.006,seq(82,t=>[s*(.102+.022*cos(t*PI*13)),R+.031+t*.214,B-.036*t+.022*sin(t*PI*13)]));
         bar(steel,[s*.163,.293,-.18],[s*.227,.318,-.288],.014,.018);
@@ -352,24 +326,8 @@ function scooter(parked){
     ball(gun,.107,R+.06,B+.162,.091,.111,.237);
     bar(clad,[-.096,R,B],[-.096,R+.051,-.3],.04,.075);
   }
-  // Raked leg shield clears the front wheel and steering fender.
-  const [span,point,nip]={
-    duke:[.221,.684,.151],jog:[.201,.655,.134],gp:[.216,.681,.129],
-    gogoro2:[.227,.689,.2],cygnus:[.24,.747,.173],jet:[.252,.743,.162]
-  }[id];
-  loft(clad,[[.204,.173,.334,.091],[.315,.196,.342,.098],[.652,.211,.47,.107],[.902,.151,.433,.086]],.63);
-  loft(paint,[[.182,.165,.365,.054],[.328,.195,.378,.071],[2*R+.049,span*.941,.403,.09],
-    [2*R+.111,span,.488,point-.541],[.71,span,.56,point-.56],[.795,span*.978,.545,point-.57],
-    [.894,nip,.497,.117],[.957,.111,.464,.081]],round?.94:gp?.44:.58);
-  if(!far)for(const s of sides){
-    line(clad,.009,[[s*.171,.26,.381],[s*(span-.019),2*R+.042,.389],[s*span,.646,.471],[s*nip,.881,.465]]);
-    if(sport){
-      patch(gun,10,3,(u,v)=>{
-        const x=.114+.118*u;
-        return [s*x,.628+.182*u+v*(.116-.06*u),point-.112*u-.031*v];
-      },[s*.611,0,1]);
-    }
-  }
+  // 前盾、龍頭罩與尾殼。
+  scooterBody({id,d,hi,far,mesh,patch,line,label,oval,steer:w=>{wheel=w}});
   // Fork and mudguard turn with the handlebar, independently of tire spin.
   wheel=2;
   for(const s of sides){
@@ -378,11 +336,10 @@ function scooter(parked){
   }
   patch(paint,far?6:16,far?4:8,(u,v)=>{
     const a=mix(-1.1,1.24,u),b=(v-.5)*2,rad=R+.046-.037*b*b;
-    return [.083*b,R+rad*cos(a),F+rad*sin(a)];
+    return [(d.ev?.098:.083)*b,R+rad*cos(a),F+rad*sin(a)];
   },[0,1,0]);
   bar(gun,[0,.84,.478],[0,1.016,.414],.041);
   bar(black,[-.338,1.016,.408],[.338,1.016,.408],.019);
-  ball(paint,0,1.027,.467,jog?.18:.211,jog?.101:.085,.106);
   for(const s of sides){
     if(!far){
       line(gun,.009,[[s*.208,1.027,.424],[s*.269,1.149,.463],[s*.319,1.188,.454]]);
@@ -391,52 +348,6 @@ function scooter(parked){
     }
   }
   wheel=0;
-  const lowLight=sport||d.ev;
-  const lampY=lowLight?(sport?.704:.753):1.036,lampZ=lowLight?(sport?.722:.695):.569;
-  if(!lowLight)wheel=2;
-  if(sport){
-    for(const s of sides){
-      const mask=(u,v,o)=>{
-        const x=.009+.198*u;
-        const y=.648+.087*u+(v-.5)*(.119-.069*u)+.028*u*u;
-        return [s*x,y,.767-.082*u*u+o];
-      };
-      const dir=[s*.45,0,1];
-      patch(black,12,4,(u,v)=>mask(u,v,.005),dir);
-      patch(gun,12,3,(u,v)=>mask(.04+.891*u,.093+.803*v,.009),dir);
-      if(!jet){
-        patch(head,10,3,(u,v)=>mask(.109+.581*u,.228+.488*v,.019),dir);
-        patch(drl,10,1,(u,v)=>mask(.053+.893*u,.047+.11*v,.021),dir);
-      }
-    }
-  }else ball(black,0,lampY,lampZ-.025,jog?.12:.148,jog?.076:.069,.056);
-  if(jog)ball(head,0,lampY,lampZ+.006,.099,.06,.035);
-  if(gp)loft(head,[[.985,.048,.589,.022],[1.043,.132,.582,.04],[1.082,.117,.567,.03]],.54);
-  for(const s of sides){
-    if(jog||gp||id==='cygnus')continue;
-    const split=sport?.092:d.ev?.059:.049;
-    if(jet)ball(chrome,s*split,lampY-.012,lampZ+.029,.064,.061,.041);
-    ball(head,s*split,lampY-(jet?.012:0),lampZ+(jet?.038:.008),jet?.047:.062,d.ev?.029:.044,.04);
-    if(jet)line(drl,.012,[[s*.036,.775,.75],[s*.147,.798,.712],[s*.209,.83,.669]]);
-
-  }
-  wheel=0;
-  for(const s of sides){
-    if(gp||id==='duke'){
-      const start=[s*.196,.82,.629],end=[s*(gp?.127:.083),gp?.595:.704,gp?.607:.677];
-      bar(gun,start,end,.04,.018);
-      bar(gp?turn:chrome,[s*.196,.82,.644],[end[0],end[1],end[2]+.013],.029,.009);
-      if(!gp)ball(turn,s*.179,.794,.669,.024,.03,.014);
-    }else ball(turn,s*(jog?.146:.192),sport?.663:.743,sport?.674:jog?.603:.621,.028,jog?.043:.058,.032);
-  }
-  if(!far){
-    if(!sport)ball(d.ev?white:gun,0,jog?.777:.68,jog?.637:.677,jog?.032:.084,jog?.032:.015,.017);
-    else ball(glass,0,.932,.545,.137,.123,.054);
-    if(id==='duke')line(drl,.013,[[-.088,.706,.69],[0,.68,.696],[.088,.706,.69]]);
-    if(gp)for(let i=0;i<3;i++)box(gun,0,.621+i*.036,.668+i*.007,.123-.023*i,.014,.012);
-    if(id==='cygnus')line(chrome,.01,[[-.171,.827,.672],[0,.776,.737],[.171,.827,.672]]);
-  }
-
   if(!far){
     line(rubber,.009,[[.082,R+.044,F-.016],[.081,.409,F-.087],[.084,.528,.437],[.084,.686,.432]]);
     box(gun,.081,R+.065,F-.077,.033,.083,.054);
