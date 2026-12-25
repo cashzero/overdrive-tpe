@@ -123,7 +123,7 @@ function checkStar(id,model,ray){
     assert.equal(probe(a+Math.PI/3,.63),3,id+' star backing');
   }
 }
-const frontProjectors={fit:1,fit2:1,fit3:1,golf:1,sienta:2,altis:3,modelYJuniper:3,modelY:4,camry:2,wish:2,jspace:2,crv:3,hrv:5,nx:3,cross:3,kicks:2,yarisCross:2,camry7:2,camry8:2,mazda3:1,rav4:3,rav4xa30:2,rav4xa40:1,altis10:2,altis11:2,c300:3,crv4:1,crv5:3,glc:3,focus:3,m3:2,focus3:2,gr:3,tiida:1,tiida1:1};
+const frontProjectors={fit:1,fit2:1,fit3:1,golf:2,sienta:2,altis:3,modelYJuniper:3,modelY:3,camry:2,wish:2,jspace:2,crv:3,hrv:5,nx:3,cross:3,kicks:2,yarisCross:3,camry7:2,camry8:2,mazda3:1,rav4:3,rav4xa30:2,rav4xa40:1,altis10:2,altis11:2,c300:3,crv4:1,crv5:3,glc:3,focus:3,m3:2,focus3:2,gr:3,tiida:1,tiida1:1,carrera:1,model3:3};
 function checkPlayerDetail(id,d,lib){
   const {position:p,normal:n,aM:m,aW}=lib.hi.attributes;
   const glass=[new T.Box3(),new T.Box3()],v=new T.Vector3();
@@ -159,7 +159,7 @@ function checkPlayerDetail(id,d,lib){
       assert(Math.abs(p.getX(i))>.65,id+' door on side');
       sideGaps[s].add(Math.round(m.getX(i)*4));
     }else if(k===24&&p.getZ(i)>0){
-      assert((id==='glc'||id==='c300'||frontProjectors[id])&&p.getZ(i)>1&&p.getY(i)>(id==='modelY'?.59:.64),id+' hood joint');
+      assert((id==='glc'||id==='c300'||frontProjectors[id])&&p.getZ(i)>1&&p.getY(i)>({modelY:.59,model3:.58,carrera:.50}[id]??.64),id+' hood joint');
     }else if(k===24){
       assert(p.getZ(i)<-d.hz+.95,id+' rear panel joint');
       joints[s].add(Math.round(m.getX(i)*4));
@@ -375,7 +375,7 @@ for(const [id,d] of Object.entries(FLEET)){
         let brow=false,reflector=false;
         for(let i=0;i<p.count;i++){
           const k=m.getW(i);
-          if(k===4)assert(p.getY(i)<.63,'Juniper low headlamp');
+          if(k===4)assert(p.getY(i)<.66,'Juniper low headlamp');
           if(Math.abs(p.getX(i))>.01)continue;
           if(k===18&&p.getY(i)>.67&&p.getZ(i)>2)brow=true;
           if(k===5&&m.getZ(i)===1&&p.getZ(i)<-2)reflector=true;

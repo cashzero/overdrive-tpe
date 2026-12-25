@@ -176,6 +176,8 @@ function build(c,name,f){
   const depthIn=p=>{const l=isOpen(p)?[[-p[1][0],p[1][1]],...p,[-p.at(-2)[0],p.at(-2)[1]]]:[...p,p[0]];return (q,h)=>abs(sideOf(l,q,h)[0])};
   const cellMat=(k,p)=>{
     const [u,v]=size(p);
+    // 藏在飾板下的光條往下照亮的反射面，三層共用同一個漸層。
+    if(k==='glow')return (q,h)=>[u(q),v(h),1,5];
     if(!hi)return {turn:turnFar,rev:9,silver:9,tail:5,prism:mat('red'),amber:8,drl:18,head:4}[k]??mat(k);
     return {turn:(q,h)=>[.5,v(h),-7,22],rev:(q,h)=>[.5,.6+.4*v(h),5,32],silver:(q,h)=>[.4,.2+.5*v(h),7,32],tail:(q,h)=>[u(q),v(h),-1,5],
       prism:(q,h)=>[q*6,h*8,0,21],drl:(q,h)=>[u(q),v(h),-1,18],amber:(q,h)=>[u(q),v(h),1,22]}[k]??mat(k);
@@ -193,7 +195,7 @@ function build(c,name,f){
       const [a,b]=o.bar,k=o.k||'chrome',off=o.off??.003;
       kit.strip(mat(k),skin,a,b,{off:up(off,n),crown:o.crown??.004,wall:[wallOf[k]??mat(k),max(.004,-off+.012)],across:o.across&&lod(...o.across)});
     }else if(o.cell){
-      if(far&&!['tail','turn','amber','prism'].includes(o.k))continue;
+      if(far&&!['tail','turn','amber','prism','glow'].includes(o.k))continue;
       const p=ring(o.cell),off=o.off??-.008;
       region(cellMat(o.k,p),[p],{off:up(off,n),tol:.003,bend:.5});
       if(hi&&!isOpen(p)&&o.wall!==0)kit.sweep(mat(o.k==='tail'||o.k==='prism'?'wine':'grey'),skin,p,[[0,-off,-.6],[-.0012,-off+.0095,-.95]]);

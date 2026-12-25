@@ -1,4 +1,4 @@
-import {crossflow} from './juniper.mjs';
+import {crossflow,gemini} from './wheel_covers.mjs';
 // node tools/build_fleet.mjs [dependency directory] [comma-separated IDs]
 // npm install three@0.186 @gltf-transform/{core,extensions,functions}@4.5 meshoptimizer@1.2 clipper-lib@6.4
 import {createRequire} from 'node:module';
@@ -6,11 +6,9 @@ import {resolve} from 'node:path';
 import {readFileSync,writeFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {passenger} from './passenger.mjs';
+import {shapes} from './end_data.mjs';
 import {useClipper} from './end_build.mjs';
-import {carrera} from './carrera.mjs';
-import {model3} from './model_3.mjs';
 import {commercial} from './commercial.mjs';
-import {modelY,gemini} from './model_y.mjs';
 const req=createRequire(resolve(process.argv[2]||'.','package.json'));
 const T=await import(req.resolve('three').replace('three.cjs','three.module.js')),{Document,NodeIO}=req('@gltf-transform/core');
 const {ALL_EXTENSIONS}=req('@gltf-transform/extensions'),{meshopt}=req('@gltf-transform/functions');
@@ -97,7 +95,7 @@ const wheelStyles={
   wish:[5,0,.04,alloy,.315],taxi:[6,0,.148,alloy,.34],sienta:[6,0,.148,alloy,.34]
 };
 function wheels(){
-  const R=d.r, half=d.ww/2, rim=d.series==='modelY'?.248:R*(d.heavy?.58:id==='carrera'||id==='model3'||id==='m3'?.756:.665);
+  const R=d.r, half=d.ww/2, rim=d.series==='modelY'?.248:R*(d.heavy?.58:id==='carrera'||id==='model3'?.79:id==='m3'?.756:.665);
   const seg=far?12:hi?48:20;
   for(const [ax,[cx,cy,z]] of d.wh.entries())for(const s of [1,-1]){
     wheel=ax*2+(s===1?1:2);
@@ -584,9 +582,7 @@ for(const [key,def] of Object.entries(fleet)){
   if(d.parkable)variants.push('standNear','standFar');
   for(lod=d.play?0:1;lod<variants.length;lod++){
     hi=lod===0;far=lod===2||lod===4;P=[];N=[];A=[];W=[];I=[];wheel=0;
-    if(d.series==='modelY')modelY({id,d,hi,far,patch,line,box,oval,plate});
-    else if(id==='carrera')carrera({d,hi,far,patch,line,box,oval,plate,label});
-    else if(id==='model3')model3({d,hi,far,patch,line,box,oval,plate,label});
+    if(shapes[id]?.F)passenger({id,d,hi,far,patch,mesh,line,box,oval,label,plate});
     else if(d.bike)scooter(lod>2);
     else if(d.profile){
       // XA30 length includes the spare on the rear door. Centre the shorter
