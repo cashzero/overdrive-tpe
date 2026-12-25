@@ -123,7 +123,7 @@ function checkStar(id,model,ray){
     assert.equal(probe(a+Math.PI/3,.63),3,id+' star backing');
   }
 }
-const frontProjectors={fit:1,fit2:1,fit3:1,golf:1,sienta:2,altis:3,modelYJuniper:3,modelY:4,camry:2,wish:2,jspace:2,crv:3,hrv:5,nx:3,cross:3,kicks:2,yarisCross:2,camry7:2,camry8:2,mazda3:1,rav4:3,rav4xa30:2,rav4xa40:1,altis10:2,altis11:2,c300:3,crv4:1,crv5:3,glc:3,focus:3,m3:2,focus3:2,gr:3};
+const frontProjectors={fit:1,fit2:1,fit3:1,golf:1,sienta:2,altis:3,modelYJuniper:3,modelY:4,camry:2,wish:2,jspace:2,crv:3,hrv:5,nx:3,cross:3,kicks:2,yarisCross:2,camry7:2,camry8:2,mazda3:1,rav4:3,rav4xa30:2,rav4xa40:1,altis10:2,altis11:2,c300:3,crv4:1,crv5:3,glc:3,focus:3,m3:2,focus3:2,gr:3,tiida:1,tiida1:1};
 function checkPlayerDetail(id,d,lib){
   const {position:p,normal:n,aM:m,aW}=lib.hi.attributes;
   const glass=[new T.Box3(),new T.Box3()],v=new T.Vector3();
