@@ -38,7 +38,7 @@ const profiles={
   camry:     [.846,.974,.441,-1.615,-.217,.092,.076,.034,.071],
   m3:        [.856,.966,.388,-1.546,-.28,.039,.066,.072,.086],
   c300:      [.871,.976,.43,-1.531,-.269,.072,.091,.039,.047],
-  cross:     [1.062,1.158,.322,-1.717,-.158,.072,.052,.038,.061],
+  cross:     [1.062,1.158,.322,-1.50,-.158,.072,.052,.038,.022],
   yarisCross:[.944,1.077,.329,-1.63,-.125,.099,.047,.043,.082],
   rav4:      [1.001,1.103,.29,-1.801,-.175,.06,.051,.052,.101],
   crv:       [1.011,1.076,.314,-1.972,-.212,.029,.037,.036,.053],
@@ -127,9 +127,9 @@ export function passenger(ctx){
     +(noseProfile?.014*bell((abs(u)-.533-.124*(Z-z))/.073)*bell((z-F-.68)/.516)*sat((Z-z)/.188):0)
     +(benz?.016*bell((abs(u)-.374-.051*(Z-z))/.054)*bell((z-F-.661)/.513)*sat((Z-z)/.246):0);
   const trim=suv?clad:paint;
-  const cut=spec&&{deck:[-(spec.rear.deckTo??spec.rear.lid),spec.front.deckTo??spec.front.lid],foot:(z,a)=>z<0&&a<0?spec.rear.foot(9):z>0&&a>0?spec.front.foot(9):low};
-  const {body,face,crown,cabin,edge,arch,rail}=shell({cut,d,patch,lod,sections:stations,belt,roof,floor,width,bend,ridge,low,lip,
-    sculptFront:!!noseProfile||wish||camry,trim,archWidth:suv?.049:.019,skirtHeight:suv?.142:.081,incline,railLimits:[-Z,Z],
+  const cut=spec&&{deck:[-(spec.rear.deckTo??spec.rear.lid),spec.front.deckTo??spec.front.lid],foot:(z,a)=>z<0&&a<0?spec.rear.foot(9):z>0&&a>0?spec.front.foot(9):spec.sill??low,sill:spec.sill,skirt:spec.skirt};
+  const {body,face,crown,cabin,edge,arch,rail}=shell({cut,lean:spec?.lean,d,patch,lod,sections:stations,belt,roof,floor,width,bend,ridge,low,lip,
+    sculptFront:!!noseProfile||wish||camry,trim,archWidth:spec?.arch??(suv?.049:.019),skirtHeight:suv?.142:.081,incline,railLimits:[-Z,Z],
     square:id==='rav4'||id==='yarisCross',
     lowerTrim(s,dir,body){
       for(const end of sides){
@@ -157,6 +157,7 @@ export function passenger(ctx){
   }
   for(const end of sides){
     const front=end>0;
+    if(!front&&spec?.rear.tall)continue;
     const wind=(u,v,o)=>{
       const u2=u*u;
       const a=front?F-.015-.102*u2:B+.022+(sedan?.118:.051)*u2;
@@ -166,8 +167,8 @@ export function passenger(ctx){
     };
     const dir=[0,.65,end];
     const gridU=lod(spec?16:22,14,spec?8:7),gridV=lod(spec?10:17,10,4);
-    patch(black,gridU,gridV,(u,v)=>wind(2*u-1,v,spec?lod(.008,.010,.030):.008),dir);
-    patch(hi&&!front?[...windowMat.slice(0,3),23]:windowMat,gridU,gridV,(u,v)=>wind((2*u-1)*.969,.046+.888*v,spec?lod(.014,.018,.040):.014),dir);
+    patch(black,gridU,gridV,(u,v)=>wind(2*u-1,v,spec?lod(.008,.017,.030):.008),dir);
+    patch(hi&&!front?[...windowMat.slice(0,3),23]:windowMat,gridU,gridV,(u,v)=>wind((2*u-1)*.969,.046+.888*v,spec?lod(.014,.023,.040):.014),dir);
     if(!far){
       if(front)for(const t of [-.765,.012])line(black,.01,seq(11,u=>wind(t+.706*u,.09+.022*u,.023)));
       if(!front&&!sedan){
@@ -305,15 +306,16 @@ export function passenger(ctx){
     const rearHinge=quarter?bars[1]:max(tip+.157,wh[1][2]+.033);
     const hinges=three?[post,nose-.029]:[rearHinge,post,nose-(upright?.299:.037)];
     for(const [i,a] of hinges.entries()){
-      const b=i===0?max(wh[1][2]+lip+.036,a+.047):min(a,wh[0][2]-lip-.032);
+      const flareOut=spec?.arch?spec.arch-.012:0,b=i===0?max(wh[1][2]+lip+.036+flareOut,a+.047):min(a,wh[0][2]-lip-.032-flareOut);
       if(hi)doorTop(patch,s,cabin,a,sideGlass);
       if(hi)doorGap(patch,s,body,t=>{
         const z=mix(a,b,t**1.74)-.024*sin(PI*t);
-        return [z,max(arch(z)+.016,mix(belt(a),low+(suv?.143:.084),t))];
+        const o=lip+(spec?.arch??0),r=min(...wh.map(w=>abs(z-w[2])))/o;
+        return [z,max(spec?.arch&&r<1?R+o*Math.sqrt(1-r*r)+.004:arch(z)+.016,mix(belt(a),spec?.skirt?.(z)??low+(suv?.143:.084),t))];
       });
       else patch(clad,22,1,(t,u)=>{
         const z=mix(a,b,t**1.74)-.024*sin(PI*t);
-        return body(s,z+.008*(u-.5),max(arch(z)+.016,mix(belt(a),low+(suv?.143:.084),t)),.009);
+        return body(s,z+.008*(u-.5),max(arch(z)+(spec?.arch??.016),mix(belt(a),spec?.skirt?.(z)??low+(suv?.143:.084),t)),.009);
       },dir);
       if(i===hinges.length-1)break;
       if(id==='hrv'&&i===0){
@@ -351,7 +353,13 @@ export function passenger(ctx){
         const [x,y,z]=crown(mix(Tr+.114,Tf-.038,t),s*.877);
         oval(black,x,y+.029,z,.049,.057,.101);
       }
-      line(id==='glc'||id==='crv'?chrome:gun,id==='rav4xa30'?.032:.019,seq(23,t=>crown(mix(Tr+.114,Tf-.038,t),s*.877,.013+.034*sin(PI*t))));
+      if(spec){
+        // 車頂架貼著車頂走，兩端收圓。
+        const rack=t=>crown(mix(Tr+.114,Tf-.038,t),s*.877,.004+.022*sin(PI*t)**.45);
+        line(black,.014,seq(lod(23,12,6),rack));
+        if(hi)for(const t of [0,1])oval(black,...rack(t),.014,.013,.022);
+      }
+      else line(id==='glc'||id==='crv'?chrome:gun,id==='rav4xa30'?.032:.019,seq(23,t=>crown(mix(Tr+.114,Tf-.038,t),s*.877,.013+.034*sin(PI*t))));
     }
     const z=hinges.at(-1)-.128,y=belt(z)+.119;
     if(hi)wingMirror(patch,id,s,sideGlass(z,.084,.014),X+.086,y,z-.119,darkRoof?10:paint);
@@ -373,7 +381,7 @@ export function passenger(ctx){
     }
   }
   if(spec){
-    spec.draw({...ctx,...ends(spec,{d,hi,far,mesh:ctx.mesh,width0,belt,roof,rail,edge,ridge,floor,arch,lip,incline,probe:ctx.probe}),
+    spec.draw({...ctx,line,...ends(spec,{d,hi,far,mesh:ctx.mesh,width0,belt,roof,rail,edge,ridge,floor,arch,lip,incline,probe:ctx.probe}),
       d,X,Y,Z,R,low,lip,wh,body,belt,floor,arch,rail,edge,crown,cabin,width,width0,windowMat,
       // 以垂直軸轉 180 度，車頭用的徽章零件可直接用在車尾。
       turned:z0=>(k,n,m,f,dir)=>patch(k,n,m,(u,v)=>{const p=f(u,v);return [-p[0],p[1],2*z0-p[2]]},[-dir[0],dir[1],-dir[2]])});

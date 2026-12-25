@@ -55,7 +55,10 @@ export function endKit({hi,far,mesh}){
       emit(out.length,(i,s)=>({...out[i],a:paint(k,...out[i].q,s,out[i].p)}),idx);
     }
     bites.sort((a,b)=>b[0][1]-a[0][1]);
-    const guard=[...holes,...bites];
+    // 與車側網格共用的接縫也要保護，不然中間多出的點會讓兩片鈑金露縫。
+    const seam=[],rim=loops[0];
+    for(const at of skin.joins||[])rim.forEach((b,i)=>{const a=rim[(i||rim.length)-1];if(abs(a[0]-at)<1e-6&&abs(b[0]-at)<1e-6)seam.push([a,b])});
+    const guard=[...holes,...bites,...seam];
     loops=[[...loops[0],...bites.flat()],...loops.slice(1),...holes];
     const seeds=hi&&o.seeds||[],quiet=o.quiet;
     const m=tessellate(loops,surf,{...fit,...o,seeds,quiet,guard});
@@ -128,7 +131,7 @@ export function endKit({hi,far,mesh}){
     if(far)return;
     const path=line(pts,{closed:false,slack:.8,longest:hi?o.longest??.12:.12});
     if(hi)ribbon((u,v)=>[v,o.side??0,0,24],skin,path,.036,{across:2,off:o.off??.0035,only:o.only});
-    else ribbon([.02,.022,.026,3],skin,path,.008,{off:up(0),only:o.only});
+    else ribbon([.02,.022,.026,3],skin,path,.008,{off:up(0)+(o.lift??0),only:o.only});
   };
   // 沿折線排成平行的點列，讓折痕清楚又不必整片加密。
   const along=(pts,offs,step=.05)=>{
@@ -154,9 +157,29 @@ export function endKit({hi,far,mesh}){
     }
     mesh(P,N,A,I);
   };
+  // 開放路徑上的立面，由 high(q) 落到外皮上。
+  const rimWall=(k,skin,path,high)=>{
+    const n=path.length,out=[],idx=[],up2=shift(path,.004);
+    for(const f of [1,0])for(let i=0;i<n;i++){
+      const [q,h]=path[i],v=skin.point(q,h),w=skin.point(...up2[i]),t=w.p.map((x,j)=>x-v.p[j]),l=hypot(...t)||1;
+      out.push({p:lift(v,f?high(q,h):-.001),n:t.map((x,j)=>.9*x/l*(t[1]<0?-1:1)+.35*v.n[j])});
+    }
+    for(let i=0;i<n-1;i++)idx.push(i,i+1,i+n,i+1,i+n+1,i+n);
+    emit(out.length,(i,s)=>({...out[i],a:paint(k)}),idx);
+  };
   // 保桿下緣往車底收的深色擋板。
-  const apron=(k,skin,foot,deep,drop)=>{
+  const apron=(k,skin,foot,deep,drop,lip=0)=>{
     const n=lod(18,10,5),out=[],idx=[],last=skin.span*.98;
+    // lip：下緣再往下一段後退的黑色飾板。
+    if(lip){
+      const low=[],tri=[];
+      for(let i=0;i<=n;i++){
+        const q=last*i/n,v=skin.point(q,foot(q)),l=hypot(v.n[0],v.n[2])||1,f=min(1,(1-i/n)*5);
+        for(const [a,b] of [[.004,0],[.012,.01*f],[.03,lip*f]])low.push({p:[max(0,v.p[0]-a*v.n[0]/l),v.p[1]-b,v.p[2]-a*v.n[2]/l],n:[v.n[0]/l,-.25,v.n[2]/l]});
+        if(i<n)for(const j of [0,1]){const a=i*3+j;tri.push(a,a+3,a+1,a+1,a+3,a+4)}
+      }
+      emit(low.length,(i,s)=>({...low[i],a:paint(k)}),tri);
+    }
     for(let i=0;i<=n;i++){
       const q=last*i/n,v=skin.point(q,foot(q)),l=hypot(v.n[0],v.n[2])||1;
       out.push({p:v.p,n:[v.n[0]*.5,-.85,v.n[2]*.5]});
@@ -165,20 +188,30 @@ export function endKit({hi,far,mesh}){
     }
     emit(out.length,(i,s)=>({...out[i],a:paint(k)}),idx);
   };
+  // 折面的交界線上，法線一律取自指定的一側（dh 為上移或下移的距離）。
+  const oneSide=(skin,poly,dh)=>({...skin,point(q,h){
+    const v=skin.point(q,h);return abs(sideOf(poly,q,h)[0])<.0032?{p:v.p,n:skin.point(q,h+dh).n}:v;
+  }});
   const M=(a,b)=>hi?a:b;
   // 到輪廓邊緣的距離寫進材質座標，供導光體做圓邊。
   const pillow=(path,w,k)=>(q,h)=>[sat(within(path,q,h)/w),0,-1,k];
-  return {up,strip,disc,decal,apron,inset,along,M,pillow,lod,hi,far,fit,panel,sweep,ribbon,solid,seam,line,emit,slack,lift};
+  return {oneSide,rimWall,up,strip,disc,decal,apron,inset,along,M,pillow,lod,hi,far,fit,panel,sweep,ribbon,solid,seam,line,emit,slack,lift};
 }
 
 // 組出前後外皮、車側、引擎蓋與尾廂蓋，並回傳給各車細部使用。
 export function ends(spec,g){
-  const {d,hi,far,mesh,width0,belt,roof,rail,edge,ridge,floor,arch,lip}=g;
+  const {d,hi,far,mesh,width0,belt,roof,rail,edge,ridge,floor}=g;
+  // 有輪拱飾板的車，鈑金開口略大於飾板內緣，邊界藏在飾板後面。
+  const lip=g.lip+(spec.arch?.012:0),arch=z=>{
+    const t=min(...d.wh.map(w=>abs(z-w[2])))/lip;return t>=1?floor(z):d.r+lip*Math.sqrt(1-t*t);
+  };
   const kit=endKit({hi,far,mesh}),Z=d.hz,{lod}=kit;
   const skins={};
+  // 車側接縫的分點數，前後兩片共用；高車尾的肩線彎度大，要密一些。
+  const joinRows=s=>lod(s.tall?11:5,3,2);
   // 蓋板的橫向比例以未收角的寬度為準，並在接縫處對齊車頂網格。
   const deckAt=end=>{
-    const s=spec[end<0?'rear':'front'],lid=end*s.lid,rail0=z=>width0(z,belt(z))-g.incline*edge(z),k=rail(lid)/rail0(lid);
+    const s=spec[end<0?'rear':'front'],lid=end*s.lid,rail0=z=>width0(z,belt(z))-(g.incline+(spec.lean?.(z)??0))*edge(z),k=rail(lid)/rail0(lid);
     return (x,z)=>{
     z*=end;const u=x/(rail0(z)*k);
     return mix(roof(z),belt(z)+edge(z),u*u)+ridge(z,u);
@@ -190,6 +223,7 @@ export function ends(spec,g){
       deck:deckAt(end),press:s.press,ref:s.ref,
       top:q=>{const z=end*(s.start+skins[name]?.span-q);return !s.tall&&skins[name]&&q>=skins[name].qOf(s.lid)?belt(z):NaN},
       roll:q=>s.roll(q,skins[name])});
+    skins[name].joins=[skins[name].qOf(s.join)];
   }
   // 外皮的外框：下緣沿保桿、繞過輪拱，前緣是與車側相接的直線，上緣是圓角終點。
   // cuts 是從中線切入的開口，由上往下排，每條折線從上緣走到下緣。
@@ -206,12 +240,22 @@ export function ends(spec,g){
     }
     out.push([joinQ,arch(end*s.join)]);
     const top=q=>{const r=k.rim(q);return r.into<1e-4?r.h:r.high};
-    for(let i=1,n=lod(5,3,2);i<=n;i++)out.push([joinQ,mix(arch(end*s.join),top(joinQ),i/n)]);
+    // 接縫上的分點與車側、座艙網格相同，三層都不會露縫。
+    const waist=s.tall?belt(end*s.join):top(joinQ);
+    for(let i=1,n=joinRows(s);i<=n;i++)out.push([joinQ,mix(arch(end*s.join),waist,i/n)]);
+    if(s.tall)for(let i=1,n=lod(4,2,1);i<=n;i++)out.push([joinQ,mix(waist,top(joinQ),i/n)]);
     const crest=[];
     for(let i=1,n=Math.ceil(joinQ/lod(.03,.08,.22));i<=n;i++){const q=joinQ*(1-i/n);crest.push([q,top(q)])}
     out.push(...crest);
     // 下緣與上緣依弦高簡化，但保留四個角。
     return dedupe([...out,...cuts.flat()]);
+  };
+  // 沿著由中線走到輪拱的折線，把外框分成下半與上半；折線末端會落在輪拱上。
+  const split=(name,path)=>{
+    const f=frame(name),[,h]=path.at(-1),k=skins[name],from=k.qOf(abs(d.wh[k.end>0?0:1][2])+lip)*.97;
+    const n=f.findIndex(([q,y],i)=>i&&q>from&&f[i-1][1]<h&&y>=h);
+    const [a,b]=f[n-1],[c,e]=f[n],t=(h-b)/(e-b),end=[mix(a,c,t),h],cut=[...path.slice(0,-1),end];
+    return {low:[...f.slice(0,n),...[...cut].reverse()],high:[end,...f.slice(n)],cut};
   };
   const dedupe=p=>p.filter(([q,h],i)=>{const [a,b]=p[(i+p.length-1)%p.length];return hypot(q-a,h-b)>1e-5});
   // 蓋板：外緣沿用外皮的上緣取樣點。
@@ -252,10 +296,10 @@ export function ends(spec,g){
     for(let i=1;i<6;i++){const z=mix(rz+lip,fz-lip,i/6);bottom.push([z,lo(z)])}
     arc(fz,-9,b-.004);bottom.push([b,arch(b)]);
     const tall=(z,s)=>s.tall?belt(z):belt(z);
-    for(let i=1,m=lod(5,3,2);i<=m;i++)top.push([b,mix(arch(b),tall(b,spec.front),i/m)]);
+    for(let i=1,m=joinRows(spec.front);i<=m;i++)top.push([b,mix(arch(b),tall(b,spec.front),i/m)]);
     for(let i=1,m=Math.ceil((a+b)/step);i<=m;i++){const z=mix(b,-a,i/m);top.push([z,belt(z)])}
-    for(let i=1,m=lod(5,3,2);i<m;i++)top.push([-a,mix(belt(-a),arch(-a),i/m)]);
-    const surf={point:(z,y)=>{
+    for(let i=1,m=joinRows(spec.rear);i<m;i++)top.push([-a,mix(belt(-a),arch(-a),i/m)]);
+    const surf={joins:[b,-a],point:(z,y)=>{
       const e=.003,x=width0(z,y),p=(width0(z+e,y)-width0(z-e,y))/(2*e),q=(width0(z,y+e)-width0(z,y-e))/(2*e),l=hypot(1,p,q);
       return {p:[x,y,z],n:[1/l,-q/l,-p/l]};
     }};
@@ -263,6 +307,6 @@ export function ends(spec,g){
     return surf;
   };
   g.probe?.({skins,frame});
-  return {kit,skins,deckAt,frame,deck,flank,rollRows,inRoll};
+  return {kit,skins,deckAt,frame,deck,flank,rollRows,inRoll,split};
 }
 export {wrapSkin,outline,thin,inset,ccw,tessellate,mix,sat,smooth};

@@ -4,7 +4,7 @@ import {optic} from './optics.mjs';
 import {crest} from './crest.mjs';
 const {abs,min,max,sin,PI}=Math;
 const black=[.006,.007,.009,31],smoke=[.012,.012,.014,31],dark=[.004,.005,.007,3],trim=[.03,.033,.037,31];
-const chrome=2,satin=27,tail=5,turn=8,drl=18;
+const chrome=2,satin=27,tail=5,turn=[.5,.5,-1,8],drl=18; // turn：近、遠景用的透明殼方向燈，閃爍時才呈橘色
 
 // ───────── 車尾 ─────────
 // 保桿肩線：上方是往內收的斜面，下方鼓出。

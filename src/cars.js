@@ -161,6 +161,17 @@ void carM(inout vec3 col){cK=vM.a;cCoat=0.;cCoatR=.18;cR=.6;cMt=0.;cH=0.;cE=vec3
  else if(isC(27.)){ // Satin and polished faces of grille jewellery.
    col=vec3(.64,.682,.736);cMt=.85;cR=.2;cCoat=1.;cCoatR=.108;
  }
+ else if(isC(29.)&&vM.z<-.5){ // 蜂巢水箱罩：vM.xy 為沿車身的公尺座標，相鄰兩列錯開半格。
+   vec2 p=vM.xy/vec2(.110,.0300);
+   float r0=floor(p.y),a=max(fwidth(p.y),.002),w=0.,lift=0.;
+   for(int i=-1;i<2;i++){
+     float r=r0+float(i),x=fract(p.x+.5*mod(r,2.));
+     float f=3.4*(abs(x-.5)-.25)*2.,y=r+.5+.43*clamp(f,-1.,1.),d=abs(p.y-y),b=mix(.10,.23,smoothstep(.75,1.,abs(f)));
+     w=max(w,1.-smoothstep(b-a,b+a,d));lift=max(lift,1.-smoothstep(.3*b,1.3*b,d));
+   }
+   float k=1.-smoothstep(.25,.7,a);w=mix(.3,w,k);cH=.0042*lift*k;
+   col=mix(vec3(.003,.004,.005),vec3(.105,.112,.122),w);cR=.27;cMt=.55*w;cCoat=.35*w;cCoatR=.12;
+ }
  else if(isC(28.)||isC(29.)){
    // Diamond links in physical space. Keep the lattice stable as it
    // recedes, including where the bumper turns round the fender.
@@ -225,7 +236,7 @@ void carM(inout vec3 col){cK=vM.a;cCoat=0.;cCoatR=.18;cR=.6;cMt=0.;cH=0.;cE=vec3
  else if(isC(5.)){// Moulded light guides retain a red edge in daylight.
    col=vec3(.48,.009,.006);cR=.19;cCoat=1.;cCoatR=.115;
    cE=vec3(1.,.006,.002)*(.104*(1.-uNight)+uLt.y*.47+uLt.z*1.86);}
- else if(isC(8.)){float s=vLp.x>0.?uTn.x:uTn.y;col=vec3(.5,.2,.03);cR=.2;cCoat=1.;cE=vec3(1.,.38,.03)*(s*5.);}
+ else if(isC(8.)){float s=vLp.x>0.?uTn.x:uTn.y;col=vM.z<-.5?mix(vec3(.34,.36,.39),vec3(.5,.2,.03),min(s,1.)):vec3(.5,.2,.03);cR=.2;cCoat=1.;cE=vec3(1.,.38,.03)*(s*5.);}
  else if(isC(9.)){col=vec3(.57,.59,.62);cR=.30;cMt=.86;}
  else if(isC(10.)){col=vec3(.105,.113,.122);cR=.31;cMt=.74;}
  else if(isC(11.)){col=vec3(.021,.022,.023);cR=mix(.82,.57,uWet);}

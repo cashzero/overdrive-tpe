@@ -19,15 +19,15 @@ export function curve(rows,col){
 }
 
 export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,width,bend,ridge,low,lip,
-                       trim,archWidth,skirtHeight,incline,railLimits,square=false,lowerTrim,underbody,cut=null}){
+                       trim,archWidth,skirtHeight,incline,railLimits,square=false,lowerTrim,underbody,cut=null,lean=()=>0}){
   const {hz:Z,r:R,wh}=d;
   const body=(s,z,y,o=0)=>[s*(width(z,y)+o),y,bend(z,width(z,y),y)];
   const face=(s,x,y,o=0)=>[x,y,bend(s*Z,x,y)+s*o];
   const edge=z=>max(0,roof(z)-belt(z)-.052);
-  const rail=z=>width(z,belt(z))-incline*edge(z);
+  const rail=z=>width(z,belt(z))-(incline+lean(z))*edge(z);
   const cabin=(s,z,t,o=0)=>{
     const h=edge(z);
-    const x=rail(z)+h*(1-t)*(incline+.147*t),y=belt(z)+t*h;
+    const x=rail(z)+h*(1-t)*(incline+lean(z)+.147*t),y=belt(z)+t*h;
     return [s*(x+o),y,bend(z,x,y)];
   };
   const crown=(z,u,o=0)=>{
@@ -40,7 +40,7 @@ export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,wi
     const t=min(...wh.map(w=>abs(z-w[2])))/lip;
     return t>=1?floor(z):R+lip*arcHeight(t);
   };
-  const n=cut?lod(20,10,6):lod(28,13,6),m=lod(14,7,3);
+  const n=cut?lod(cut.sill?28:20,cut.sill?14:10,6):lod(28,13,6),m=lod(14,7,3);
   // 一體式車頭車尾的車型，車側改由自適應網格處理，這裡只剩平順的車頂與座艙。
   const stations=[...sections.map(p=>p[0]),...(cut?[...cut.deck,...seq(lod(22,12,3),u=>mix(...cut.deck,u))]:seq(lod(44,16,1),u=>mix(-Z,Z,u)))];
   if(!cut)for(const [,,z] of wh)stations.push(z-lip-.001,...seq(n,u=>z-lip*.999999*cos(PI*u)),z+lip+.001);
@@ -75,7 +75,10 @@ export function shell({sculptFront=false,d,patch,lod,sections,belt,roof,floor,wi
       },dir);
     }
     const back=wh[1][2]+lip,front=wh[0][2]-lip;
-    patch(trim,lod(16,10,4),lod(4,3,1),(u,v)=>body(s,mix(back,front,u),low+v*(skirtHeight-.025*u),.012),dir);
+    patch(trim,lod(16,10,4),lod(4,3,1),(u,v)=>{
+      const z=mix(back,front,u),y=cut?.sill?mix(cut.sill,cut.skirt(z),v):low+v*(skirtHeight-.025*u);
+      return body(s,z,y,.012);
+    },dir);
     patch(paint,rails.length-1,cut?lod(4,2,1):lod(6,3,2),(u,v)=>cabin(s,sample(u,rails),v),dir);
     lowerTrim?.(s,dir,body);
   }
