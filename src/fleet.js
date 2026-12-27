@@ -61,6 +61,16 @@ const tireFields=(id,baseMu,bike,heavy,tireSize,tireId)=>{
   return {mu,tire:t.id,tireLabel:t.label,defaultTire:defId,defaultTireLabel:defT.label,tireSpec:t,
     rim:rim.avg,rimF:rim.f,rimR:rim.r,rimLabel:rim.label,rimBrk,brkMul,brkG};
 };
+// 同車系不同動力可覆寫基本聲浪，車流沿用預設車款。
+const engineSound={
+  crv:'i4t',crv5:'i4t',nx:'i4t',golf:'i4t',c300:'i4t',glc:'i4t',x3:'i4t',
+  gr:'i3t',focus:'i3t',x1:'i3t',m2:'i6t',m3:'i6t',carrera:'b6t',
+  macan:'v6t',cayenne:'v6t',rs6:'v8t'
+};
+const trimSound={
+  nx:{nx200:'i4',nx250:'i4',nx350h:'i4',nx450h:'i4'},
+  golf:{230:'i3t'},focus:{st:'i4t'},focus3:{st:'i4t'},tiida:{turbo:'i4t'},mazda3:{'25t':'i4t'}
+};
 function vehicle(id,n,body,dims,profile,drive,weight,col,desc){
   const [l,w,hy,wb,over,r]=dims, hz=l/2, hx=w/2, z=hz-over;
   const [mass,pw,top,pr,axle='F',mu=1.04]=drive;
@@ -69,7 +79,7 @@ function vehicle(id,n,body,dims,profile,drive,weight,col,desc){
   const ev=axle[0]==='E',drv=axleDrive(axle);
   FLEET[id]={n,body,hx,hz,hy,wb,r,ww,wh:[[track,r,z],[track,r,z-wb]],profile,
     mass,pw,hp:kWtoHp(pw),top,pr,drive:drv,driveText:driveLabel(drv,ev),baseMu:mu,mu,
-    rpm:ev?16000:pw>200?7500:6600,ev,snd:ev?'ev':'i4t',
+    rpm:ev?16000:pw>200?7500:6600,ev,snd:ev?'ev':heavy?'diesel':engineSound[id]||'i4',
     cls:carClass(pw,false),kind:bodyName[body],col,c2:'#191b20',
     desc,weight,heavy,play:pr!=null, taxi:body==='taxi'};
 }
@@ -114,7 +124,7 @@ function scooterModel(id,n,l,w,wb,r,mass,pw,top,price,weight,col,desc){
   vehicle(id,n,'scooter',[l,w,1.675,wb,(l-wb)/2,r],null,[mass,pw,top,price,'R',1.02],weight,col,desc);
   const d=FLEET[id];
   Object.assign(d,{bike:true,ww:.104,wh:[[0,r,wb/2],[0,r,-wb/2]],cls:'M',kind:id==='gogoro2'?'電動機車':'速克達',
-    ev:id==='gogoro2',rpm:id==='gogoro2'?9600:8600,snd:id==='gogoro2'?'ev':'i4t'});
+    ev:id==='gogoro2',rpm:id==='gogoro2'?9600:8600,snd:id==='gogoro2'?'ev':'single'});
 }
 scooterModel('duke','SYM 全新迪爵 125',1.805,.69,1.25,.219,177,7.5,99,0,21,'#b7c1c8','平踏板通勤車，起步平順，適合探索台北巷弄。');
 scooterModel('jog','Yamaha JOG 125',1.74,.675,1.205,.215,165,7.1,98,3200,15,'#824356','輕巧的短軸通勤車，低速迴轉很靈活。');
@@ -263,21 +273,17 @@ FLEET.bus.ledPool='city';
 // 新車附加在既有車隊後方，保留原有車款的標誌與車牌圖集索引。
 vehicle('rs6','Audi RS 6 Avant','wagon',[4.995,1.951,1.514,2.930,.952,.365],[.957,.144,-1.66,-2.328,.812,1.018],
   [2230,441,250,159000,'A',1.19],.37,'#2861a4','雙渦輪 V8 搭配 quattro 四驅，長軸距旅行車高速穩定，進彎要提早收油。');
-FLEET.rs6.snd='v8t';
 generations.rs6=['第 4 代 C8','2020'];
 vehicle('m2','BMW M2','coupe',[4.580,1.887,1.403,2.747,.858,.339],[.862,.082,-.865,-1.692,.761,.990],
   [1725,338,250,96500,'R',1.21],.6,'#85b9d6','短軸距雙門跑車，直六動力集中在後輪，出彎逐步補油。');
-FLEET.m2.snd='i6t';
 generations.m2=['第 2 代 G87','2023'];
 vehicle('macan','Porsche Macan GTS','suv',[4.726,1.927,1.596,2.807,.925,.371],[.950,.159,-1.27,-2.147,.857,1.083],
   [1960,324,272,118000,'A',1.17],1.45,'#ad2432','雙渦輪 V6 與七速 PDK，四輪驅動搭配較低的車身，適合連續彎。');
-FLEET.macan.snd='v6t';
 generations.macan=['第 1 代 95B 二次改款','2021'];
 
 // BMW 台灣 U11、G01 小改款規格表。車身採入門車型，前懸依側照估算。
 vehicle('x1','BMW X1 sDrive18i xLine','suv',[4.500,1.845,1.642,2.692,.865,.352],[1.081,.328,-1.486,-2.101,.97,1.147],
   [1500,100,208,42200,'F',1.075],2.3,'#c96832','前輪驅動的小型休旅，軸距短，低速轉向靈活，適合市區巷道。');
-FLEET.x1.snd='i3t';
 generations.x1=['第 3 代 U11','2023-02-23'];
 vehicle('x3','BMW X3 xDrive20i 運動版','suv',[4.708,1.891,1.676,2.864,.847,.364],[.923,.156,-1.472,-2.159,.979,1.156],
   [1800,135,215,57800,'A',1.11],2.6,'#395578','縱置四缸搭配八速手自排，四輪驅動與長軸距讓高速變換車道更平穩。');
@@ -288,13 +294,13 @@ vehicle('cayenne','Porsche Cayenne','suv',[4.930,1.983,1.698,2.895,.974,.390],[.
   [2055,260,248,109800,'A',1.135],1.65,'#236079','3.0 升 V6 渦輪搭配八速手自排與四輪驅動，車身較寬，入彎前要預留煞車距離。');
 generations.cayenne=['第 3 代 E3 小改款','2023-08'];
 // 原廠同時標示 260 kW 與 353 PS，避免從整數 kW 換算時重複進位。
-Object.assign(FLEET.cayenne,{snd:'v6t',hp:353,ww:.255});
+Object.assign(FLEET.cayenne,{hp:353,ww:.255});
 FLEET.cayenne.wh[0][0]=.838;
 FLEET.cayenne.wh[1][0]=.8265;
 vehicle('livina','Nissan Livina','mpv',[4.308,1.734,1.630,2.600,.857,.311],[1.222,.437,-1.503,-2.044,.757,1.044],
   [1173,84.6,175,8750,'F',1.035],5.2,'#be2836','1.6 升自然進氣四缸搭配無段變速箱，車身窄、坐姿高，適合穿梭市區。');
 generations.livina=['第 1 代 L10 小改款','2014-03'];
-Object.assign(FLEET.livina,{kind:'五人座 MPV',snd:'i4',ww:.185});
+Object.assign(FLEET.livina,{kind:'五人座 MPV',ww:.185});
 FLEET.livina.wh[0][0]=.735;
 FLEET.livina.wh[1][0]=.7375;
 
@@ -577,7 +583,7 @@ function carSpec(id,trimId,tireId,suspId){
   const sf=suspFields(id,d.body,t.mu,!!d.bike,!!d.heavy,t.suspLayout||d.suspLayout,t.id,suspId);
   return {...d,mass:t.mass,pw:t.pw,hp:t.hp,top:t.top,drive:t.drive,driveText:t.driveText,...tf,...sf,
     tireSize:ts,gears:t.gears||d.gears,trans:t.trans||d.trans,
-    ev:t.ev,rpm:t.ev?16000:t.pw>200?7500:6600,snd:t.ev?'ev':d.snd,cls:t.cls,kind,
+    ev:t.ev,rpm:t.ev?16000:t.pw>200?7500:6600,snd:t.ev?'ev':trimSound[id]?.[t.id]||d.snd,cls:t.cls,kind,
     n:t.name,displayName,desc:t.desc,trim:t.id,trimLabel:t.label};
 }
 // 各款公車與國道客運三處字幕機的燈板：[平面位置, 中心高, 中心 z, 半寬, 半高]，單位公尺。燈板裝在玻璃後方的燈箱內。

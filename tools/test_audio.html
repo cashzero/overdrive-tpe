@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>駕駛音效測試</title>
+<style>
+body{max-width:32rem;margin:8vh auto;padding:0 1.4rem;background:#0b1110;color:#f6f7f2;font:16px/1.9 system-ui,sans-serif}
+h1{border-bottom:4px double #ffb020;font-size:1.55rem}
+pre{font:inherit;font-variant-numeric:tabular-nums;white-space:pre-wrap;overflow-wrap:anywhere}
+pre::first-line{color:#8ae4b7;font-weight:600;line-height:3}
+button{background:#ffb020;color:#0b1110;border:0;border-radius:.4rem;cursor:pointer;padding:.5rem 1.25rem;font:inherit;font-weight:bold}
+</style>
+<h1>駕駛音效測試</h1>
+<pre id="report" role="status">正在合成測試音訊…</pre>
+<button hidden>播放測試片段</button>
+<script>
+const THREE={},CAM={mode:0},INP={},GAME={state:'play',riv:[]},TRF={a:[]};
+const GL={cam:{matrixWorld:{elements:[1,0,0]}}},U={uRain:{value:0},uWet:{value:0}};
+</script>
+<script src="../src/core.js"></script>
+<script src="../src/fleet.js"></script>
+<script src="../src/audio.js"></script>
+<script>
+const report=document.querySelector('#report'),button=document.querySelector('button');
+const check=(ok,why)=>{if(!ok)throw Error(why)};
+async function test(){
+  for(const [id,d] of Object.entries(FLEET)){
+    for(const t of d.trims||[{}]){
+      const spec=carSpec(id,t.id);
+      check(spec.ev?spec.snd==='ev':!!AUD.ENG[spec.snd],id+' 缺少音色');
+    }
+    check(carSpec(id).snd===d.snd,id+' 預設音色與車流不一致');
+  }
+  check(carSpec('focus').snd==='i3t'&&carSpec('focus','st').snd==='i4t','Focus 動力版本');
+  check(carSpec('duke').snd==='single'&&carSpec('bus').snd==='diesel','機車及公車音色');
+  const sr=48000,steps=14*20,x=new OfflineAudioContext(2,steps*sr/20,sr);
+  SET.vol=.8;
+  AUD.init(x);
+  const c={p:{x:0,y:0,z:0},v:{x:0,z:0},gr:1,spd:0,thr:0,brk:0,shT:0,rpm:920};
+  const car=id=>{c.d=carSpec(id);AUD.setCar(c.d)};
+  const step=()=>AUD.step(.05,c,!GAME.paused);
+  car('altis');step();
+  const bus={D:FLEET.bus,x:-5,y:0,z:0,vx:0,vz:14};
+  const rival={d:FLEET.m3,p:{x:5,y:0,z:0},v:{x:0,z:10},rpm:3300,thr:.65};
+  const frames=[];
+  let approach;
+  for(let i=1;i<steps;i++)frames.push(x.suspend(i/20));
+  const output=x.startRendering();
+  for(let i=1;i<steps;i++){
+    await frames[i-1];
+    if(i===20)car('rs6');
+    if(i>=20&&i<90){
+      c.thr=1;c.rpm=1100+(i-20)*85;c.spd=(i-20)*.55;
+      if(i>=68)c.rpm-=1600;
+      c.shT=i===68?.12:i===69?.07:0;
+      if(i===68)c.up=1;
+    }
+    if(i===90)c.thr=0;
+    if(i===100){car('model3');c.spd=0}
+    if(i===120)TRF.a=[bus];
+    if(i>=120&&i<140)bus.z=(i-132)*.7;
+    if(i===140){TRF.a=[];GAME.riv=[{car:rival}]}
+    if(i===160){GAME.riv=[];c.spd=28;c.thr=1}
+    if(i>=140&&i<160)rival.p.z=(i-154)*.5;
+    if(i===180){c.thr=0;c.brk=1;GAME.sk=.8;INP.horn=1}
+    if(i===186){INP.horn=0;AUD.hit(.9,3)}
+    if(i===192)TRF.a=['ebus','duke','altis','fit','rs6'].map((id,n)=>({...bus,D:FLEET[id],z:n*5}));
+    if(i===200){INP.horn=0;GAME.sk=0;GAME.rw=true}
+    if(i===220){GAME.rw=false;SET.vol=0;AUD.vol()}
+    if(i===240){SET.vol=.8;AUD.vol();TRF.a=[];car('duke');c.spd=10;c.rpm=4500;c.brk=0;c.thr=.5}
+    if(i===260)GAME.paused=true;
+    step();
+    if(i===126)approach=AUD.voices.get(bus).motor.playbackRate.value;
+    if(i===139)check(approach>AUD.voices.get(bus).motor.playbackRate.value,'會車時應先高音再低音');
+    if(i===145)check(AUD.voices.get(rival).motor.buffer===AUD.loopBuf(AUD.ENG.i6t,3200),'對手未使用自己的引擎');
+    if(i===198)check(AUD.voices.size===4,'車流音源上限');
+    if(i===205)check(!AUD.voices.size,'倒帶時應釋放車流');
+    await x.resume();
+  }
+  const buf=await output;
+  let peak=0;
+  for(let ch=0;ch<2;ch++)for(const v of buf.getChannelData(ch))peak=Math.max(peak,Math.abs(v));
+  const rms=(sec,ch=0)=>{
+    let sum=0;
+    for(const v of buf.getChannelData(ch).subarray((sec+.55)*sr,(sec+.95)*sr))sum+=v*v;
+    return Math.sqrt(sum/(sr*.4));
+  };
+  check(peak>0&&peak<1,'混音峰值異常 '+peak);
+  check(rms(0)>.004&&rms(2)>rms(0)*1.5,'引擎怠速與加速');
+  check(rms(5)<.0005&&rms(8)>.01,'電車靜止與行駛');
+  check(rms(6)>rms(6,1)*3&&rms(7,1)>rms(7)*3,'會車與對手左右聲道');
+  check(rms(10)<.0005&&rms(11)<.0005&&rms(12)>.005&&rms(13)<.0005,'倒帶、靜音、換車與暫停');
+  report.textContent='測試通過，峰值 '+(20*Math.log10(peak)).toFixed(1)+' dBFS\n'+
+    '0 秒  四缸怠速\n1 秒  V8 加速、升檔、收油\n5 秒  電動車靜止\n6 秒  左側公車、右側對手\n8 秒  電動車加速、鳴笛、煞車與碰撞\n10 秒 倒帶與靜音\n12 秒 單缸速克達\n13 秒 暫停';
+  let ctx,source;
+  button.hidden=false;
+  button.onclick=()=>{
+    if(source){source.stop();return}
+    ctx??=new AudioContext();
+    source=ctx.createBufferSource();source.buffer=buf;source.connect(ctx.destination);
+    button.textContent='停止';source.onended=()=>{source=null;button.textContent='播放測試片段'};
+    source.start();
+  };
+}
+test().then(()=>window.done=true).catch(e=>{report.textContent=e.stack;window.done='失敗'});
+</script>
+</html>
