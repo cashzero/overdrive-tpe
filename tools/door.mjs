@@ -4,17 +4,20 @@ const {PI,sin,cos,abs,sign}=Math;
 const black=[.004,.005,.007,3],shadow=[.029,.032,.035,3],paint=0,metal=27;
 const gap=(u,v)=>[v,1,0,24],pow=(x,e)=>sign(x)*abs(x)**e;
 
-export function doorGap(patch,s,body,path,horizontal=false){
-  patch(gap,32,4,(u,v)=>{
-    const [z,y]=path(u),d=(v-.5)*.036;
-    return body(s,z+(horizontal?0:d),y+(horizontal?d:0),.006);
-  },[s,0,0]);
+const gapWidth=.022,gapOffset=.0025;
+export function doorGap(patch,s,body,path,horizontal=false,normal=null){
+  const coords=(u,v)=>{
+    const [z,y]=path(u),d=(v-.5)*(normal?gapWidth:.036);
+    return [z+(horizontal?0:d),y+(horizontal?d:0)];
+  };
+  patch(gap,normal?48:32,4,(u,v)=>body(s,...coords(u,v),normal?gapOffset:.006),
+    [s,0,0],normal&&((u,v)=>normal(s,...coords(u,v))));
 }
 
 // Carry the shut line past the beltline to the bottom of the window seal.
 export function doorTop(patch,s,cabin,z,window){
   patch(gap,5,4,(u,v)=>{
-    const x=z+(v-.5)*.036,p=cabin(s,x,0,.006),q=window(x,0,.006);
+    const x=z+(v-.5)*gapWidth,p=cabin(s,x,0,gapOffset),q=window(x,0,gapOffset);
     return p.map((a,i)=>a+(q[i]-a)*u);
   },[s,0,0]);
 }

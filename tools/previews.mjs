@@ -1,11 +1,11 @@
 // 重建 dist/fleet-review.html（車輛圖冊）與 dist/landmarks-preview.html（地標圖冊）。
-// 用法：node tools/previews.mjs [fleet] [landmarks] [--only id,id] [--root 專案目錄] [--try 輸出夾]
+// 用法：node tools/previews.mjs [fleet] [landmarks] [--only id,id] [--root 專案目錄] [--try 輸出夾] [--box x0,z0,x1,z1|--no-box]
 //   不寫 fleet／landmarks 就兩頁都做，兩張顯示卡同時跑：地標（整個遊戲）用 0 號，車輛用 1 號。
-//   --only 只重拍指定的車或地標，其餘沿用現有頁面裡的圖；--try 只把圖存到資料夾，不動頁面，用來試角度。
+//   --only 只重拍指定的車或地標，其餘沿用現有頁面裡的圖；地標 --only 會自動加 ?box= 局部載入以加速（加 --no-box 可停用）；--try 只把圖存到資料夾，不動頁面，用來試角度。
 // 角度與座標都在 tools/preview_views.json。由 WSL 呼叫 Windows Edge headless；沒有用到 NVIDIA 就中止。
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {spawn,execFileSync} from 'node:child_process';
-const argv=process.argv.slice(2),opt=k=>{const i=argv.indexOf(k);return i<0?null:argv.splice(i,2)[1]};
-const only=opt('--only')?.split(','),tryDir=opt('--try'),HERE=path.resolve(import.meta.dirname,'..'),ROOT=path.resolve(opt('--root')||HERE);
+const argv=process.argv.slice(2),opt=k=>{const i=argv.indexOf(k);return i<0?null:argv.splice(i,2)[1]},flag=k=>{const i=argv.indexOf(k);return i>=0&&(argv.splice(i,1),true)};
+const only=opt('--only')?.split(','),tryDir=opt('--try'),explicitBox=opt('--box'),noBox=flag('--no-box'),HERE=path.resolve(import.meta.dirname,'..'),ROOT=path.resolve(opt('--root')||HERE);
 const bad=argv.filter(a=>!['fleet','landmarks'].includes(a));if(bad.length){console.error('不認得的參數：'+bad.join(' '));process.exit(1)}
 const want=argv.length?argv:['fleet','landmarks'],CFG=JSON.parse(fs.readFileSync(HERE+'/tools/preview_views.json','utf8'));
 const EDGE='/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',sleep=t=>new Promise(r=>setTimeout(r,t));
@@ -64,8 +64,27 @@ const CAMJS=`window.VIEW=v=>{const D=Math.PI/180,a=(180-v.from)*D,e=v.up*D,[x,z]
 GAME.place(x+Math.sin(a)*k,z+Math.cos(a)*k,0);GAME.state='photo';GAME.paused=1;CAM.kind='photo';GAME.tod=SET.tod=v.tod??14;const p=GAME.car.p;
 CAM.orb={a,e,d:v.dist,fov:v.fov,px:x-p.x,py:ty-p.y-.55,pz:z-p.z,roll:0};return 1};
 {const s=document.createElement('style');s.textContent='#hud,#menu,.hud,.page,#ui{opacity:0!important}';document.head.appendChild(s)}1`;
+function landmarkBox(sel){
+  if(explicitBox)return explicitBox;
+  if(!only||noBox||!sel.length)return null;
+  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;const D=Math.PI/180;
+  for(const v of sel){
+    const a=(180-v.from)*D,e=v.up*D,[tx,tz]=v.at,k=v.dist*Math.cos(e)+25;
+    const cx=tx+Math.sin(a)*k,cz=tz+Math.cos(a)*k;
+    const fwd=Math.max(700,v.dist*1.4),fx=tx-Math.sin(a)*fwd,fz=tz-Math.cos(a)*fwd;
+    const pad=Math.max(550,v.dist*.8);
+    for(const[px,pz]of[[tx,tz],[cx,cz],[fx,fz]]){
+      if(px-pad<x0)x0=px-pad;if(px+pad>x1)x1=px+pad;
+      if(pz-pad<z0)z0=pz-pad;if(pz+pad>z1)z1=pz+pad;
+    }
+  }
+  if((x1-x0)*(z1-z0)>4.5e7)return null;
+  return [x0,z0,x1,z1].map(Math.round).join(',');
+}
 async function landmarks(){
-  const b=await open(GPU[0],'地標','index.dev.html',1280,760);await b.until("window.READY&&!document.querySelector('#ld')",150,'遊戲載入');await b.gpu();
+  const sel=CFG.landmarks.filter(v=>pick([v.id]).length),bx=landmarkBox(sel);
+  if(bx)console.log('地標局部載入 box='+bx);
+  const b=await open(GPU[0],'地標','index.dev.html'+(bx?'?box='+bx:''),1280,760);await b.until("window.READY&&!document.querySelector('#ld')",150,'遊戲載入');await b.gpu();
   for(let i=0;i<20&&await b.js('GAME.state')!=='play';i++){await b.press();await sleep(700)}
   await b.js(CAMJS);const out=[];
   for(const v of CFG.landmarks){const c={id:v.id,name:v.name,text:v.text};out.push(c);if(!pick([v.id]).length)continue;

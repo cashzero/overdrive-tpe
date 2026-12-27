@@ -1,6 +1,6 @@
 // ───────── 艋舺龍山寺、行天宮、北門、景福門、國立故宮博物院 ─────────
 // 輪廓依 OSM，高度與分段依實景照片量測；龍山寺 1:1，行天宮 .85，故宮 .72 放進遊戲街廓
-const LSX=ktXf(-1951,417,0,1),HTX=ktXf(-462,-915.5,0,.84),NPX=ktXf(134,-2829,.557,.72);
+const LSX=ktXf(-2788.5,566.2,-0.1745,1),HTX=ktXf(-690,-1446.5,0.0000,0.84),NPX=ktXf(42.5,-3787.8,0.3490,0.72);
 const KLS={...KTP.tai,door:'#3a1c16',stud:0,tile:'#94603f',ridge:'#6f4636',col:'#5a2a20',wall:'#8f8b7e',stone:'#55544e',trim:'#46604f',beam:'#7a5426',cell:'#4a2218',kou:'#6e4a22',alt:'#4c2a1a',back:'#2a140e',raf:'#5a2f22',sof:'#3e1e16',hi:'#a8813a',in:'#22100c',fig:1},KHT={...KTP.tai,tile:'#81503a',wall:'#8f4c38',stone:'#8f908c'};
 // ── 龍山寺
 function lsTemple(){const A0=0,hall=(o)=>{const b=new KB(0,0,0),D=new KB(0,0,0);ktTaiHall(b,D,{P:KLS,...o});b.done();D.done(620)};
@@ -50,7 +50,7 @@ function htTemple(){const hall=o=>{const b=new KB(0,0,0),D=new KB(0,0,0);ktTaiHa
   b.done();D.done(420);G.done(480);for(const s of[-1,1])ktTaiGate(...(()=>{const p=ktW(HTX,0,0);return[s*39,22.6,s*PI/2]})(),{C:[-4.4,-1.8,1.8,4.4],R:[[0,4.6,5.0,1.6],[-3.6,3.0,3.9,1.3],[3.6,3.0,3.9,1.3]],P:{...KHT,stone:'#8f4636'},text:'xingtian',tw:1.9,ty:4.45,k:.6})}
 function lmTemples(){try{LB.X=LSX;lsTemple();LB.X=HTX;LMK.fn_='lmXingtian';htTemple()}finally{LB.X=null}}
 // ── 北門（承恩門）：灰石城座、紅牆順屋簷彎起，單檐歇山燕尾脊；門額朝北
-function lmBeimen(){const RY=-.262,b=new KB(-1549,-199,RY+PI),D=new KB(-1549,-199,RY+PI),W=15,Z=11.4,hs=5.9,P={...KTP.tai,tile:'#7d5042',ridge:'#4f4541',trim:'#d9d2c2',raf:'#7a4a3a',sof:'#6a4236'},RD='#7a3630',yE=10.1,up=1.25,rise=x=>up*Math.pow(Math.abs(x),2.4);
+function lmBeimen(){const RY=-.2967,b=new KB(-2222,-262,RY+PI),D=new KB(-2222,-262,RY+PI),W=15,Z=11.4,hs=5.9,P={...KTP.tai,tile:'#7d5042',ridge:'#4f4541',trim:'#d9d2c2',raf:'#7a4a3a',sof:'#6a4236'},RD='#7a3630',yE=10.1,up=1.25,rise=x=>up*Math.pow(Math.abs(x),2.4);
   b.c('#8d8b86',.85).t(2,1.3).prism(b.rect(0,0,W+5,Z+6),0,.12);b.c('#5f5f5c',.85).t(17,.4).prism(b.rect(0,0,W+.9,Z+.9),.1,.45);ktTunnel(b,{w:W,d:Z,h:hs,r:2.05,ys:2.6,col:'#6d6e6d',pr:.42,ring:'#757472',tp:.12});b.c('#6a6a68',.8).t(0).prism(b.rect(0,0,W+.06,Z-.1),hs-.14,hs+.02);
   {const R=RNG(1884),h=hs/14;for(let f=0;f<4;f++){const w=f%2?Z:W,q=(f%2?W:Z)/2;b.push(0,0,0,f*PI/2);for(let j=0;j<14;j++)for(let x=-w/2+.1+R()*.5;x<w/2-1.2;){const l=.6+R()*.75,y=j*h,t=f%2?0:.12*y/hs,near=!(f%2)&&(Math.abs(x)<2.7||Math.abs(x+l)<2.7)&&y<5.2;if(!near&&R()<.5){b.c(['#7b7872','#605f5d','#736e64','#807e79','#575654'][(R()*5)|0],.85).t(0);const z=q-t+.02;b.quad([x,y+.03,z],[x+l,y+.03,z],[x+l,y+h-.03,z],[x,y+h-.03,z])}x+=l+.03}b.pop()}}
   // 紅牆：牆頂順屋簷弧度；窗洞以深色嵌板加磚框
@@ -64,9 +64,9 @@ function lmBeimen(){const RY=-.262,b=new KB(-1549,-199,RY+PI),D=new KB(-1549,-19
     for(const m of[1,-1]){const L=[];for(let i=0;i<=6;i++){const e=lerp(q*.9,h,i/6);L.push([s*(g+.3),yE+.35+Y(e)+.7*(e-q)/(h-q),m*(h-e)])}b.c(P.ridge,.55).t(0).bar(L,.34,.36);const a=L[0];b.tube([[a[0],a[1]+.2,a[2]],[a[0]+s*.1,a[1]+.4,a[2]+m*.6],[a[0]+s*.1,a[1]+1.4,a[2]+m*.95]],[.18,.14,.02],6)}}
   {const A=[];for(let i=0;i<=12;i++){const u=i/6-1;A.push([u*g*.96,yE+.3+H+.75*Math.pow(Math.abs(u),2.3),0])}b.c(P.ridge,.55).t(0).bar(A,.42,.55);b.c('#8f8a80',.7).bar(A.map(p=>[p[0],p[1]+.55,0]),.3,.12);for(const s of[-1,1]){const e=s>0?A[12]:A[0];for(const z of[-1,1]){const T0=[],r=[];for(let i=0;i<=6;i++){const t=i/6;T0.push([e[0]+s*1.5*t,e[1]+.35+1.5*(.25*t+.9*t*t),z*(.06+.14*t)]);r.push(lerp(.2,.025,t))}b.c(P.ridge,.55).tube(T0,r,6)}}}
   // 廣場：石板與草地
-  const G=new KB(-1549,-199,RY);for(const s of[-1,1])for(const e of[-1,1]){G.c('#56692f',.95).t(20,1).quad([s*13-3.6,.15,e*11.5+3],[s*13+3.6,.15,e*11.5+3],[s*13+3.6,.15,e*11.5-3],[s*13-3.6,.15,e*11.5-3]);G.c('#8d8b86',.8).t(0);for(const k of[-1,1])G.box(s*13,0,e*11.5+k*3.1,7.4,.3,.25)}G.done();b.done();D.done(520)}
+  const G=new KB(-2222,-262,RY);for(const s of[-1,1])for(const e of[-1,1]){G.c('#56692f',.95).t(20,1).quad([s*13-3.6,.15,e*11.5+3],[s*13+3.6,.15,e*11.5+3],[s*13+3.6,.15,e*11.5-3],[s*13-3.6,.15,e*11.5-3]);G.c('#8d8b86',.8).t(0);for(const k of[-1,1])G.box(s*13,0,e*11.5+k*3.1,7.4,.3,.25)}G.done();b.done();D.done(520)}
 // ── 景福門：單檐歇山綠琉璃瓦、金色屋脊，白色雉堞，石造城座；門洞朝東西
-function lmJingfu(){const RY=PI/2-.263,b=new KB(-1240,298,RY),D=new KB(-1240,298,RY),G=new KB(-1240,298,RY),W=16.5,Z=13.6,hs=4.9,WH='#dcdad2',P={...KTP.palace,tile:'#64907f',ridge:'#a17c40',col:'#8a1f18',trim:'#c9c7bd',beam:'#48647a',hi:'#d9d8ce',cell:'#a88a4a',kou:'#8fb0a4',alt:'#4f8a80',back:'#3a2420',raf:'#b9beb4',sof:'#4a5f5a',in:'#33201c'};
+function lmJingfu(){const RY=PI/2-0.1981,b=new KB(-1846,452,RY),D=new KB(-1846,452,RY),G=new KB(-1846,452,RY),W=16.5,Z=13.6,hs=4.9,WH='#dcdad2',P={...KTP.palace,tile:'#64907f',ridge:'#a17c40',col:'#8a1f18',trim:'#c9c7bd',beam:'#48647a',hi:'#d9d8ce',cell:'#a88a4a',kou:'#8fb0a4',alt:'#4f8a80',back:'#3a2420',raf:'#b9beb4',sof:'#4a5f5a',in:'#33201c'};
   ktTunnel(b,{w:W,d:Z,h:hs,r:2.1,ys:1.75,col:'#948a72',pr:.62,ring:'#6f6757',tp:.1});b.c(WH,.6).t(0).prism(b.rect(0,0,W+.9,Z+.9),hs,hs+.55,{bot:1}).prism(b.rect(0,0,W+.4,Z+.4),hs+.55,hs+.75);b.c('#a39a86',.8).t(2,.9).cap(b.rect(0,0,W,Z),hs+.78);
   // 雉堞：階梯狀
   for(let f=0;f<4;f++){const w=(f%2?Z:W),q=(f%2?W:Z)/2,n=f%2?5:6,s=w/n;b.push(0,hs+.75,0,f*PI/2);b.c(WH,.6).t(0).box(0,0,q-.15,w+.3,.62,.42);for(let i=0;i<n;i++){const x=(i+.5-n/2)*s;if(!(f%2)&&f===0&&Math.abs(x)<s)continue;b.box(x,.62,q-.15,s*.66,.26,.42).box(x,.88,q-.15,s*.40,.24,.42).box(x,1.12,q-.15,s*.16,.2,.42);b.c('#4a453c',.8).box(x,.60,q-.15,s*.22,.16,.45);b.c(WH,.6)}b.pop()}

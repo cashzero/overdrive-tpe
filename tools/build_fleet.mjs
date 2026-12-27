@@ -1,23 +1,48 @@
 import {crossflow,gemini} from './wheel_covers.mjs';
-// node tools/build_fleet.mjs [dependency directory] [comma-separated IDs]
+// node tools/build_fleet.mjs [dependency directory] [comma-separated IDs] [--fast] [--jobs N|-j N]
 // npm install three@0.186 @gltf-transform/{core,extensions,functions}@4.5 meshoptimizer@1.2 clipper-lib@6.4
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {readFileSync,writeFileSync} from 'node:fs';
+import os from 'node:os';
+import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import vm from 'node:vm';
+import {wheelSizes} from './body_sections.mjs';
+import {shapeUpperBody} from './body_profiles.mjs';
 import {passenger} from './passenger.mjs';
 import {shapes} from './end_data.mjs';
 import {useClipper} from './end_build.mjs';
-import {commercial} from './commercial.mjs';
+import {commercial,semiTrailer} from './commercial.mjs';
 import {scooterBody} from './scooter_body.mjs';
-const req=createRequire(resolve(process.argv[2]||'.','package.json'));
-const T=await import(req.resolve('three').replace('three.cjs','three.module.js')),{Document,NodeIO}=req('@gltf-transform/core');
-const {ALL_EXTENSIONS}=req('@gltf-transform/extensions'),{meshopt}=req('@gltf-transform/functions');
-const {MeshoptEncoder}=await import(req.resolve('meshoptimizer'));
-await MeshoptEncoder.ready;
-useClipper(req('clipper-lib'));
-const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder});
-const [fleet,busSign]=vm.runInNewContext(readFileSync('src/fleet.js','utf8')+';[FLEET,BUS_SIGN]');
+
+const [fleet,busSign,carSpec]=vm.runInNewContext(readFileSync('src/fleet.js','utf8')+';[FLEET,BUS_SIGN,carSpec]');
+
+function parseArgs(argv){
+  let fast=false,jobs=null;const pos=[];
+  for(let i=0;i<argv.length;i++){
+    const a=argv[i];
+    if(a==='--fast')fast=true;
+    else if(a==='--jobs'||a==='-j'){jobs=parseInt(argv[++i],10);if(!(jobs>=1))throw new Error('無效的執行緒數');}
+    else if(a.startsWith('--jobs=')){jobs=parseInt(a.slice(7),10);if(!(jobs>=1))throw new Error('無效的執行緒數');}
+    else if(a.startsWith('-'))throw new Error('不認得的參數：'+a);
+    else pos.push(a);
+  }
+  return{depDir:pos[0]||'.',ids:pos[1]?pos[1].split(',').filter(Boolean):null,fast,jobs};
+}
+
+let T,Document,NodeIO,ALL_EXTENSIONS,meshopt,MeshoptEncoder,io,fastMode=false;
+async function initDeps(depDir,fast){
+  fastMode=fast;
+  const req=createRequire(resolve(depDir,'package.json'));
+  T=await import(req.resolve('three').replace('three.cjs','three.module.js'));
+  ({Document,NodeIO}=req('@gltf-transform/core'));
+  ({ALL_EXTENSIONS}=req('@gltf-transform/extensions'));
+  ({meshopt}=req('@gltf-transform/functions'));
+  ({MeshoptEncoder}=await import(req.resolve('meshoptimizer')));
+  await MeshoptEncoder.ready;
+  useClipper(req('clipper-lib'));
+  io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder});
+}
 const {PI,cos,sin,abs,min,max}=Math, mix=(a,b,t)=>a+(b-a)*t;
 const seq=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n,i));
 const sides=[-1,1], clamp=t=>min(1,max(0,t)), smooth=t=>clamp(t)**2*(3-2*clamp(t));
@@ -83,7 +108,7 @@ const wheelStyles={
   altis10:[7,0,.039,alloy,.345],altis11:[8,0,-.076,alloy,.218],
   camry7:[10,0,.056,alloy,.193],camry8:[5,.182,.197,gun,.22],
   fit2:[6,0,.128,alloy,.331],fit3:[5,.194,-.102,gun,.207],
-  yaris150:[5,.135,.03,alloy,.17],yaris90:[7,0,.05,alloy,.26],
+  yaris150:[8,.09,0,alloy,.148],yaris90:[6,0,0,alloy,.35],
   tiida1:[6,0,-.064,alloy,.32],focus3:[8,.118,.041,alloy,.132],
   rav4xa30:[5,0,.017,alloy,.388],rav4xa40:[5,.172,.135,alloy,.183],
   crv4:[10,0,.113,alloy,.172],crv5:[5,.204,.235,gun,.196],
@@ -93,48 +118,108 @@ const wheelStyles={
   cross:[5,.177,.24,alloy,.186],yarisCross:[5,.251,.158,gun,.237],rav4:[5,.205,-.09,alloy,.202],
   crv:[6,.181,.101,gun,.151],glc:[5,.136,.078,alloy,.206],nx:[10,.094,.079,gun,.093],
   kicks:[5,.187,.216,gun,.213],hrv:[5,.242,-.126,alloy,.201],camry:[10,.094,.072,alloy,.091],
+  rs6:[5,.191,.133,gun,.123],m2:[10,.108,-.045,gun,.076],
+  cayenne:[5,.193,.072,alloy,.183],livina:[5,0,.04,alloy,.237],
+  x1:[5,.167,.104,alloy,.236],x3:[5,.208,-.032,alloy,.128],
+  macan:[8,.131,.069,gun,.102],
   m3:[7,.149,.041,gun,.098],c300:[5,.092,.037,alloy,.162],jspace:[7,0,.144,alloy,.294],
   wish:[5,0,.04,alloy,.315],taxi:[6,0,.148,alloy,.34],sienta:[6,0,.148,alloy,.34]
 };
-function wheels(){
-  const R=d.r, half=d.ww/2, rim=d.series==='modelY'?.248:R*(d.heavy?.58:id==='carrera'||id==='model3'?.79:id==='m3'?.756:.665);
-  const seg=far?12:hi?48:20;
-  for(const [ax,[cx,cy,z]] of d.wh.entries())for(const s of [1,-1]){
+// 近景用 Sculta 輪輻，中景保留相同的輻數，遠景用低面數輪輻保留明暗層次。
+const hatchRims=new Set(['golf','yaris90','yaris150']);
+function wheels(axles=d.wh,dualFrom=-1,fitting,sizes){
+  const R=d.r,seg=far?12:hi?48:20;
+  for(const [ax,[track,cy,z]] of axles.entries())for(const s of [1,-1]){
+    const {rim,half}=sizes?.[ax]??{rim:R*(d.heavy?.58:.665),half:d.ww/2};
+    const cx=sizes?.[ax].center??track;
     wheel=ax*2+(s===1?1:2);
-    const ring=(k,profile)=>{
+    const dual=typeof dualFrom==='function'?dualFrom(ax):dualFrom>=0&&ax>=dualFrom,hw=dual?(d.mini?.10:.13):half;
+    const disk=(k,r,x,side=s,n=seg)=>add(new T.CircleGeometry(r,n).rotateY(side*PI/2).translate(s*(cx+x),cy,z),k);
+    const ring=(k,profile,xOff=0)=>{
+      // 遠景的端面用三角扇封口，避免旋轉軸上每段都產生退化三角形。
+      if(far&&profile[0][0]===0){
+        disk(k,profile[1][0],xOff+profile[0][1],-s);
+        profile=profile.slice(1);
+      }
       const g=new T.LatheGeometry(profile.map(([r,x])=>new T.Vector2(r,x)),seg);
-      g.rotateZ(-s*PI/2);g.translate(s*cx,cy,z);add(g,k);
+      g.rotateZ(-s*PI/2);g.translate(s*(cx+xOff),cy,z);add(g,k);
     };
-    ring(rubber,far?[[0,-half],[R,-half],[R,half],[rim,half]]:[[0,-half],[R*.92,-half],[R*.987,-half*.83],[R,-.62*half],[R,.62*half],[R*.986,.88*half],[R*.935,half],[R*.82,half*1.035],[rim,half]]);
-    const backing=far||d.heavy||id==='townace'||d.series==='modelY'?half:half-.039;
-    ring(far?alloy:dark,[[rim,backing],[0,backing]]);
+    ring(rubber,far?[[0,-hw],[R,-hw],[R,hw],[rim,hw]]:sizes?
+      [[0,-hw],[R*.87,-hw],[R*.964,-hw*.91],[R,-.65*hw],[R,.65*hw],[R*.98,.87*hw],[R*.935,.96*hw],[R*.87,hw],[rim,hw-.005]]:
+      [[0,-hw],[R*.92,-hw],[R*.987,-hw*.83],[R,-.62*hw],[R,.62*hw],[R*.986,.88*hw],[R*.935,hw],[R*.82,hw*1.035],[rim,hw]]);
+    const backing=far?hw-.022:dual?hw-.095:d.heavy||id==='townace'||d.series==='modelY'?hw:hw-.039;
+    disk(dark,rim,backing);
+    if(dual){
+      // 併裝雙輪的內側輪胎與輪轂間隙
+      const inOff=d.mini?-.23:-.30;
+      ring(rubber,far?[[0,-hw],[R,-hw],[R,hw],[rim,hw]]:[[0,-hw],[R*.92,-hw],[R,-.62*hw],[R,.62*hw],[R*.92,hw],[rim,hw]],inOff);
+      disk(dark,rim,hw+inOff);
+    }
     if(hi){
       // Moulded sidewall bead, shoulders and longitudinal tread grooves.
-      for(const t of [-.42,0,.42])ring(black,[[R+.0005,half*t-.003],[R+.0005,half*t+.003]]);
-      ring(clad,[[R*.88,half*1.031],[R*.871,half*1.046],[R*.858,half*1.033]]);
-      ring(rubber,[[rim+.012,half+.002],[rim+.008,half+.006],[rim,half+.002]]);
+      for(const t of [-.42,0,.42])ring(black,[[R+.0005,hw*t-.003],[R+.0005,hw*t+.003]]);
+      if(sizes){
+        ring(clad,[[R*.88,hw],[R*.871,hw+.001],[R*.858,hw]]);
+        ring(rubber,[[rim+.012,hw-.004],[rim+.008,hw-.002],[rim,hw-.002]]);
+      }else{
+        ring(clad,[[R*.88,hw*1.031],[R*.871,hw*1.046],[R*.858,hw*1.033]]);
+        ring(rubber,[[rim+.012,hw+.002],[rim+.008,hw+.006],[rim,hw+.002]]);
+      }
+    }
+    if(far){
+      // 外唇、輪心與輻條分層。深色底盤要退到後方，雙輪仍顯示凹面。
+      const service=d.heavy||id==='townace',aero=d.series==='modelY';
+      const [count,split,sweep,finish,blade]=wheelStyles[id]??
+        (service?[id==='canter'?6:10,0,0,alloy,.39]:[id==='modelYJuniper'?7:10,0,.21,gun,.36]);
+      const cap=service?.52:.26;
+      ring(service?alloy:finish,[[rim,hw],[rim*(service?.84:.90),hw+.003]]);
+      disk(gun,rim*cap,hw+.005,s,8);
+      const branches=split>.12&&count<=7?sides:[0];
+      for(let j=0;j<count;j++)for(const branch of branches){
+        patch(aero?alloy:finish,1,1,(u,v)=>{
+          const a=j*2*PI/count+sweep*u+branch*split*(.28+.72*u)
+            +(v-.5)*(blade+(branches.length===1?split:0))*(1.46-.49*u);
+          const r=rim*mix(cap*.87,.984,u);
+          return [s*(cx+hw+.001-(dual?.018:.008)*(1-u)),cy+r*cos(a),z+r*sin(a)];
+        },[s,0,0]);
+      }
+      continue;
     }
     if(d.heavy||id==='townace'){
-      if(!far){
-        // Stamped steel wheels with recessed ventilation holes and a raised hub.
-        const steel=[.31,.34,.37,3];
-        ring(steel,[[rim,half],[rim*.94,half+.008],[rim*.83,half+.005],[rim*.71,half+.013],[rim*.46,half+.016],[0,half+.016]]);
-        ring(gun,[[rim*.41,half+.016],[rim*.29,half+.033],[0,half+.033]]);
-        for(let j=0;j<8;j++){
-          const angle=j*PI/4;
-          patch(dark,8,1,(u,v)=>{
-            const a=angle+.128*cos(2*PI*u)*v,rad=rim*(.647+.105*sin(2*PI*u)*v);
-            return [s*(cx+half+.019),cy+rad*cos(a),z+rad*sin(a)];
-          },[s,0,0]);
+      // 巴士與國道客運（ebus/coach/coach3）配亮銀鋁圈，其餘商用重車配沖壓鋼圈。
+      const polished=id==='semi'||id==='ebus'||id==='coach'||id==='coach3';
+      const steel=polished?alloy:id==='canter'?[.09,.099,.115,3]:[.31,.34,.37,3];
+      if(dual){
+        // 後雙輪深凹輪圈與輪轂蓋
+        ring(steel,[[rim,hw+.004],[rim*.93,hw-.006],[rim*.84,hw-.068],[rim*.62,hw-.076],[rim*.42,hw-.068],[0,hw-.068]]);
+        ring(polished?chrome:gun,[[rim*.38,hw-.068],[rim*.31,hw-.004],[0,hw-.004]]);
+      }else{
+        ring(steel,[[rim,hw],[rim*.94,hw+.008],[rim*.83,hw+.005],[rim*.71,hw+.013],[rim*.46,hw+.016],[0,hw+.016]]);
+        ring(polished?chrome:gun,[[rim*.41,hw+.016],[rim*.29,hw+.033],[0,hw+.033]]);
+      }
+      const hx=dual?hw-.064:hw+.019;
+      const holes=polished||id==='hino500'||id==='mixer'||id==='garbage'?10:id==='canter'?6:8;
+      if(['canter','hino500','mixer','garbage','semi'].includes(id)){
+        const depth=dual?hw-.055:hw+.027;
+        for(let j=0;j<holes;j++){
+          const a=(j+.5)*2*PI/holes;
+          add(new T.CylinderGeometry(.012,.015,.025,6).rotateZ(-s*PI/2)
+            .translate(s*(cx+depth),cy+rim*.438*cos(a),z+rim*.438*sin(a)),chrome);
         }
+      }
+      for(let j=0;j<holes;j++){
+        const angle=j*2*PI/holes;
+        patch(dark,8,1,(u,v)=>{
+          const a=angle+(polished?.095:.128)*cos(2*PI*u)*v,rad=rim*(.647+(polished?.095:.105)*sin(2*PI*u)*v);
+          return [s*(cx+hx),cy+rad*cos(a),z+rad*sin(a)];
+        },[s,0,0]);
       }
       continue;
     }
     if(d.series==='modelY'){
-      if(!far)(id==='modelYJuniper'?crossflow:gemini)({s,cx,cy,z,half,rim,hi,ring,patch});
+      (id==='modelYJuniper'?crossflow:gemini)({s,cx,cy,z,half,rim,hi,ring,patch});
       continue;
     }
-    if(far)continue;
     // Separate the brake disc from the spokes so dark wheels retain depth.
     const [spokes,split,sweep,finish,blade]=wheelStyles[id];
     ring(gun,[[rim,half-.019],[rim,half+.004],[rim*.912,half+.004],[rim*.905,half-.021]]);
@@ -145,7 +230,14 @@ function wheels(){
       ring(black,[[rim*.782,half-.028],[rim*.771,half-.027]]);
     }
     ring(gun,[[rim*.276,half+.008],[rim*.217,half+.022],[0,half+.022]]);
-    for(let j=0;j<spokes;j++){
+    if(hi&&hatchRims.has(id)){
+      const place=(name,k)=>fitting(name,k,s*(cx+half),cy,z,s);
+      place(id,id==='golf'?dark:alloy);
+      if(id==='golf'){
+        place('diamond',alloy);
+        place('blade',alloy);
+      }
+    }else for(let j=0;j<spokes;j++){
       const a=j*2*PI/spokes;
       for(const branch of split?sides:[0]){
         const point=(u,v)=>{
@@ -175,7 +267,7 @@ function wheels(){
     }
     if(hi){
       // Pivot slots 5–8 track suspension and steering only.
-      const sport=['m3','model3','gr','golf','carrera','focus'].includes(id);
+      const sport=['m2','macan','rs6','m3','model3','gr','golf','carrera','focus'].includes(id);
       wheel+=4;
       const side=ax?1:-1;
       patch(sport?red:gun,10,4,(u,v)=>{
@@ -183,8 +275,9 @@ function wheels(){
         return [s*(cx+half-.017+.005*sin(PI*v)),cy+r*sin(a),z+side*r*cos(a)];
       },[s,0,0]);
       wheel-=4;
-      for(let i=0;i<5;i++){
-        const a=i*PI*.4;
+      const bolts=id==='livina'||id==='yaris90'||id==='yaris150'?4:5;
+      for(let i=0;i<bolts;i++){
+        const a=i*2*PI/bolts;
         patch(chrome,8,1,(u,v)=>[s*(cx+half+.024),cy+.037*cos(a)+.007*v*cos(u*2*PI),z+.037*sin(a)+.007*v*sin(u*2*PI)],[s,0,0]);
       }
       ring(alloy,[[rim*.136,half+.022],[rim*.117,half+.025],[0,half+.025]]);
@@ -197,7 +290,7 @@ function wheels(){
 }
 // Step-through scooters. The steering group uses pivot 2, tires use 1 and 3.
 // Each cross section lists height, half-width, centre Z and half-depth.
-function scooter(parked){
+function scooter(parked,fitting){
   const jog=id==='jog',gp=id==='gp',jet=id==='jet';
   const sport=jet||id==='cygnus',round=jog||d.ev;
   const {r:R,hz:Z}=d,F=d.wh[0][2],B=-F;
@@ -206,6 +299,8 @@ function scooter(parked){
   const suit=({jet:[.156,.018,.023,3],cygnus:[.032,.056,.109,3],gp:[.214,.165,.112,3],
     duke:[.047,.098,.081,3],jog:[.222,.137,.161,3],gogoro2:[.091,.107,.124,3]})[id];
   const count=far?8:hi?24:12;
+  const disc=sport?.118:d.ev?.106:.095;
+  const brakeX=.038;
   function loft(k,rows,corners=1){
     const pts=[],idx=[];
     for(const [y,w,z,l] of rows){
@@ -232,16 +327,20 @@ function scooter(parked){
     add(new T.TorusGeometry(R-t,t,far?5:hi?12:8,far?12:hi?32:20).rotateY(PI/2).translate(0,R,z),rubber);
     add(new T.TorusGeometry(r,.014,far?4:8,far?12:24).rotateY(PI/2).translate(0,R,z),alloy);
     bar(gun,[-.057,R,z],[.057,R,z],.039);
+    for(let j=0;j<(sport?6:5);j++){
+      const a=2*PI*j/(sport?6:5);
+      if(far)for(const s of sides)patch(gun,1,1,(u,v)=>{
+        const b=a+.21*u+(v-.5)*(.43-.21*u),q=mix(.03,r,u);
+        return [s*.011,R+q*sin(b),z+q*cos(b)];
+      },[s,0,0]);
+      else bar(sport?gun:alloy,[0,R+.026*sin(a),z+.026*cos(a)],[0,R+r*sin(a+.21),z+r*cos(a+.21)],.018,.012);
+    }
     if(!far){
-      for(let j=0;j<(sport?6:5);j++){
-        const a=2*PI*j/(sport?6:5);
-        bar(sport?gun:alloy,[0,R+.026*sin(a),z+.026*cos(a)],[0,R+r*sin(a+.21),z+r*cos(a+.21)],.018,.012);
-      }
-      bar(steel,[-.034,R,z],[-.023,R,z],r*.658);
-      if(hi)for(let j=0;j<10;j++){
-        const a=2*PI*j/10;bar(black,[-.037,R+.077*sin(a),z+.077*cos(a)],[-.034,R+.077*sin(a),z+.077*cos(a)],.006);
-      }
-    }else bar(gun,[-.023,R,z],[.023,R,z],r);
+      if(!i||sport||d.ev){
+        if(hi)fitting(sport?'sport':d.ev?'electric':'commuter',alloy,brakeX,R,z);
+        else bar(steel,[brakeX-.003,R,z],[brakeX+.003,R,z],disc);
+      }else bar(gun,[-.044,R,z],[.044,R,z],.068);
+    }
   }
   wheel=0;
   // Frame, floor, two-level seat and rear cowl.
@@ -337,10 +436,18 @@ function scooter(parked){
     bar(gun,[s*.077,R,F],[s*.077,R+.173,F-.044],.025);
     bar(chrome,[s*.077,R+.173,F-.044],[s*.074,.655,F-.085],.017);
   }
-  patch(paint,far?6:16,far?4:8,(u,v)=>{
-    const a=mix(-1.1,1.24,u),b=(v-.5)*2,rad=R+.046-.037*b*b;
-    return [(d.ev?.098:.083)*b,R+rad*cos(a),F+rad*sin(a)];
-  },[0,1,0]);
+  // 土除前緣收尖、後緣延伸到前叉下方，兩側折回輪胎內側。
+  const fender=(u,b,t=0)=>{
+    const a=mix(sport?-1.34:-1.23,round?1.14:1.00,u);
+    const edge=Math.abs(b),r=R+(sport?.038:.043)-.010*b*b-.051*edge**5-t;
+    const w=(d.ev?.086:sport?.081:.073)*(1-.15*u**5-.04*(1-u)**6);
+    return [w*b,R+r*cos(a),F+r*sin(a)];
+  };
+  patch(paint,far?8:18,far?6:12,(u,v)=>fender(u,2*v-1),[0,1,0]);
+  if(!far)for(const s of sides){
+    patch(clad,18,1,(u,v)=>fender(u,s,.007*v),[s,0,0]);
+    if(hi)patch(paint,12,1,(u,v)=>fender(s>0?1:0,2*u-1,.006*v),[0,0,s]);
+  }
   bar(gun,[0,.84,.478],[0,1.016,.414],.041);
   bar(black,[-.338,1.016,.408],[.338,1.016,.408],.019);
   for(const s of sides){
@@ -350,10 +457,16 @@ function scooter(parked){
       bar(alloy,[s*.215,1.017,.464],[s*.339,1.024,.446],.007);
     }
   }
+  if(!far){
+    // 卡鉗固定於前叉，跟隨轉向但不參與車輪自轉。
+    const y=R+.54*disc,z=F-.77*disc;
+    line(rubber,.006,[[.056,y+.024,z],[.081,.409,F-.087],[.084,.528,.437],[.084,.686,.432]]);
+    bar(gun,[.055,y,z],[.077,y+.001,F-.015],.012);
+    box(gun,brakeX,y,z,.035,.067,.043);
+    ball(sport?red:steel,brakeX+.016,y,z,.009,.031,.020);
+  }
   wheel=0;
   if(!far){
-    line(rubber,.009,[[.082,R+.044,F-.016],[.081,.409,F-.087],[.084,.528,.437],[.084,.686,.432]]);
-    box(gun,.081,R+.065,F-.077,.033,.083,.054);
     for(const s of sides){
       // Frame the battery access cover and rubber tread in the step-through.
       line(gun,.006,[[s*.086,.233,.256],[s*.083,.233,.061],[s*.06,.233,.037]]);
@@ -488,37 +601,127 @@ function scooter(parked){
   }
 }
 
-for(const [key,def] of Object.entries(fleet)){
-  if(process.argv[3]&&!process.argv[3].split(',').includes(key))continue;
+// Sculta 已將車頂與鏡組轉成 Y 向上的公尺座標。沿用車隊的材質與單一繪製批次。
+async function loadFittings(file){
+  const parts=await io.readBinary(readFileSync(new URL(file,import.meta.url)));
+  // Sculta 會讓拓樸相同的零件共用網格，例如鉸鏈和門鎖桿。依節點套用各自的旋轉和縮放。
+  const library=new Map();
+  for(const node of parts.getRoot().listNodes()){
+    if(!node.getMesh())continue;
+    const p=node.getMesh().listPrimitives()[0],g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(p.getAttribute('POSITION').getArray(),3));
+    g.setAttribute('normal',new T.Float32BufferAttribute(p.getAttribute('NORMAL').getArray(),3));
+    g.applyMatrix4(new T.Matrix4().fromArray(node.getWorldMatrix()));
+    library.set(node.getName(),{pos:g.attributes.position.array,nor:g.attributes.normal.array,idx:p.getIndices().getArray()});
+  }
+  return (name,k,x,y,z,s=1,end=1)=>{
+    const {pos,nor,idx}=library.get(name),base=P.length/3;
+    for(let i=0;i<pos.length;i+=3){
+      P.push(x+s*pos[i],y+pos[i+1],z+end*pos[i+2]);
+      N.push(s*nor[i],nor[i+1],end*nor[i+2]);A.push(...color(k));W.push(wheel);
+    }
+    // 單軸鏡射才反轉繞序，尾門字標繞 Y 軸轉半圈。
+    const flip=s*end<0;
+    for(let i=0;i<idx.length;i+=3)I.push(base+idx[i],base+idx[i+(flip?2:1)],base+idx[i+(flip?1:2)]);
+  };
+}
+async function buildOne(key){
+  const def=fleet[key];
+  const sizes=def.profile||shapes[key]?.F?wheelSizes(key,carSpec(key)):null;
+  const truck=['box','flat','mixer','garbage','semi'].includes(def.body);
+  const fitting=def.bike?await loadFittings('./scooter_brakes.glb'):hatchRims.has(key)?await loadFittings('./hatch_parts.glb'):truck?await loadFittings('./truck_parts.glb'):
+    def.mini||def.body==='coach'?await loadFittings('./bus_parts.glb'):null;
   id=key;d=def;
   const doc=new Document(),buf=doc.createBuffer(),sc=doc.createScene(),counts=[];
-  const variants=['hero','near','far'];
-  if(d.parkable)variants.push('standNear','standFar');
-  for(lod=d.play?0:1;lod<variants.length;lod++){
-    hi=lod===0;far=lod===2||lod===4;P=[];N=[];A=[];W=[];I=[];wheel=0;
-    if(shapes[id]?.F)passenger({id,d,hi,far,patch,mesh,line,box,oval,label,plate});
-    else if(d.bike)scooter(lod>2);
-    else if(d.profile){
-      // XA30 length includes the spare on the rear door. Centre the shorter
-      // body ahead of the vehicle origin, keeping the physics hubs fixed.
-      const offset=id==='rav4xa30'?.117:0;
-      const body=offset?{...d,hz:d.hz-offset,wh:d.wh.map(([x,y,z])=>[x,y,z-offset])}:d;
-      passenger({id,d:body,hi,far,patch,mesh,line,box,oval,label,plate});
-      if(offset)for(let i=2;i<P.length;i+=3)P[i]+=offset;
-    }
-    else commercial({id,d,hi,far,mesh,busSign,patch,line,box,oval,label,plate});
-    if(!d.bike)wheels();
-    if(P.length!==N.length||P.length!==W.length*3||A.length!==W.length*4||![P,N,A].every(a=>a.every(Number.isFinite)))throw new Error(id);
+  const pushNode=name=>{
+    if(P.length!==N.length||P.length!==W.length*3||A.length!==W.length*4||![P,N,A].every(a=>a.every(Number.isFinite)))throw new Error(id+':'+name);
     const acc=(a,t)=>doc.createAccessor().setType(t).setArray(a).setBuffer(buf);
     const pr=doc.createPrimitive().setAttribute('POSITION',acc(new Float32Array(P),'VEC3'))
       .setAttribute('NORMAL',acc(new Float32Array(N),'VEC3'))
       .setAttribute('_MAT',acc(new Float32Array(A),'VEC4')).setAttribute('_WHEEL',acc(new Uint8Array(W),'SCALAR'))
       .setIndices(acc(new Uint32Array(I),'SCALAR'));
-    sc.addChild(doc.createNode(variants[lod]).setMesh(doc.createMesh().addPrimitive(pr)));
+    sc.addChild(doc.createNode(name).setMesh(doc.createMesh().addPrimitive(pr)));
     counts.push(I.length/3);
+  };
+  if(d.trl){
+    const cabWh=d.wh.slice(0,3).map(([x,y,z])=>[x,y,z-d.trl.cabOff]);
+    const trlWh=d.wh.slice(3).map(([x,y,z])=>[x,y,z-d.trl.trlOff]);
+    const cabD={...d,hz:d.trl.cabHz,hy:3.76,wh:cabWh};
+    for(const [nm,isFar] of [['cabNear',false],['cabFar',true]]){
+      hi=false;far=isFar;P=[];N=[];A=[];W=[];I=[];wheel=0;
+      commercial({id,d:cabD,hi,far,mesh,busSign,patch,line,box,oval,label,plate,fitting});
+      wheels(cabWh,1);
+      pushNode(nm);
+    }
+    const types=d.trl.types||[{id:'dry'}];
+    for(const t of types)for(const [sfx,isFar] of [['Near',false],['Far',true]]){
+      hi=false;far=isFar;P=[];N=[];A=[];W=[];I=[];wheel=0;
+      semiTrailer({d,far,variant:t.id,patch,line,box,oval,plate});
+      wheels(trlWh,0);
+      pushNode('trl_'+t.id+'_'+sfx);
+    }
+  }else{
+    const variants=['hero','near','far'];
+    if(d.parkable)variants.push('standNear','standFar');
+    for(lod=d.play?0:1;lod<variants.length;lod++){
+      hi=lod===0;far=lod===2||lod===4;P=[];N=[];A=[];W=[];I=[];wheel=0;
+      if(d.bike)scooter(lod>2,fitting);
+      else if(sizes){
+        // XA30 length includes the spare on the rear door. Centre the shorter
+        // body ahead of the vehicle origin, keeping the physics hubs fixed.
+        const offset=id==='rav4xa30'&&!shapes[id]?.F ? .117 : 0;
+        const body=offset?{...d,hz:d.hz-offset,wh:d.wh.map(([x,y,z])=>[x,y,z-offset])}:d;
+        passenger({id,d:body,sizes,hi,far,patch,mesh,line,box,oval,label,plate});
+        if(offset)for(let i=2;i<P.length;i+=3)P[i]+=offset;
+        shapeUpperBody(id,d,P,N);
+      }
+      else commercial({id,d,hi,far,mesh,busSign:d.busSign||busSign,patch,line,box,oval,label,plate,fitting});
+      if(!d.bike){
+        const dual=id==='coach3'?(ax=>ax===1):d.busSign||truck?1:-1;
+        if(hi&&id==='golf')for(const letter of 'GTI'){
+          fitting(letter,alloy,-.277,.638,2.110);
+          fitting(letter,alloy,0,.728,-2.109,-1,-1);
+        }
+        wheels(d.wh,dual,fitting,sizes);
+      }
+      pushNode(variants[lod]);
+    }
   }
-  await doc.transform(meshopt({encoder:MeshoptEncoder,level:'high',quantizePosition:14,quantizeNormal:10}));
+  await doc.transform(meshopt({encoder:MeshoptEncoder,level:fastMode?'medium':'high',quantizePosition:14,quantizeNormal:10}));
   const bytes=await io.writeBinary(doc);
   writeFileSync('assets/cars/'+id+'.glb',bytes);
-  console.log(id,counts.join('/'),Math.round(bytes.length/1024)+' KiB');
+  return `${id} ${counts.join('/')} ${Math.round(bytes.length/1024)} KiB`;
+}
+
+if(isMainThread){
+  const t0=Date.now(),{depDir,ids,fast,jobs:reqJobs}=parseArgs(process.argv.slice(2));
+  const todo=Object.keys(fleet).filter(k=>!ids||ids.includes(k));
+  const cpus=os.availableParallelism?os.availableParallelism():os.cpus().length;
+  const jobs=Math.min(reqJobs??Math.min(cpus,8),Math.max(1,todo.length));
+  if(jobs<=1||todo.length<=1){
+    await initDeps(depDir,fast);
+    for(const key of todo)console.log(await buildOne(key));
+  }else{
+    const queue=[...todo];let failed=false;
+    await Promise.all(Array.from({length:jobs},()=>new Promise((ok,no)=>{
+      const w=new Worker(new URL(import.meta.url),{workerData:{depDir,fast}});
+      const next=()=>{const k=queue.shift();w.postMessage(k??null)};
+      w.on('message',m=>{
+        if(m.log)console.log(m.log);
+        if(m.err){failed=true;console.error(m.err);w.terminate();return no(new Error(m.err))}
+        if(!failed)next();
+      });
+      w.on('error',e=>{failed=true;no(e)});
+      w.on('exit',code=>{if(code&&!failed)no(new Error('worker exit '+code));else ok()});
+    })));
+    console.log(`完成 ${todo.length} 款（${jobs} 執行緒${fast?'，fast':''}），${((Date.now()-t0)/1000).toFixed(2)} 秒`);
+  }
+}else{
+  await initDeps(workerData.depDir,workerData.fast);
+  parentPort.on('message',async key=>{
+    if(key===null){parentPort.close();return}
+    try{const log=await buildOne(key);parentPort.postMessage({log})}
+    catch(e){parentPort.postMessage({err:`${key}: ${e.stack||e.message}`})}
+  });
+  parentPort.postMessage({ready:true});
 }

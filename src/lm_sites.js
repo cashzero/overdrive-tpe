@@ -1,14 +1,14 @@
 // ───────── 國父紀念館園區、圓山大飯店與山坡、國民革命忠烈祠、北安路沿線 ─────────
 // 尺寸依 OSM 輪廓與實景照片；各基地以公尺建模，再整組縮放（國父 .70、圓山 .75、忠烈祠 .62）放進遊戲街廓
-const SYX=ktXf(726,242,0,.70),GRX=ktXf(-822,-1716,-.375,.75),MTX=ktXf(-653,-1674,.166,.62);
+const SYX=ktXf(780,357,0,.70),GRX=ktXf(-1225,-2633,-.375,.75),MTX=ktXf(-609,-2531,.166,.62);
 // 圓山：平台高 12 m（世界），中軸花園較低，兩側車道等坡下到北安路
 const GRY=(u,v)=>{if(v<58)return 12;const t=clamp((v-58)/92),a=lerp(12,.5,t),c=v<84?lerp(12,6.4,(v-58)/26):lerp(6.4,.5,clamp((v-84)/66));const q=clamp((Math.abs(u)-28)/12);return lerp(c,a,q*q*(3-2*q))};
 ktGrade(GRX,[[-60,-34],[60,-34],[60,62],[52,100],[40,150],[-30,152],[-58,100]],GRY,16);ktSite(GRX,[[-75,-45],[75,-45],[88,40],[75,150],[-60,165],[-75,60]]);
 // 八二三紀念公園與央廣所在：清掉虛構樓房
-ktSite(new T.Matrix4(),[[-806,-1668],[-737,-1728],[-737,-1640],[-768,-1614],[-806,-1596]]);
+ktSite(new T.Matrix4(),[[-1209,-2585],[-1140,-2645],[-1140,-2557],[-1171,-2531],[-1209,-2513]]);
 ktGrade(MTX,[[-50,4],[50,4],[50,-212],[-50,-212]],()=>0,18);ktSite(MTX,[[-54,4],[54,4],[54,-215],[-54,-215]]);
 // 北安路沿線：俱樂部、央廣、海軍、七海園區、軍事博物館，多為 2–4 層（OSM building:levels 與街廓用途），不是一般住宅
-LMV.push([-800,-1810,-480,-1560,3],[-480,-1835,-285,-1640,4],[-285,-1745,-165,-1600,3],[-285,-1835,-165,-1745,4]);
+LMV.push([-756,-2635,-436,-2385,3],[-597.7,-2686.5,-402.7,-2491.5,4],[-326.6,-2565.9,-206.6,-2420.9,3],[-348.8,-2673.6,-228.8,-2583.6,4]);
 const KTC='#a39f93',KTC2='#8f8b80';
 // ── 國父紀念館
 function syHall(){const b=new KB(0,0,0),D=new KB(0,0,0),Y0=2.4,YE=12.6,YT=28,E=50,I=27,hw=16.5,TL='#c07a1e';
@@ -67,7 +67,7 @@ function syPark(){const b=new KB(0,0,0),G=new KB(0,0,0),fl=(x0,z0,x1,z1,y)=>b.qu
   ktTrees([[-200,-60],[190,-60],[150,75],[142,155],[-206,155]],[[-112,-52,-70,34,9],[-186,38,-70,60,9.5],[-200,60,-186,140,9],[-186,124,-70,140,8.5],[-84,70,-68,124,8.5],[70,-52,122,60,9],[70,60,112,142,9.5],[122,-52,150,20,10]],{no:[lake,ring,inQ(-186,-52,-110,16)],seed:1972});
   {const L=[],R=RNG(5);for(let x=-198;x<112;x+=2)for(let z=36;z<142;z+=2){if(lake(x,z)||x>-67&&x<67)continue;const q=ktW(LB.X,x,z);if(OCC.hit(OCC.circ(q[0],q[1],.75),0,1,'l'))continue;L.push({x:q[0],y:.045,z:q[1],a:R()*TAU,s:1,sy:.7+R()*.6})}ktGrass(L)}}
 let D_=null;
-function lmSys(){LB.X=SYX;try{syHall();D_=new KB(0,0,0);syPark()}finally{LB.X=null}}
+function lmSys(){LB.X=new T.Matrix4().makeTranslation(10.5,0,0).multiply(SYX);try{syHall();D_=new KB(0,0,0);syPark()}finally{LB.X=null}}
 // ── 圓山大飯店
 const KGR={...KTP.palace,col:'#98161a',trim:'#8c1512',beam:'#3f6b5e',hi:'#d5d3c2',cell:'#8c9c84',kou:'#6f8a78',alt:'#93937f',raf:'#7c1a18',sof:'#5e1515',in:'#4a1212',tile:'#a87428',ridge:'#96601c'};
 function grHotel(){const y=16,b=new KB(0,0,0,0),D=new KB(0,0,0,0),W=104,Dp=44,P=KGR,F=11,fh=3.95,y0=y+5,yt=y0+F*fh,nx=16,nz=6;b.push(0,0,0);
@@ -110,9 +110,9 @@ function grPark(){const b=new KB(0,0,0),G=new KB(0,0,0),H=ktH;
   b.done();G.done(700);ktRedGate(14,161,-.08,[-14,-8.4,0-4.2,4.2,8.4,14].filter(v=>Math.abs(v)!==8.4),[[0,8.4,10.6],[-9.1,9.8,8.6],[9.1,9.8,8.6]],{y:H(14,161),k:.9,P:KGR,text:'grand',tw:6.4})}
 const ktBushY=(G,x,z,P,st,col)=>{G.push(0,ktH(x,z)-.12,0);ktBush(G,x,z,P,st,col);G.pop()};
 // 八二三紀念公園與中央廣播電臺（世界座標，尺寸 .75）
-function gr823(){LB.X=ktXf(-790,-1640,0,.75);const b=new KB(0,0,0),G=new KB(0,0,0);const C=(r,z=0)=>Array.from({length:29},(_,i)=>[Math.sin(i/28*TAU)*r,z+Math.cos(i/28*TAU)*r]);ktDrape(b,C(19),3,{col:'#a5a196',pr:.8,sm:0,cb:0});for(const L of[[[0,19],[2,34]],[[-13.4,13.4],[-20,30]],[[13.4,-13.4],[34,-26]]])ktDrape(b,L,3,{col:'#a5a196',pr:.8,sm:0});
+function gr823(){LB.X=ktXf(-1193,-2557,0,.75);const b=new KB(0,0,0),G=new KB(0,0,0);const C=(r,z=0)=>Array.from({length:29},(_,i)=>[Math.sin(i/28*TAU)*r,z+Math.cos(i/28*TAU)*r]);ktDrape(b,C(19),3,{col:'#a5a196',pr:.8,sm:0,cb:0});for(const L of[[[0,19],[2,34]],[[-13.4,13.4],[-20,30]],[[13.4,-13.4],[34,-26]]])ktDrape(b,L,3,{col:'#a5a196',pr:.8,sm:0});
   b.push(0,ktH(0,0),0);b.c('#b9b5a9',.7).t(17,.6).prism(ngon(8,7),-.3,.5).prism(ngon(8,5),.5,1.1);b.c('#d2cec2',.6).t(9,1).prism(b.rect(0,0,3.4,1.6),1.1,9.2,{top:b.rect(0,0,2.7,1.2)});b.c('#6b3f32',.5).t(0).box(0,1.1,0,4.4,1.5,2.4);b.wall(ngon(8,3),0,9);b.pop();for(let i=0;i<10;i++){const a=i/10*TAU+.3;ktBushY(G,Math.sin(a)*10,Math.cos(a)*10,i%2?ktBall(1):ktCone(3,1),i%2?0:1);G.push(0,ktH(0,0),0);ktFl(G,2+i%2).box(Math.sin(a+.31)*8.4,-.05,Math.cos(a+.31)*8.4,3.4,.5,1.2,a+.31);G.pop()}b.done();G.done(500);
-  LB.X=ktXf(-756,-1690,-.16,.75);const c=new KB(0,0,0),wg=(x,z,w,d,h=14.4)=>{const y=0;c.c('#d5cfc0',.7).t(5,33+.42).prism(c.rect(x,z,w,d),y,h);c.c('#8a4a35',.75).t(0);for(const q of[3.6,7.2,10.8])if(q<h)c.prism(c.rect(x,z,w+.4,d+.4),q-.25,q+.25,{cap:0});c.c('#bdb9ad',.75).prism(c.rect(x,z,w+.8,d+.8),h-.2,h+.9);c.c('#8f8b80',.85).t(2,2).cap(c.rect(x,z,w-.6,d-.6),h+.92);c.wall(c.rect(x,z,w,d),0,h)};wg(0,0,17,46);wg(-15,17,15,13);c.c('#b4b8ba',.4).t(8).cyl(0,15,-14,.35,.12,24,8);for(const y of[20,26,32])c.box(0,y,-14,3.2,.14,.14).box(0,y,-14,.14,.14,3.2);c.done()}
+  LB.X=ktXf(-1159,-2607,-.16,.75);const c=new KB(0,0,0),wg=(x,z,w,d,h=14.4)=>{const y=0;c.c('#d5cfc0',.7).t(5,33+.42).prism(c.rect(x,z,w,d),y,h);c.c('#8a4a35',.75).t(0);for(const q of[3.6,7.2,10.8])if(q<h)c.prism(c.rect(x,z,w+.4,d+.4),q-.25,q+.25,{cap:0});c.c('#bdb9ad',.75).prism(c.rect(x,z,w+.8,d+.8),h-.2,h+.9);c.c('#8f8b80',.85).t(2,2).cap(c.rect(x,z,w-.6,d-.6),h+.92);c.wall(c.rect(x,z,w,d),0,h)};wg(0,0,17,46);wg(-15,17,15,13);c.c('#b4b8ba',.4).t(8).cyl(0,15,-14,.35,.12,24,8);for(const y of[20,26,32])c.box(0,y,-14,3.2,.14,.14).box(0,y,-14,.14,.14,3.2);c.done()}
 // ── 國民革命忠烈祠
 const KMT={...KTP.palace,col:'#b01a18',beam:'#41766a',kou:'#6d9a8a',tile:'#bd7820',ridge:'#a8611a',wall:'#d9d4c6',trim:'#2f5f52'},KMG={...KMT,tile:'#2f6a5c',ridge:'#28574c',trim:'#28574c'};
 function mtShrine(){const X=LB.X;

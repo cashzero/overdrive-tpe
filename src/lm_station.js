@@ -1,7 +1,7 @@
 // ───────── 臺北車站特定區：臺北車站與站前廣場、機捷 A1、新光摩天大樓、亞洲廣場、凱撒、壽德、天成、京站、臺灣博物館與館前路；大直橋 ─────────
 // 輪廓與樓層依 OSM，立面依實景照片。街廓比實際小，車站縮為 .65 並維持實際長寬比的方向；大樓高度照實際
 // 街廓座標：STX 車站（+z 朝忠孝西路）、SKX 忠孝西路南側（原點為街廓東北角，-x 往西、+z 往南）、QSX 京站
-const STX=ktXf(-1235,-113,-.24),SKX=ktXf(-1264.8,-39.6,-.274),QSX=ktXf(-1222,-236,-.25);
+const STX=ktXf(-1867.3,-176.7,-0.2967),SKX=ktXf(-1857,-49.8,-0.3229),QSX=ktXf(-1860,-345,-0.2443);
 const R4=(x0,z0,x1,z1)=>[[x0,z1],[x1,z1],[x1,z0],[x0,z0]];
 ktSite(SKX,R4(31,3,52,26));ktSite(SKX,R4(76,1,86,8));ktSite(SKX,R4(141,1,164,16));ktSite(QSX,R4(-36,-26,28,24));
 // 館前路西側與新光後方：交給街屋產生器，臨路 11–14 樓（OSM），後排 3–7 樓
@@ -70,7 +70,7 @@ function ktHotel(){ // 凱撒：深石基座拱窗、白色格子牆；壽德：
     ktFloors(b,b.rect(0,0,W-1,Z-1),13.4,65,3.23,{col:WT,gl:'#4d5a5e',f:.5,e:.22,tp:1.6,gp:1.5});b.c(WT,.6).t(0);ktPiers(b,b.rect(0,0,W-1,Z-1),13.4,65,4.4,.6,.7);b.c('#c4c1b8',.6).prism(ktOff(b.rect(0,0,W-1,Z-1),.6),65,66.2,{bot:1});b.box(0,66.2,-4,20,4.2,16);ktSign(b,'caesar',0,10.9,Z/2+.75,11,1.75,0,{bg:'#8a1420'});b.wall(P,0,66);b.done()}
   {const b=new KB(80.5,5,PI),W=36,Z=19;b.c('#403a36',.6).t(2,1.3).prism(b.rect(0,0,W,Z),0,9);b.c('#141a1d',.12).t(1,1.8).box(0,.3,Z/2,W-6,5,.3);ktFloors(b,b.rect(0,0,W-7,Z-1),9,70,3.4,{col:'#33302e',gl:'#1f2527',f:.36,e:.08,tp:1.5,r:.35});b.c('#7d6550',.6).t(2,1.4);for(const s of[-1,1])b.box(s*(W/2-2),9,0,3.8,63.5,Z);b.c('#3a3532',.6).box(0,70,0,W-8,2.6,Z-1);b.wall(b.rect(0,0,W,Z),0,72);b.done()}}
 function skCosmos(){ // 天成大飯店：混凝土直肋、頂端拱形窗
-  const b=new KB(151.5,9,PI),W=40,Z=27,P=b.rect(0,0,W,Z),CN='#8f8a80';b.c('#6d5a4e',.65).t(2,1.2).prism(P,0,9.5);b.c('#141a1d',.12).t(1,1.6).box(0,.3,Z/2,W-5,4.6,.3);b.c('#2a2f30',.15).t(1,1.3).prism(b.rect(0,0,W-1.6,Z-1.6),9.5,58,{cap:0});b.c(CN,.75).t(0);ktPiers(b,b.rect(0,0,W-1,Z-1),9.5,54,2.9,.95,1.1);b.t(2,1.4).prism(ktOff(P,.3),54.6,60,{bot:1});
+  const b=new KB(146,9,PI),W=40,Z=27,P=b.rect(0,0,W,Z),CN='#8f8a80';b.c('#6d5a4e',.65).t(2,1.2).prism(P,0,9.5);b.c('#141a1d',.12).t(1,1.6).box(0,.3,Z/2,W-5,4.6,.3);b.c('#2a2f30',.15).t(1,1.3).prism(b.rect(0,0,W-1.6,Z-1.6),9.5,58,{cap:0});b.c(CN,.75).t(0);ktPiers(b,b.rect(0,0,W-1,Z-1),9.5,54,2.9,.95,1.1);b.t(2,1.4).prism(ktOff(P,.3),54.6,60,{bot:1});
   for(let f=0;f<4;f++){const l=f%2?Z-1:W-1,r=(f%2?W-1:Z-1)/2,n=Math.round(l/2.9),w=l/n;b.push(0,0,0,f*PI/2);b.c(CN,.75).t(0);for(let i=0;i<n;i++){const x=-l/2+(i+.5)*w,h=w/2-.3;for(let j=0;j<8;j++){const a=PI-j/8*PI,c=PI-(j+1)/8*PI;b.quad([x+Math.cos(a)*h,52.6+Math.sin(a)*h,r+.4],[x+Math.cos(c)*h,52.6+Math.sin(c)*h,r+.4],[x+Math.cos(c)*h,55,r+.4],[x+Math.cos(a)*h,55,r+.4])}}b.pop()}
   ktSign(b,'cosmos',0,57.3,Z/2+.55,20,3.2,0,{bg:'#5a5850'});b.c('#8a857b',.75).t(2,1.4).box(0,60,-3,16,4,12);b.wall(P,0,60);b.done()}
 // ── 京站時尚廣場與臺北轉運站
@@ -109,8 +109,8 @@ function stStreet(){const b=new KB(0,0,0),G=new KB(0,0,0),D=new KB(0,0,0),X0=-17
   b.done();G.done(420);D.done(360);ktTrees([[4,0],[4,224],[-112,224],[-172,0]],[[-52,140,-8,186,9],[-124,178,-76,220,9.5],[-46,206,-6,222,9],[-44,186,-38,200,8]],{seed:228});
   {const o=[];for(let z=12.2;z<118;z+=11)for(const x of[-95.6,-78.4]){if(x>-90&&z>84&&z<92)continue;const p=ktW(SKX,x,z);o.push(Math.round(p[0]*10),Math.round(p[1]*10),2,58)}M.trees=M.trees.concat(o)}}
 // ── 大直橋：米白色單一曲塔立於中央分隔島，塔頂前傾向北跨河；暗紅鋼索，北側八索、南側兩面背索
-ktMedian('大直橋',2.6,-60,0,-1374,-1594);
-function lmDazhi(){const D=lmDeck('大直橋',-29.5,-1512);if(!D)return;const b=new KB(D.x,D.z,D.ry+PI),R=new KB(D.x,D.z,D.ry+PI),CR='#d3cdb9',RD='#6e2026',E=D.h; // +z 朝北
+// 大直橋的中央分隔島改由地圖資料提供（l1_streets.fubei）
+function lmDazhi(){const D=lmDeck('大直橋',-87.5,-2372);if(!D)return;const b=new KB(D.x,D.z,D.ry+PI),R=new KB(D.x,D.z,D.ry+PI),CR='#d3cdb9',RD='#6e2026',E=D.h; // +z 朝北
   // 塔身中心線：下段近直、上段急彎向北
   const C=[[0,0],[7,13],[13,23.5],[18.5,31.5],[24.5,38.5],[31,43.5],[37,46]],N=26,L=[];for(let i=0;i<=N;i++){const t=i/N*(C.length-1),k=Math.min(C.length-2,t|0),f=t-k,p=j=>C[clamp(j,0,C.length-1)],h=a=>{const v=[p(k-1)[a],p(k)[a],p(k+1)[a],p(k+2)[a]];return .5*(2*v[1]+(v[2]-v[0])*f+(2*v[0]-5*v[1]+4*v[2]-v[3])*f*f+(3*v[1]-v[0]-3*v[2]+v[3])*f*f*f)};L.push([h(0),h(1)])}
   const ring=i=>{const a=L[Math.max(0,i-1)],c=L[Math.min(N,i+1)],l=Math.hypot(c[0]-a[0],c[1]-a[1]),tz=(c[0]-a[0])/l,ty=(c[1]-a[1])/l,t=i/N,w=lerp(1.0,.85,t),d=lerp(3.7,1.25,Math.pow(t,.8)),k=.3,p=L[i],f=(x,o)=>[x,p[1]-tz*o,p[0]+ty*o];return[f(-w+k,d),f(w-k,d),f(w,d-k),f(w,-d+k),f(w-k,-d),f(-w+k,-d),f(-w,-d+k),f(-w,d-k),f(-w+k,d)]};
@@ -126,4 +126,4 @@ function lmDazhi(){const D=lmDeck('大直橋',-29.5,-1512);if(!D)return;const b=
   b.push(-(E+4.6),0,-58,PI);b.c('#8f8b82',.85).t(17,.8).loft(0,0,0,[[0,2.6,.7,3],[1.6,2.5,.6,3],[2.4,1.6,.45,2.4],[2.7,.5,.3,2]],18);ktSign(b,'dazhi',0,1.15,.78,3.4,1.1,0,{bg:'#77736a'});b.wall(b.rect(0,0,5.2,1.5),0,2.6);b.pop();
   b.wall([[-1.05,4.2],[1.05,4.2],[1.05,-4.2],[-1.05,-4.2]],0,8);b.done();R.done(900)}
 // 舊函式各含多棟：跳過要換掉的那棟，再蓋新的
-{const a=lmOld,c=lmNeihuBridges,d=lmTowers;lmTowers=function lmTowers(){ktSkip(d,[[-1352,-35]])};lmOld=function lmOld(){ktSkip(a,[[-1361,114]]);LMK.fn_='lmMuseum';lmMuseum()};lmNeihuBridges=function lmNeihuBridges(){const q=lmDeck('大直橋',-29.5,-1540);ktSkip(c,[[q?q.x:-29.5,q?q.z:-1540]]);const n=LMK.fn_;LMK.fn_='lmDazhi';lmDazhi();LMK.fn_=n}}
+{const a=lmOld,c=lmNeihuBridges,d=lmTowers;lmTowers=function lmTowers(){ktSkip(d,[[-1990,-52]])};lmOld=function lmOld(){ktSkip(a,[[-1993,308]]);LMK.fn_='lmMuseum';lmMuseum()};lmNeihuBridges=function lmNeihuBridges(){const q=lmDeck('大直橋',-87.5,-2400);ktSkip(c,[[q?q.x:0,q?q.z:0]]);const n=LMK.fn_;LMK.fn_='lmDazhi';lmDazhi();LMK.fn_=n}}

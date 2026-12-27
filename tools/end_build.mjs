@@ -1,7 +1,7 @@
 // 以資料描述的車頭、車尾。每台車只提供由照片反推的 (q,h) 輪廓與零件清單，
 // 開孔合併、塗裝分界、折面與三個細節層都在這裡處理。座標定義見 surface.mjs。
 import {track,sat,smooth,mix,sideOf,within,inside,outline,thin,tessellate} from './surface.mjs';
-import {optic} from './optics.mjs';
+import {optic,compactOptic} from './optics.mjs';
 import {crest} from './crest.mjs';
 const {abs,min,max,sin,cos,PI,hypot}=Math;
 
@@ -156,7 +156,7 @@ function build(c,name,f){
     const mine=clip('and',rest,b.area);rest=clip('not',rest,b.area);
     areas.push({k:mat(b.k),rings:mine,edge:b.edge,dh:-.006,off:b.off});
   }
-  areas.push({k:0,rings:rest,edge:bands.find(b=>b.edge)?.edge,dh:.006});
+  areas.push({k:f.base?mat(f.base):0,rings:rest,edge:bands.find(b=>b.edge)?.edge,dh:.006});
   for(const a of areas)region(a.k,a.rings,{folds,quiet,seeds,off:a.off,skin:a.edge&&f.soft!==true?kit.oneSide(skin,a.edge,a.dh):undefined});
   deck(name);
   // 開孔翻邊：依外側是哪一種板件決定材質。
@@ -179,30 +179,41 @@ function build(c,name,f){
   const size=p=>{const q=p.map(a=>a[0]),h=p.map(a=>a[1]),q0=min(...q),h0=min(...h),w=max(...q)-q0||1,t=max(...h)-h0||1;return [q=>sat((q-q0)/w),h=>sat((h-h0)/t)]};
   // 到輪廓的距離要忽略中線那一邊。
   const depthIn=p=>{const l=isOpen(p)?[[-p[1][0],p[1][1]],...p,[-p.at(-2)[0],p.at(-2)[1]]]:[...p,p[0]];return (q,h)=>abs(sideOf(l,q,h)[0])};
+  const silverLens=[.18,.21,.24,3];
   const cellMat=(k,p)=>{
     const [u,v]=size(p);
     // 藏在飾板下的光條往下照亮的反射面，三層共用同一個漸層。
     if(k==='glow')return (q,h)=>[u(q),v(h),1,5];
-    if(!hi)return {turn:turnFar,rev:9,silver:9,tail:5,prism:mat('red'),amber:8,drl:18,head:4}[k]??mat(k);
-    return {turn:(q,h)=>[.5,v(h),-7,22],rev:(q,h)=>[.5,.6+.4*v(h),5,32],silver:(q,h)=>[.4,.2+.5*v(h),7,32],tail:(q,h)=>[u(q),v(h),-1,5],
-      prism:(q,h)=>[q*6,h*8,0,21],drl:(q,h)=>[u(q),v(h),-1,18],amber:(q,h)=>[u(q),v(h),1,22]}[k]??mat(k);
+    if(k==='head')return (q,h)=>[u(q),v(h),d.bike?7:14,4];
+    if(k==='tail'||k==='drl')return (q,h)=>[u(q),v(h),-1,mats[k][0]];
+    if(!hi)return {turn:turnFar,rev:silverLens,silver:silverLens,prism:mat('red'),amber:8}[k]??mat(k);
+    return {turn:(q,h)=>[.5,v(h),-7,22],rev:(q,h)=>[.5,.6+.4*v(h),5,32],silver:(q,h)=>[.4,.2+.5*v(h),7,32],
+      prism:(q,h)=>[q*6,h*8,0,21],amber:(q,h)=>[u(q),v(h),1,22]}[k]??mat(k);
   };
   for(const o of parts){
     const n=o.z??0;
     if(o.lamp){
       const p=ring(o.lamp),inner=hi&&!isOpen(p)?kit.inset(p,.0032):p,deep=o.deep??.016,dist=depthIn(inner);
-      region(mat(o.k||'smoke'),[inner],{off:hi?(q,h)=>-(.0022+deep*smooth(dist(q,h)/(o.soft??.018))):.002,tol:o.tol??.003,bend:.5});
+      region(!hi&&o.k==='clear'?silverLens:mat(o.k||'smoke'),[inner],{off:hi?(q,h)=>-(.0022+deep*smooth(dist(q,h)/(o.soft??.018))):.002,tol:o.tol??.003,bend:.5});
     }else if(o.tube){
       const [a,b]=o.tube,k=o.k||'tail';
-      const m=hi&&(k==='tail'||k==='drl')?(u,v)=>[u,v,-1,mats[k][0]]:mat(k);
-      kit.strip(m,skin,a,b,{off:up(o.off??-.0075,n),crown:o.crown??.003,wall:o.wall===0?undefined:[wallOf[k]??mat('dark'),.0185]});
+      const m=(k==='tail'||k==='drl')?(u,v)=>[u,v,-1,mats[k][0]]:mat(k);
+      // 車流省去燈座凹槽，導光條要排在飾板之前，沿車頭轉角縮短取樣間距。
+      kit.strip(m,skin,a,b,{off:up(o.off??-.0075,n+2),maxSpan:lod(.07,.082,.18),crown:o.crown??.003,wall:o.wall===0?undefined:[wallOf[k]??mat('dark'),.0185]});
     }else if(o.bar){
       const [a,b]=o.bar,k=o.k||'chrome',off=o.off??.003;
       kit.strip(mat(k),skin,a,b,{off:up(off,n),crown:o.crown??.004,wall:[wallOf[k]??mat(k),max(.004,-off+.012)],across:o.across&&lod(...o.across)});
     }else if(o.cell){
       if(far&&!o.far&&!['tail','turn','amber','prism','glow'].includes(o.k))continue;
+      // 商用車以圓形燈格描述大燈。從未簡化的燈格取得前後層共用的中心。
+      if(!hi&&o.k==='head'&&!d.bike){
+        const xs=o.cell.map(p=>p[0]),ys=o.cell.map(p=>p[1]);
+        const x=(min(...xs)+max(...xs))/2,y=(min(...ys)+max(...ys))/2;
+        compactOptic(kit,skin,x,y,max(...xs)-x,max(...ys)-y,'lens',true,max(1,n));
+        continue;
+      }
       const p=ring(o.cell),off=o.off??-.008;
-      region(cellMat(o.k,p),[p],{off:up(off,n),tol:o.tol??.003,bend:.5});
+      region(cellMat(o.k,p),[p],{off:up(off,n+(['tail','turn','amber','drl','glow'].includes(o.k)?1:0)),tol:o.tol??.003,bend:.5});
       if(hi&&!isOpen(p)&&o.wall!==0)kit.sweep(mat(o.k==='tail'||o.k==='prism'?'wine':'grey'),skin,p,[[0,-off,-.6],[-.0012,-off+.0095,-.95]]);
     }else if(o.pan){
       const p=ring(o.pan),off=o.hole?hi?o.off??-.002:o.off>.002?.004:.001:up(o.off??.003,n);
@@ -229,8 +240,11 @@ function build(c,name,f){
         }
       }
     }else if(o.proj){
-      if(!hi){if(!far||o.main)region(4,[kit.disc(...o.proj,(o.r?.[0]??.03)*.92,8)],{off:up(0,1),tol:.02});continue}
       const [q,h]=o.proj,[rx,ry]=o.r||[.034,.03],y=o.off??-.012;
+      if(!hi){
+        if(!far||o.main)compactOptic(kit,skin,q,h,rx,ry,o.k,!!o.main);
+        continue;
+      }
       for(const s of [-1,1]){
         const face=(a,b,z)=>{const v=skin.point(a,b);return [s*(v.p[0]+z*v.n[0]),v.p[1]+z*v.n[1],v.p[2]+z*v.n[2]]},dir=[s*.5,0,end];
         optic(patch,face,dir,q,h,rx,ry,y,o.k||'lens',o.seg??(o.k==='matrix'?12:20));

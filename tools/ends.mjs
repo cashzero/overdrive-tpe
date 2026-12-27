@@ -61,7 +61,7 @@ export function endKit({hi,far,mesh}){
     for(const at of skin.joins||[])rim.forEach((b,i)=>{const a=rim[(i||rim.length)-1];if(abs(a[0]-at)<1e-6&&abs(b[0]-at)<1e-6)seam.push([a,b])});
     const guard=[...holes,...bites,...seam];
     loops=[[...loops[0],...bites.flat()],...loops.slice(1),...holes];
-    const seeds=hi&&o.seeds||[],quiet=o.quiet;
+    const seeds=(hi?o.seeds:far?o.farSeeds:null)??[],quiet=o.quiet;
     const m=tessellate(loops,surf,{...fit,...o,seeds,quiet,guard});
     emit(m.pts.length,(i,s)=>({...m.at(i),a:paint(k,...m.pts[i],s,m.at(i).p)}),m.idx);
     return m.idx.length/3*2;
@@ -107,7 +107,7 @@ export function endKit({hi,far,mesh}){
     // 依兩條邊線的弦高決定縱向取樣。
     const probe=Array.from({length:97},(_,i)=>i/96),ts=[0];
     const far2=(l,r,t0,t1,t)=>{const p=at(l,r,t0),q=at(l,r,t1),x=at(l,r,t),d=hypot(q[0]-p[0],q[1]-p[1]);return d<1e-6?0:abs((q[0]-p[0])*(x[1]-p[1])-(q[1]-p[1])*(x[0]-p[0]))/d};
-    for(let i=0;i<96;){let j=i+1;while(j<96){const t0=probe[i],t1=probe[j+1];if((t1-t0)*max(ra.at(-1),rb.at(-1))>lod(.07,.2,.5))break;let bad=false;for(let c=i+1;c<=j&&!bad;c++)bad=max(far2(a,ra,t0,t1,probe[c]),far2(b,rb,t0,t1,probe[c]))>slack*1.3;if(bad)break;j++}ts.push(probe[j]);i=j}
+    for(let i=0;i<96;){let j=i+1;while(j<96){const t0=probe[i],t1=probe[j+1];if((t1-t0)*max(ra.at(-1),rb.at(-1))>(o.maxSpan??lod(.07,.2,.5)))break;let bad=false;for(let c=i+1;c<=j&&!bad;c++)bad=max(far2(a,ra,t0,t1,probe[c]),far2(b,rb,t0,t1,probe[c]))>slack*1.3;if(bad)break;j++}ts.push(probe[j]);i=j}
     const out=[],n=ts.length;
     for(let j=0;j<=m;j++)for(const t of ts){
       const p=at(a,ra,t),q=at(b,rb,t),v=j/m,x=[mix(p[0],q[0],v),mix(p[1],q[1],v)],w=hypot(q[0]-p[0],q[1]-p[1])||1e-6;
@@ -290,24 +290,27 @@ export function ends(spec,g){
   };
   // 兩段外皮之間的車側，下緣沿門檻與輪拱。
   const flank=(k,foot)=>{
-    const a=spec.rear.join,b=spec.front.join,step=lod(.12,.2,.5),bottom=[],top=[];
+    const longest=lod(.08,.22,.55),farSeeds=[];
+    const a=spec.rear.join,b=spec.front.join,step=min(longest,lod(.12,.2,.5)),bottom=[],top=[];
     const [fz,rz]=[d.wh[0][2],d.wh[1][2]],n=lod(18,8,4),lo=foot??floor;
     const arc=(c,from,to)=>{for(let i=0;i<=n;i++){const z=c-lip*cos(PI*i/n);if(z>=from&&z<=to)bottom.push([z,spec.arch?max(arch(z),lo(z)):arch(z)])}};
     bottom.push([-a,arch(-a)]);arc(rz,-a+.004,9);
-    const c0=spec.arch?1:0;
-    for(let i=c0;i<=6-c0;i++){const z=mix(rz+lip+(i?0:1e-4),fz-lip-(i<6?0:1e-4),i/6);bottom.push([z,lo(z)])}
+    // 三角網不會細分受保護的輪廓，先依門檻長度分段，避免又長又窄的三角面。
+    const c0=spec.arch?1:0,steps=max(6,Math.ceil((fz-rz-2*lip)/longest));
+    for(let i=c0;i<=steps-c0;i++){
+      const z=mix(rz+lip+(i?0:1e-4),fz-lip-(i<steps?0:1e-4),i/steps);
+      bottom.push([z,lo(z)]);
+    }
     arc(fz,-9,b-.004);bottom.push([b,arch(b)]);
-    const tall=(z,s)=>s.tall?belt(z):belt(z);
-    for(let i=1,m=joinRows(spec.front);i<=m;i++)top.push([b,mix(arch(b),tall(b,spec.front),i/m)]);
-    for(let i=1,m=Math.ceil((a+b)/step);i<=m;i++){const z=mix(b,-a,i/m);top.push([z,belt(z)])}
+    for(let i=1,m=joinRows(spec.front);i<=m;i++)top.push([b,mix(arch(b),belt(b),i/m)]);
+    // 遠景每一個肩線取樣點都配一個較低的點，避免亮帶沿大三角形斜切門板。
+    for(let i=1,m=Math.ceil((a+b)/step);i<=m;i++){
+      const z=mix(b,-a,i/m),y=belt(z);
+      top.push([z,y]);
+      if(far&&i<m)farSeeds.push([z,y-.145,.06],[z,y-.37,.08]);
+    }
     for(let i=1,m=joinRows(spec.rear);i<m;i++)top.push([-a,mix(belt(-a),arch(-a),i/m)]);
-    const surf={joins:[b,-a],point:(z,y)=>{
-      const e=.003,x=width0(z,y),p=(width0(z+e,y)-width0(z-e,y))/(2*e),q=(width0(z,y+e)-width0(z,y-e))/(2*e),l=hypot(1,p,q);
-      const n=[1/l,-q/l,-p/l],k=g.waist?g.waist(z)*sat(1-(belt(z)-y)/.02):0;
-      if(!k)return {p:[x,y,z],n};
-      const w=g.waistNormal(z),r=n.map((v,i)=>mix(v,w[i],k)),m=hypot(...r);
-      return {p:[x,y,z],n:r.map(v=>v/m)};
-    }};
+    const surf={joins:[b,-a],point:(z,y)=>({p:[width0(z,y),y,z],n:g.sideNormal(1,z,y)})};
     // 腰線附近用順著折線的格子，折痕才不會被三角網切成鋸齒。
     const folds=[],rows=lod([-.055,-.028,-.011,-.0025,.0025,.011,.026],[-.03,0,.022],[0]);
     if(!far)for(const l of g.creases||[]){
@@ -319,7 +322,7 @@ export function ends(spec,g){
       }
       if(best.length>12)folds.push({line:best,rows,near:rows,step:.05});
     }
-    kit.panel(k??0,surf,[dedupe([...bottom,...top])],{longest:lod(.42,.6,1.2),folds});
+    kit.panel(k??0,surf,[dedupe([...bottom,...top])],{longest,...(hi?{bend:.012,tol:.00032}:{}),folds,farSeeds});
     return surf;
   };
   g.probe?.({skins,frame});

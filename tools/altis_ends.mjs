@@ -1,6 +1,6 @@
 // Corolla Altis E210 的車頭與車尾。輪廓由實車照片反推成 (q,h) 座標，定義見 surface.mjs。
 import {track,sat,smooth,mix,sideOf,within,inside,outline} from './surface.mjs';
-import {optic} from './optics.mjs';
+import {optic,compactOptic} from './optics.mjs';
 import {crest} from './crest.mjs';
 const {abs,min,max,sin,PI}=Math;
 const black=[.006,.007,.009,31],smoke=[.012,.012,.014,31],dark=[.004,.005,.007,3],trim=[.03,.033,.037,31];
@@ -78,7 +78,7 @@ function rearEnd(c){
     const t=smooth((q-.80)/.1)*smooth((1.09-q)/.18)*smooth((.99-h)/.03);
     return [mix(.010,.052,t),mix(.010,.005,t),mix(.012,.007,t),31];
   },1),skin,[inner],{off:hi?well:.002,tol:.003,bend:.5});
-  const tube=hi?(u,v)=>[u,v,-1,tail]:tail;
+  const tube=(u,v)=>[u,v,-1,tail];
   kit.strip(tube,skin,redOut,redIn,{off:up(-.0075),crown:.004,wall:[[.16,.003,.004,31],.0175]});
   if(!far){
     const cell=(path,k,near)=>{
@@ -175,7 +175,7 @@ function frontEnd(c){
   const lens=ccwLoop([...low.slice(0,-1),...[...top].reverse().slice(0,-1)]),inner=hi?kit.inset(lens,.003):lens;
   kit.panel(M((q,h)=>{const t=smooth((q-1.02)/.2);return [mix(.013,.045,t),mix(.014,.047,t),mix(.017,.052,t),31]},1),skin,[inner],
     {off:hi?(q,h)=>-(.002+.024*smooth(within(inner,q,h)/.02)):.002,tol:.003,bend:.5});
-  for(const [a,b] of guides)kit.strip(hi?(u,v)=>[u,v,-1,drl]:drl,skin,b,a,{off:up(-.009),crown:.0035,wall:[[.20,.215,.23,31],.025]});
+  for(const [a,b] of guides)kit.strip((u,v)=>[u,v,-1,drl],skin,b,a,{off:up(-.009),crown:.0035,wall:[[.20,.215,.23,31],.025]});
   for(const s of [-1,1]){
     const face=(x,y,o)=>{const v=skin.point(x,y);return [s*(v.p[0]+o*v.n[0]),v.p[1]+o*v.n[1],v.p[2]+o*v.n[2]]},dir=[s*.5,0,1];
     if(hi){
@@ -188,7 +188,13 @@ function frontEnd(c){
       optic(patch,face,dir,.944,.368,.021,.021,-.012,'lens',18);
     }
   }
-  if(!hi)kit.panel(4,skin,[L([[.915,.738],[.968,.746],[.968,.779],[.915,.774]])],{off:up(0)});
+  if(!hi){
+    compactOptic(kit,skin,.940,.757,.033,.026,'lens');
+    if(!far){
+      compactOptic(kit,skin,.783,.740,.030,.017,'matrix',false);
+      compactOptic(kit,skin,.672,.727,.020,.012,'matrix',false);
+    }
+  }
   const signal=L([[.655,.721,.003],[.70,.731],[.715,.744,.003],[.72,.7555,.003],[.668,.748,.003]].map(([q,h,r])=>[q+.16,h+.018,r]));
   if(hi)kit.panel((q,h)=>[(q-.81)/.07,(h-.74)/.035,1,22],skin,[signal],{off:-.017,tol:.01});
   else kit.panel(turn,skin,[L([[.815,.739],[.86,.749],[.88,.7735],[.828,.766]])],{off:up(0)});

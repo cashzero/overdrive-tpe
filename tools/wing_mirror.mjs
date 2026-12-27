@@ -6,11 +6,11 @@ const power=(x,e)=>sign(x)*abs(x)**e;
 const black=[.006,.008,.011,3],plastic=[.022,.027,.033,3],gun=10;
 export function wingMirror(patch,id,s,root,x,y,z,tint=0){
   const truck=id==='townace'||id==='jspace',tesla=id==='modelY'||id==='model3';
-  const sports=['carrera','gr','model3','m3','mazda3'].includes(id);
-  const tall=['rav4','rav4xa30','rav4xa40','crv','crv4','crv5','glc','nx','wish','sienta','taxi'].includes(id);
+  const sports=['m2','rs6','carrera','gr','model3','m3','mazda3'].includes(id);
+  const tall=['cayenne','livina','x1','x3','macan','rav4','rav4xa30','rav4xa40','crv','crv4','crv5','glc','nx','wish','sienta','taxi'].includes(id);
   const square=['rav4','rav4xa30','crv4','wish','sienta','taxi','tiida1'].includes(id);
-  const rounded=['camry7','altis10','fit2','fit','glc','c300','tiida'].includes(id);
-  const swept=['altis','camry','focus','nx','yarisCross','kicks','m3'].includes(id);
+  const rounded=['cayenne','livina','macan','camry7','altis10','fit2','fit','glc','c300','tiida','yaris90'].includes(id);
+  const swept=['x1','m2','rs6','altis','camry','focus','nx','yarisCross','kicks','m3'].includes(id);
   const slope=tesla?.33:sports?.29:truck?.095:.225;
   const w=truck?.093:tesla?.092:sports?.099:tall?.115:.108,h=truck?.121:tall?.081:sports?.059:tesla?.065:.069;
   const e=truck?.52:id==='carrera'?.91:square?.483:rounded?.822:tesla?.756:.657;

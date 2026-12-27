@@ -23,6 +23,14 @@ export function crest({patch,label,d},y,z,size,round=48){
     const len=Math.hypot(c-a,e-b);
     ribbon((u,v)=>[mix(a,c,u)+t*(v-.5)*(e-b)/len,mix(b,e,u)-t*(v-.5)*(c-a)/len],2);
   };
+  if(brand==='Audi'){
+    // 四個相交的金屬環，共用車頭與行李廂蓋的局部座標。
+    for(const i of [-1.5,-.5,.5,1.5])patch(metal,round,6,(u,v)=>{
+      const a=2*PI*u,r=h*(1-.116*v);
+      return [i*(w-h)/1.5+r*cos(a),y+r*sin(a),z+.004+.003*sin(PI*v)];
+    },dir);
+    return;
+  }
   if(brand==='CMC'){
     label(6,0,y,z+.006,2*w,2*h,1);
     return;

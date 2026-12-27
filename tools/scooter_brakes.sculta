@@ -1,0 +1,7 @@
+# 公尺。Sculta 的 Z 軸沿車輪軸線旋轉到 +X。圓孔和透空槽都貫穿碟面。
+# sculta eval --strict --scene --out tools/scooter_brakes.glb tools/scooter_brakes.sculta
+def vent(r) = extrude2d([(-.009,.042),(.006,.042),(.016,r*.67),(-.012,r*.67)],-.012,.012)
+def disc(r,n) = pipe(r,.025,.006,segs=48) | cut([vent(r) | rot(0,0,i*360/n) for i in range(n)]) | cut([cyl(.004,.014,segs=8,at=(0,r*.843,0)) | rot(0,0,i*180/n) for i in range(2*n)]) | rot(0,90,0) | smooth(angle=42)
+commuter = disc(.095,5)
+electric = disc(.106,5)
+sport = disc(.118,6)

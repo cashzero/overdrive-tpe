@@ -1,7 +1,7 @@
 // Corolla Cross XG10 的車頭與車尾。輪廓由實車照片反推成 (q,h) 座標，定義見 surface.mjs。
 // 掀背車尾是一張從保桿包到車頂的曲面，D 柱與後窗都在上面。
 import {track,sat,smooth,mix,sideOf,within,inside,outline} from './surface.mjs';
-import {optic} from './optics.mjs';
+import {optic,compactOptic} from './optics.mjs';
 import {crest} from './crest.mjs';
 const {abs,min,max,sin,cos,PI}=Math;
 
@@ -92,7 +92,7 @@ function rearEnd(c){
   }
   const inner=hi?kit.inset(lamp,.0032):lamp;
   kit.panel(M(smoke,1),skin,[inner],{off:hi?(q,h)=>-(.0022+.016*smooth(within(inner,q,h)/.016)):.002,tol:.003,bend:.5});
-  kit.strip(hi?(u,v)=>[u,v,-1,tail]:tail,skin,redOut,redIn,{off:up(-.0075),crown:.003,wall:[[.16,.003,.004,31],.0175]});
+  kit.strip((u,v)=>[u,v,-1,tail],skin,redOut,redIn,{off:up(-.0075),crown:.003,wall:[[.16,.003,.004,31],.0175]});
   if(!far){
     const cell=(path,k,near,off=-.008)=>{
       const p=L(path),q0=min(...p.map(a=>a[0])),q1=max(...p.map(a=>a[0])),h0=min(...p.map(a=>a[1])),h1=max(...p.map(a=>a[1]));
@@ -229,7 +229,7 @@ function frontEnd(c){
   kit.panel(hi?(q,h)=>[.5,(h-.826)/.085,-7,22]:turn,skin,[clearF],{off:up(-.012),tol:.004,bend:.5});
   if(hi)kit.sweep([.10,.105,.11,31],skin,clearF,[[0,.012,-.6],[-.001,.024,-.95]]);
   if(!far)kit.strip(M([.30,.32,.34,31],9),skin,[[.880,.928],[1.05,.944],[1.273,.955]],[[.868,.918],[1.05,.931],[1.262,.940]],{off:up(-.010),crown:.002});
-  kit.strip(hi?(u,v)=>[u,v,-1,drl]:drl,skin,guides[1],guides[0],{off:up(-.009),crown:.004,wall:[[.20,.215,.23,31],.025]});
+  kit.strip((u,v)=>[u,v,-1,drl],skin,guides[1],guides[0],{off:up(-.009),crown:.004,wall:[[.20,.215,.23,31],.025]});
   for(const s of [-1,1]){
     const face=(x,y,o)=>{const v=skin.point(x,y);return [s*(v.p[0]+o*v.n[0]),v.p[1]+o*v.n[1],v.p[2]+o*v.n[2]]},dir=[s*.5,0,1];
     if(hi){
@@ -240,7 +240,10 @@ function frontEnd(c){
       optic(patch,face,dir,.572,.420,.024,.024,-.012,'lens',18);
     }
   }
-  if(!hi)kit.panel(4,skin,[kit.disc(.972,.862,.030,8)],{off:up(0,1)});
+  if(!hi){
+    compactOptic(kit,skin,.972,.862,.040,.036,'lens');
+    if(!far)compactOptic(kit,skin,.880,.853,.030,.017,'matrix',false);
+  }
   // 保桿：下進氣口三條橫柵、霧燈座、銀色防刮飾板。
   kit.panel(dark,skin,[mouth],{off:hi?(q,h)=>-(.004+.05*smooth(min(h-.369,.482-h,.51-q)/.03)):-.002,tol:.01,bend:9});
   for(let i=0,n=lod(3,3,1);i<n;i++){

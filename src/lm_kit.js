@@ -159,14 +159,14 @@ function ktGrass(L){const R=RNG(77),P=[],N=[],I=[];for(let i=0;i<44;i++){const x
 // ── 基地：地形整理與清除一般建物（在 buildTerrain 之前生效）
 const KTG=[],KTS=[];
 const ktIn=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
-const ktDist=(P,x,z)=>{let m=1e9;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));m=Math.min(m,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return m};
+const ktDist=(P,x,z)=>{let m=1e9,m2=1e18;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)),ex=x-a[0]-dx*t,ez=z-a[1]-dz*t,d2=ex*ex+ez*ez;if(d2>m2)continue;m2=d2*1.000001+1e-12;m=Math.min(m,Math.hypot(ex,ez))}return m};
 // X＝基地座標轉世界；P 為基地座標多邊形；y(u,v) 回傳世界高度；m 為外緣順接寬
 const ktGrade=(X,P,y,m=16,deep=0)=>KTG.push({X,P,y,m,deep}),ktSite=(X,P)=>KTS.push({X,P});
 const ktXf=(x,z,ry,k=1)=>new T.Matrix4().makeRotationY(ry).setPosition(x,0,z).scale(V3(k,k,k));
 const ktW=(X,u,v)=>{const e=X.elements;return[e[0]*u+e[8]*v+e[12],e[2]*u+e[10]*v+e[14]]};
 const ktH=(u,v)=>{const X=LB.X,p=ktW(X,u,v);return GND.terr(p[0],p[1])/X.elements[5]};
 {const f0=lmFlat,v0=lmView;lmFlat=function(){f0();const h=GND.hf,G=M.g;for(const q of KTG){const W=q.P.map(p=>ktW(q.X,p[0],p[1])),iv=q.X.clone().invert(),b=OCC.bb(W);for(let j=Math.ceil((b[1]-q.m-M.b[1])/G);j<=(b[3]+q.m-M.b[1])/G;j++)for(let i=Math.ceil((b[0]-q.m-M.b[0])/G);i<=(b[2]+q.m-M.b[0])/G;i++){const x=M.b[0]+i*G,z=M.b[1]+j*G,k=j*M.gx+i;if(h[k]<-.3&&!q.deep)continue;const d=ktIn(W,x,z)?0:ktDist(W,x,z);if(d>=q.m)continue;const l=ktW(iv,x,z),t=d/q.m;h[k]=lerp(q.y(l[0],l[1]),h[k],t*t*(3-2*t))}}};
- lmView=function(){v0();const S=KTS.map(q=>q.P.map(p=>ktW(q.X,p[0],p[1])));M.bld=M.bld.filter(b=>{const c=b[6];let x=0,z=0;for(let i=0;i<c.length;i+=2){x+=c[i];z+=c[i+1]}x/=c.length*5;z/=c.length*5;return!S.some(P=>ktIn(P,x,z)||ktDist(P,x,z)<4)})}}
+ lmView=function(){v0();const S=KTS.map(q=>q.P.map(p=>ktW(q.X,p[0],p[1]))),SB=S.map(P=>OCC.bb(P));M.bld=M.bld.filter(b=>{const c=b[6];let x=0,z=0;for(let i=0;i<c.length;i+=2){x+=c[i];z+=c[i+1]}x/=c.length*5;z/=c.length*5;return!S.some((P,i)=>{const b=SB[i];return x>b[0]-4.1&&x<b[2]+4.1&&z>b[1]-4.1&&z<b[3]+4.1&&(ktIn(P,x,z)||ktDist(P,x,z)<4)})})}}
 // 折線圓滑化
 const ktSm=(P,n=2)=>{for(;n--;){const o=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(i)o.push([lerp(a[0],b[0],.25),lerp(a[1],b[1],.25)]);if(i<P.length-2)o.push([lerp(a[0],b[0],.75),lerp(a[1],b[1],.75)])}o.push(P.at(-1));P=o}return P};
 // 順著地面鋪路：P 為基地座標折線，w 寬；cb 為路緣石

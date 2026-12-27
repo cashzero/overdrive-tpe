@@ -37,13 +37,14 @@ select{max-width:88vw}button:hover{background:#43525d}label{white-space:nowrap}i
 <label><input type="checkbox" id="brake">煞車</label>
 <label><input type="checkbox" id="signal">方向燈</label>
 <label><input type="checkbox" id="roll">試轉</label>
+<label title="用黑白反光條紋檢查車身曲面和門縫"><input type="checkbox" id="zebra">鈑金檢查</label>
 </header>
 <footer><span id="name">載入車隊中…</span><span id="eras" role="group" aria-label="同車系上市年" hidden></span><span id="stats">拖曳旋轉　滾輪縮放　方向鍵換車</span></footer>
 <script src="src/vendor.js"></script><script src="src/core.js"></script><script src="src/gfx.js"></script>
 <script src="src/tex.js"></script><script src="src/fleet.js"></script><script src="src/cars.js"></script>
 <script src="src/traffic.js"></script>
 <script>
-const state={focus:'',yaw:.82,pitch:.22,zoom:1,mode:'auto',night:false,wet:false,brake:false,signal:false,spin:0};
+const state={focus:'',yaw:.82,pitch:.22,zoom:1,mode:'auto',night:false,wet:false,brake:false,signal:false,spin:0,trl:'',led:-1};
 const ids=fleetOrder, list=$('#list');
 let current,view,prevTime=0;
 function selectCar(id){
@@ -55,8 +56,25 @@ function selectCar(id){
   if(!$('#fixed').checked)$('#paint').value=d.col;
   $('#name').textContent=d.n;
   const family=fleetSeries[d.series],eras=$('#eras');
-  eras.hidden=family.length<2;
-  eras.innerHTML=eras.hidden?'':family.map(k=>`<button data-id="${k}" aria-pressed="${k===id}" title="${FLEET[k].gen}">${FLEET[k].year}</button>`).join('');
+  if(d.trl?.types){
+    if(!d.trl.types.some(t=>t.id===state.trl))state.trl=d.trl.types[0].id;
+    eras.hidden=false;
+    eras.innerHTML=d.trl.types.map(t=>`<button data-trl="${t.id}" aria-pressed="${t.id===state.trl}">${t.name}</button>`).join('');
+  }else if(d.busSign){
+    const [off,cnt]=LED_POOL_RANGE[d.ledPool||'city']||[0,LED_ROUTES.length];
+    const defIdx=off+(id==='coach3'?4:0);
+    if(state.ledCar!==id||state.led<off||state.led>=off+cnt){state.led=defIdx;state.ledCar=id}
+    TRL[id].mat.userData.u.uLedPick.value=state.led;
+    const showCnt=Math.min(cnt,8);
+    eras.hidden=false;
+    eras.innerHTML=Array.from({length:showCnt},(_,i)=>{
+      const idx=off+i,[no,to]=LED_ROUTES[idx];
+      return `<button data-led="${idx}" aria-pressed="${idx===state.led}" title="${no} ${to}">${no}</button>`;
+    }).join('');
+  }else{
+    eras.hidden=family.length<2;
+    eras.innerHTML=eras.hidden?'':family.map(k=>`<button data-id="${k}" aria-pressed="${k===id}" title="${FLEET[k].gen}">${FLEET[k].year}</button>`).join('');
+  }
 }
 // Find the glass once per model. Switching to a traffic LOD keeps the camera fixed.
 const mirrorTargets=new Map(),pullTargets=new Map();
@@ -74,7 +92,7 @@ function frontPull(){
 function mirrorTarget(){
   const d=FLEET[current];
   if(!mirrorTargets.has(d)){
-    let target=d.bike?[.332,1.19,.45]:[d.hx+.21,1.58,d.hz-.52];
+    let target=d.bike?[.332,1.19,.45]:[d.hx+.21,d.trl?2.32:1.58,d.hz-.52];
     if(d.play&&!d.bike){
       const {position:p,aM}=CARLIB[current].hi.attributes;
       const box=new T.Box3(),v=new T.Vector3();
@@ -101,7 +119,7 @@ function framing(d,aspect){
     case 'door':{
       if(d.bike)return [0,.82,-.232,1.32*fit];
       if(!d.profile&&d.series!=='modelY'&&current!=='model3'&&current!=='carrera')
-        return [d.hx,d.heavy?1.27:.906,d.hz-1.39,1.56*fit];
+        return [d.hx,d.trl?1.85:d.heavy?1.27:.906,d.hz-(d.trl?1.65:1.39),1.56*fit];
       const target=d.play&&d.profile&&frontPull();
       if(target)return [...target,1.15*fit];
       const sport=current==='carrera',ev=d.series==='modelY'||current==='model3';
@@ -137,28 +155,55 @@ function draw(){
     view.wheels([0,1,2,3].map(i=>({sus:0,sp:state.spin,st:i<2?angle:0})));
   }else if(parked){
     TRQ.add(key,new T.Matrix4().makeRotationZ(lean),new T.Color(col),0,.42,0,0,0,0);
-  }else TRQ.add(current,new T.Matrix4().makeRotationZ(lean),new T.Color(col),state.spin,angle,h,b,state.signal?2:0,far?80:0);
-  TRQ.end();blob(0,0,0,0,d.hx,d.hz);BLOB.instanceMatrix.needsUpdate=true;
+  }else if(d.trl){
+    const T_=d.trl,tv=T_.types?.find(t=>t.id===state.trl)||T_.types?.[0]||{id:'dry',cols:T_.cols};
+    const fold=$('#roll').checked?-.28*Math.sin(state.spin*.22):0,hz5=T_.cabOff+T_.hitchZ;
+    const cm=new T.Matrix4().makeTranslation(0,0,T_.cabOff);
+    const tm=new T.Matrix4().makeTranslation(-Math.sin(fold)*T_.kingZ,0,hz5-Math.cos(fold)*T_.kingZ).multiply(new T.Matrix4().makeRotationY(fold));
+    TRQ.addPart(current,'cab',cm,new T.Color(col),state.spin,angle,h,b,state.signal?2:0,far?80:0,0);
+    TRQ.addPart(current,'trl_'+tv.id,tm,new T.Color(tv.cols[0]),state.spin,0,h,b,state.signal?2:0,far?80:0,3);
+    blob(0,0,T_.cabOff,0,d.hx,T_.cabHz);
+    blob(-Math.sin(fold)*T_.kingZ,0,hz5-Math.cos(fold)*T_.kingZ,fold,d.hx,T_.trlHz);
+  }else{
+    if(d.busSign&&state.led>=0)TRL[current].mat.userData.u.uLedPick.value=state.led;
+    TRQ.add(current,new T.Matrix4().makeRotationZ(lean),new T.Color(col),state.spin,angle,h,b,state.signal?2:0,far?80:0);
+  }
+  TRQ.end();if(!d.trl)blob(0,0,0,0,d.hx,d.hz);BLOB.instanceMatrix.needsUpdate=true;
   const c=GL.cam,[x,y,z,radius]=framing(d,c.aspect),r=radius*state.zoom;
   const {pitch,yaw}=state;
   c.position.set(x+Math.sin(yaw)*Math.cos(pitch)*r,y+Math.sin(pitch)*r,z+Math.cos(yaw)*Math.cos(pitch)*r);
   c.lookAt(x,y,z);c.updateMatrixWorld();
-  const tris=(hero?CARLIB[current].hi:TRL[key].g[+far]).index.count/3;
-  $('#stats').textContent=[d.gen,d.era,hero?(d.bike?'騎乘模型':'可駕駛'):parked?'路邊停放':far?'遠距車流':'近距車流',d.kind,(2*d.hz).toFixed(2)+' m',tris.toLocaleString()+' 三角面'].join('　·　');
+  const tris=d.trl?(TRL[current].parts.cab.g[+far].index.count+TRL[current].parts['trl_'+(state.trl||'dry')].g[+far].index.count)/3:(hero?CARLIB[current].hi:TRL[key].g[+far]).index.count/3;
+  $('#stats').textContent=[d.gen,d.era,hero?(d.bike?'騎乘模型':'可駕駛'):parked?'路邊停放':far?'遠距車流':'近距車流',d.kind,(2*d.hz).toFixed(2)+' m',d.trans,d.suspLabel+' '+d.suspLayout,d.rimLabel+' '+d.tireSize,tris.toLocaleString()+' 三角面'].filter(Boolean).join('　·　');
   renderFrame(.016);
 }
-// 公車字幕機需要時間前進。
-let _led=0;requestAnimationFrame(function tick(t){const dt=Math.min(.1,(t-_led)/1000);_led=t;if(current==='bus'&&!document.hidden){U.uTime.value+=dt;draw()}requestAnimationFrame(tick)});
+// 靜止預覽時，字幕機、攪拌筒與警示燈仍持續運作。
+let _led=0;requestAnimationFrame(function tick(t){const dt=Math.min(.1,(t-_led)/1000);_led=t;if((FLEET[current]?.busSign||FLEET[current]?.drum||FLEET[current]?.beacon)&&!document.hidden){U.uTime.value+=dt;draw()}requestAnimationFrame(tick)});
 function step(n){selectCar(ids[(list.selectedIndex+n+ids.length)%ids.length]);draw()}
 (async()=>{
   initGfx();GL.cam.fov=33;GL.cam.updateProjectionMatrix();buildBlob();U.uAmb.value=0;U.uLFr.value.w=0;
   GL.sun.shadow.normalBias=.012;GL.sun.shadow.mapSize.set(2048,2048);
   const ground=new T.Mesh(new T.PlaneGeometry(150,150),new T.MeshStandardMaterial({color:0x65707a,roughness:.91}));
   patch(ground.material,{key:'fleetFloor',nosvf:1});ground.rotation.x=-PI/2;ground.position.y=-.008;ground.receiveShadow=true;GL.scene.add(ground);
+  const zebra=$('#zebra');
+  zebra.checked=urlq.get('zebra')==='1';
+  carMaterial.inspect={enabled:{value:zebra.checked},fragment:`
+    if(uZebra){
+      vec3 reflectDir=reflect(-normalize(vViewPosition),normalize(vNormal));
+      vec3 worldDir=transformDirectionByInverseViewMatrix(reflectDir,viewMatrix);
+      float stripe=smoothstep(-.35,.35,cos((worldDir.y+.14*worldDir.z)*18.));
+      gl_FragColor.rgb=(isC(0.)||isC(24.))?mix(vec3(.016,.022,.03),vec3(.8,.9,1.),stripe):vec3(.028);
+    }`};
+  zebra.onchange=()=>{carMaterial.inspect.enabled.value=zebra.checked;draw()};
   await loadTraffic();
   for(const k of ids)list.add(new Option([FLEET[k].n,FLEET[k].year,FLEET[k].gen].filter(Boolean).join(' · '),k));
+  if(urlq.get('trl'))state.trl=urlq.get('trl');
   selectCar(FLEET[urlq.get('car')]?urlq.get('car'):ids[0]);
   $('#eras').onclick=e=>{
+    const tv=e.target.dataset.trl;
+    if(tv&&tv!==state.trl){state.trl=tv;selectCar(current);draw();return}
+    const lv=e.target.dataset.led;
+    if(lv!=null){state.led=+lv;selectCar(current);draw();return}
     const k=e.target.dataset.id;
     if(k&&k!==current){selectCar(k);draw()}
   };

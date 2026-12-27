@@ -1,12 +1,12 @@
 // ───────── 總統府—凱達格蘭大道—景福門軸線：總統府、南廣場與介壽公園、臺北賓館、外交部、張榮發基金會大樓；二二八和平公園 ─────────
 // PRX 總統府：原點為重慶南路與凱道中線交點，+z 沿正門朝東、+x 沿重慶南路往北（路偏 5.7°，建物與路平行）
 // AX1 凱道西段（重慶南路→公園路）、AX2 東段（公園路→東門圓環）：+x 沿路往東、+z 往南
-const PRX=ktXf(-1456,253,1.471),AX1=ktXf(-1456,253,-.134),AX2=ktXf(-1335,272,-.263),PKX=ktXf(-1385,178,-.14),EVX=ktXf(-1166,327,-1.834);
+const PRX=ktXf(-2115,398,1.5708),AX1=ktXf(-2114,398.2,-0.1981),AX2=ktXf(-1946.5,431.8,-0.1981),AX3=ktXf(-1957.8,429.6,-0.1981),PKX=ktXf(-2006,344,-0.0700,0.72),EVX=ktXf(-1672,473,-1.6910);
 const AXS=[[18,26.6],[18,70],[99,70],[108,26.6]],AXG=[[12.5,-27.4],[73,-27.4],[90,-38],[90,-89],[12.5,-89]],AXM=[[12,27.4],[12,70],[90,70],[90,38],[73,27.4]];
-ktSite(PRX,[[-49,-14],[49,-14],[49,-78],[-49,-78]]);ktSite(AX1,AXS);ktSite(AX2,AXG);ktSite(AX2,AXM);ktSite(EVX,[[-14,46],[14,46],[14,-11],[-14,-11]]);
+ktSite(PRX,[[-49,-14],[49,-14],[49,-78],[-49,-78]]);ktSite(AX1,AXS);ktSite(AX2,AXG);ktSite(AX3,AXM);ktSite(EVX,[[-14,46],[14,46],[14,-11],[-14,-11]]);
 // 凱道是整面柏油、只有雙黃線
-ktNoMedian('凱達格蘭大道',-1460,-1262,244,295);
-function lmPres(){try{LB.X=PRX;prOffice();LB.X=AX1;axSouth();LB.X=AX2;axGuest();axMofa();LB.X=EVX;axEvg();LB.X=PKX;pk228()}finally{LB.X=null}}
+ktNoMedian('凱達格蘭大道',-2140,-1820,370,480);
+function lmPres(){try{LB.X=PRX;prOffice();LB.X=AX1;axSouth();LB.X=AX2;axGuest();LB.X=AX3;axMofa();LB.X=EVX;axEvg();LB.X=PKX;pk228()}finally{LB.X=null}}
 // ── 總統府：日字形平面的東翼為主立面，尺寸為實物的 .7
 function prOffice(){const b=new KB(0,0,0),D=new KB(0,0,0),G=new KB(0,0,0),F=-27.5,RD='#80443a',WH='#cfc8b8',GN='#a3b59c',ST='#b8b09c',B=(x0,x1,z0,z1)=>[[x0,z1],[x1,z1],[x1,z0],[x0,z0]];
   const brick=(P,y0,y1)=>b.c(RD,.85).t(4).prism(P,y0,y1),wh=(P,y0,y1,e=.12)=>b.c(WH,.7).t(0).prism(ktOff(P,e),y0,y1,{bot:1}),stripe=(P,y0,y1,s=1.05,h=.42)=>{for(let y=y0;y<y1-.2;y+=s)wh(P,y,y+h,.07)};

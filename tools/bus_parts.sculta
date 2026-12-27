@@ -1,0 +1,17 @@
+# 公車共用實體零件，公尺。匯出後 Y 向上，車頭朝 +Z。
+# sculta eval --strict --scene --out tools/bus_parts.glb tools/bus_parts.sculta
+# 鏡殼背面朝車頭，鏡片留出一圈黑邊。以鏡臂固定點為原點。
+def housing(w,h,d,r,b) = box(w,h,d) | bevel(vertical,r,segs=3) | bevel(top_rim,b,segs=2) | rot(90,0,0) | smooth(angle=50)
+def pane(w,h,r) = box(w,h,0.009) | bevel(vertical,r,segs=3) | rot(90,0,0)
+coachArm = extrude2d([(-0.016,0.04),(0.11,0.02),(0.30,-0.24),(0.37,-0.39),(0.37,-0.51),(0.27,-0.51),(0.26,-0.40),(0.19,-0.30),(-0.016,-0.14)],-0.05,0.05) | bevel(all,0.019,segs=2) | rot(-9,0,0) | smooth(angle=48)
+coachCap = housing(0.222,0.538,0.158,0.084,0.066) | move(0.32,-0.46,-0.173)
+coachRim = housing(0.213,0.518,0.056,0.078,0.018) | move(0.32,-0.387,-0.173)
+coachMain = pane(0.188,0.339,0.050) | move(0.32,-0.356,-0.106)
+coachWide = pane(0.183,0.116,0.038) | move(0.32,-0.356,-0.347)
+miniCap = housing(0.153,0.31,0.10,0.047,0.038)
+miniGlass = pane(0.130,0.284,0.032) | move(0,0.052,0)
+miniWide = housing(0.149,0.119,0.091,0.037,0.03) | move(0,0,-0.215)
+# 前後收窄的空調外殼，底面嵌入車頂。天窗及風扇護圈另裝。
+condenser = extrude2d([(-0.95,-1.64),(-0.76,-2.21),(0.76,-2.21),(0.95,-1.64),(0.95,1.72),(0.84,2.11),(-0.84,2.11),(-0.95,1.72)],-0.055,0.19) | bevel(vertical,0.095,segs=2) | bevel(top_rim,0.08,segs=3) | smooth(angle=44)
+fanRing = pipe(0.391,0.363,0.026,segs=24)
+hatch = box(0.73,0.64,0.084) | bevel(vertical,0.08,segs=3) | bevel(top_rim,0.033,segs=2) | smooth(angle=50)

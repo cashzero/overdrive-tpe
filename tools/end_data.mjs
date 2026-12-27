@@ -36,7 +36,14 @@ import {modelYJuniper} from './ends_data/modelYJuniper.mjs';
 import {carrera} from './ends_data/carrera.mjs';
 import {yaris150} from './ends_data/yaris150.mjs';
 import {yaris90} from './ends_data/yaris90.mjs';
-const data={fit,fit2,fit3,golf,sienta,yarisCross,kicks,hrv,mazda3,rav4,rav4xa40,rav4xa30,camry,camry8,camry7,altis11,altis10,crv,crv5,crv4,nx,glc,c300,m3,focus,wish,gr,focus3,tiida,tiida1,model3,modelY,modelYJuniper,carrera,yaris150,yaris90};
+import {rs6} from './ends_data/rs6.mjs';
+import {m2} from './ends_data/m2.mjs';
+import {macan} from './ends_data/macan.mjs';
+import {x1} from './ends_data/x1.mjs';
+import {x3} from './ends_data/x3.mjs';
+import {cayenne} from './ends_data/cayenne.mjs';
+import {livina} from './ends_data/livina.mjs';
+const data={cayenne,livina,x1,x3,rs6,m2,macan,fit,fit2,fit3,golf,sienta,yarisCross,kicks,hrv,mazda3,rav4,rav4xa40,rav4xa30,camry,camry8,camry7,altis11,altis10,crv,crv5,crv4,nx,glc,c300,m3,focus,wish,gr,focus3,tiida,tiida1,model3,modelY,modelYJuniper,carrera,yaris150,yaris90};
 export const cars=Object.fromEntries(Object.entries(data).map(([id,x])=>[id,endsFrom(x)]));
 // 由側面照片量得的車身剖面，取代 fleet.js 與 passenger.mjs 的估計值。
 export const shapes=Object.fromEntries(Object.entries(data).filter(([,x])=>x.shape).map(([id,x])=>[id,x.shape]));
