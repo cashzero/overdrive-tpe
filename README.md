@@ -34,6 +34,7 @@ python3 -m http.server 8000
 其他開發預覽頁：
 - `dev_cars.html`：全車隊 3D 模型、LOD、烤漆、頭尾燈與局部特寫檢視器
 - `dev_world.html`：場景與路網除錯檢視器
+- `map_view.html`：完整 3D 地圖檢視器（無車輛，可縮放、轉動、鳥瞰），地圖開發用，見 [docs/map-viewer.md](docs/map-viewer.md)
 
 ## 操作方式
 
@@ -101,6 +102,7 @@ Python 需安裝 fonttools 與 brotli（專案的 `.venv` 已包含）；字型�
 ├── index.dev.html   # 開發版進入點
 ├── dev_cars.html    # 車輛模型預覽工具
 ├── dev_world.html   # 世界場景除錯頁
+├── map_view.html    # 3D 地圖檢視器（地圖開發用）
 ├── docs/            # 地圖製作標準流程與研究結論
 ├── src/             # 遊戲核心（渲染、物理、道路、車流、賽事、HUD、音效）
 ├── assets/          # 地圖資料、高度圖、車輛 GLB 模型、材質與介面圖檔
