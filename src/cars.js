@@ -913,13 +913,13 @@ class CarView{constructor(id,o={}){const lib=CARLIB[id];this.id=id;this.def=CARS
   setPaint(a,b){this.u.uP1.value.set(a);if(b)this.u.uP2.value.set(b)}
   // w: 每輪 {sus 相對行程, st 轉向, sp 轉角}
   wheels(w){
-    const E=this._e??=new T.Euler(),matrices=this.u.uWM.value;
+    const E=this._e??=new T.Euler(),matrices=this.u.uWM.value,visLim=this.def.bike?.78:.62;
     for(let i=0;i<4;i++){
-      const c=this.C[i],y=c.y+w[i].sus;
-      E.set(this.def.bike&&i===1?0:w[i].sp,w[i].st,0,'YXZ');
+      const c=this.C[i],y=c.y+w[i].sus,st=clamp(w[i].st,-visLim,visLim);
+      E.set(this.def.bike&&i===1?0:w[i].sp,st,0,'YXZ');
       matrices[i].makeRotationFromEuler(E).setPosition(c.x,y,c.z);
       // Hero-only calipers ride on the uprights and never spin with the disc.
-      if(!this.def.bike)matrices[i+4].makeRotationY(w[i].st).setPosition(c.x,y,c.z);
+      if(!this.def.bike)matrices[i+4].makeRotationY(st).setPosition(c.x,y,c.z);
     }
     if(this.def.bike){
       const c=this.C[1];

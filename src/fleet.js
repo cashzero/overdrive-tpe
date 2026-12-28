@@ -400,6 +400,34 @@ const suspLayouts={
   duke:'前正叉 / 後單槍',jog:'前正叉 / 後單槍',gp:'前正叉 / 後單槍',
   gogoro2:'前正叉 / 後雙槍',cygnus:'前正叉 / 後雙槍',jet:'前正叉 / 後雙槍'
 };
+// 各車原廠最小迴轉半徑（外前輪軌跡半徑 curb-to-curb，公尺；依台灣上市規格表）
+const turnRadii={
+  garbage:7.5,mixer:9.5,
+  cayenne:6.05,livina:5.2,
+  x1:5.85,x3:6.0,
+  rs6:6.05,m2:5.95,macan:6.0,
+  altis:5.3,altis10:5.3,altis11:5.4,
+  fit:4.9,fit2:4.7,fit3:4.9,
+  sienta:5.3,yarisCross:5.2,yaris150:5.1,yaris90:4.7,
+  kicks:5.1,hrv:5.5,cross:5.2,mazda3:5.3,
+  rav4:5.5,rav4xa30:5.4,rav4xa40:5.3,
+  camry:5.7,camry7:5.5,camry8:5.7,
+  crv:5.5,crv4:5.5,crv5:5.5,
+  nx:5.8,golf:5.45,c300:5.55,
+  modelY:6.06,modelYJuniper:6.06,gr:5.3,
+  model3:5.8,m3:6.1,carrera:5.6,
+  wish:5.4,taxi:5.3,jspace:4.9,townace:4.9,
+  canter:6.2,hino500:8.5,semi:8.0,bus:10.5,ebus:10.8,minibus:6.5,coach:11.0,coach3:11.2,
+  tiida:5.2,tiida1:5.2,glc:5.9,
+  focus:5.4,focus3:5.5,
+  duke:1.9,jog:1.8,gp:1.9,
+  gogoro2:2.0,cygnus:2.05,jet:1.95
+};
+// 由軸距、前輪半輪距與原廠最小迴轉半徑反推 Ackermann 等效中心前輪最大轉角（弧度）
+const maxSteerOf=(wb,track,turnR,bike)=>{
+  const rRear=Math.sqrt(Math.max(turnR*turnR-wb*wb,.25))-(bike?0:track);
+  return +Math.min(bike?.80:.72,Math.max(.42,Math.atan2(wb,Math.max(.5,rRear)))).toFixed(4);
+};
 
 // 同車型不同動力／規格：不影響車體建模與車流貼圖，由玩家在車庫切換。
 function setTrims(id,modelName,defaultTrim,list){
@@ -550,7 +578,9 @@ for(const [id,d] of Object.entries(FLEET)){
   const [gears,trans]=transmissions[id];
   const ts=tireSizes[id];
   const sl=suspLayouts[id];
-  Object.assign(d,{gen,launch,year,era,tireSize:ts,gears,trans,series:d.series??id,modelName:d.modelName??d.n},
+  const turnR=turnRadii[id]||(d.bike?1.95:d.heavy?9.5:5.4);
+  const maxSteer=maxSteerOf(d.wb,d.wh[0][0],turnR,!!d.bike);
+  Object.assign(d,{gen,launch,year,era,tireSize:ts,gears,trans,turnR,maxSteer,series:d.series??id,modelName:d.modelName??d.n},
     tireFields(id,d.baseMu,!!d.bike,!!d.heavy,ts),
     suspFields(id,d.body,d.baseMu,!!d.bike,!!d.heavy,sl,d.defaultTrim));
 }

@@ -8,7 +8,7 @@ class Car{
     const bodyHcg=def.body==='coupe'?-.025:def.body==='suv'||def.body==='mpv'?.03:def.body==='van'||def.body==='pickup'?.045:def.heavy?.10:0;
     this.hcg=def.bike?.51:clamp(.40+bodyHcg+(su.hcg||0),.35,.54);const m=this.m=def.mass;
     const F=def.wh[0],R=def.wh[1];this.wb=F[2]-R[2];this.W=[[F[0],F[1],F[2]],[-F[0],F[1],F[2]],[R[0],R[1],R[2]],[-R[0],R[1],R[2]]].map((c,i)=>({c:V3(c[0],c[1]-this.hcg,c[2]),x:0,xv:0,om:0,sp:0,st:0,Fz:0,k:0,a:0,s:0,on:false,surf:0,gy:0,n:V3(0,1,0),gp:V3(),load:1,wet:0}));
-    const zf=F[2],zr=-R[2];this.wf=zr/(zf+zr);this.x0=def.bike?.072:su.x0;const L=def.hz*2,Wd=def.hx*2;this.I=V3(m*(L*L+.9)/12*.85,m*(L*L+Wd*Wd)/12*.92,m*(Wd*Wd+1.0)/12*1.1);
+    const zf=F[2],zr=-R[2];this.zf=zf;this.zr=zr;this.wf=zr/(zf+zr);this.maxSteer=def.maxSteer||(def.bike?.72:.60);this.x0=def.bike?.072:su.x0;const L=def.hz*2,Wd=def.hx*2;this.I=V3(m*(L*L+.9)/12*.85,m*(L*L+Wd*Wd)/12*.92,m*(Wd*Wd+1.0)/12*1.1);
     this.gear=1;this.rpm=1000;this.shT=0;this.resetControls();this.inp={t:0,b:0,s:0,h:0};this.ng=def.ev||def.bike?1:def.gears||(def.rpm>8500?7:6);const vt=def.top/3.6,v1=def.ev?vt*1.03:Math.min(16.5+vt*.03,vt*.48);this.gv=[];for(let i=0;i<this.ng;i++)this.gv.push(this.ng===1?vt*1.05:v1*Math.pow(vt*1.05/v1,i/(this.ng-1)));this.up=0;
     // 扭力正規化
     const cv=x=>def.ev?(x<.38?1:.38/x):clamp(.46+1.72*x-1.34*x*x,.25,1.02);let pk=0;for(let x=.2;x<=1;x+=.02)pk=Math.max(pk,cv(x)*x);this.cv=cv;this.Pn=def.pw*1000/pk*.93;this.drag=def.pw*1000*.80/Math.pow(vt,3);this.hit=0;this.hitP=V3();this.air=0;this.upsd=0;this.nitro=0;this.muK=1;this.g={};this.tR=0;this.spd=0;this.latG=0;this.lonG=0;this._a=V3();this._b=V3();this._c=V3();this._f=V3();this._t=V3();this.f=V3(0,0,1);this.l=V3(1,0,0);this.u=V3(0,1,0)}
@@ -44,11 +44,14 @@ class Car{
     const assisted=SET.tcs&&!this.ai&&!I.lockRev&&!I.h&&sp>0;
     // 軸距和抓地力決定彎道轉角。高速減少額外的前輪滑角，短軸機車保留的角度更小。
     const extra=assisted?lerp(.085,d.bike?.035:.05,sstep(5,22,va)):.085;
-    const dm=clamp(Math.atan(this.wb*muG*1.12/(va*va))+extra,.04,.60);
-    const beta=sp>4?Math.atan2(this.v.dot(this.l),sp):0;
-    const bd=this.ai?Math.sign(beta)*Math.max(0,Math.abs(beta)-.11):beta;
+    const dm=clamp(Math.atan(this.wb*muG*1.12/(va*va))+extra,.04,this.maxSteer);
+    // 扣除質心在後軸前方造成的阿克曼幾何橫向速度，只對真正的車尾側滑提供反打輔助，避免低中速正常轉彎誤加舵。
+    const betaRear=sp>4?Math.atan2(this.v.dot(this.l)-this.w.dot(this.u)*this.zr,sp):0;
+    const dead=this.ai?.11:.09;
+    const bd=Math.sign(betaRear)*Math.max(0,Math.abs(betaRear)-dead);
     const cs=clamp(bd,-.7,.7)*(this.ai?.8:SET.tcs?.62:.35)*sstep(4,12,va);
-    const tg=clamp(-I.s*dm+cs,-.68,.68);
+    const limSt=Math.max(.68,this.maxSteer+.10);
+    const tg=clamp(-I.s*dm+cs,-limSt,limSt);
     const rate=lerp(4.6,2.6,sstep(10,60,va));
     this.steer+=clamp(tg-this.steer,-rate*dt,rate*dt);
     // 檔位
@@ -80,7 +83,9 @@ class Car{
         this.w.addScaledVector(this.u,(wy-cur)*(1-Math.exp(-dt*(assisted?8:this.ai?4.5:2.1))));
     }
     if(!this.gr){this.air+=dt;const r=this.w.dot(this.f),pt=this.w.dot(this.l);this.w.addScaledVector(this.f,-r*dt*1.2);this.w.addScaledVector(this.l,-pt*dt*1.4)}else this.air=0;
-    this.w.multiplyScalar(1-dt*.25);if(this.spd<.5&&I.t<.03&&this.gr>2){this.v.multiplyScalar(1-dt*5);this.w.multiplyScalar(1-dt*6)}
+    // 著地時偏航角速度由輪胎摩擦自然阻尼，僅對翻滾／俯仰（或未著地時全部軸）施加小幅角阻尼，避免低速轉彎產生系統性偏大
+    if(this.gr<2)this.w.multiplyScalar(1-dt*.25);else{const wy=this.w.dot(this.u);this.w.multiplyScalar(1-dt*.25).addScaledVector(this.u,wy*dt*.25)}
+    if(this.spd<.5&&I.t<.03&&this.gr>2){this.v.multiplyScalar(1-dt*5);this.w.multiplyScalar(1-dt*6)}
     // Scooter axles each share one centreline contact between the two
     // half-load tire samples. Balance the chassis and lean the visible rider.
     if(d.bike&&!this.down&&this.gr>=2){
@@ -92,11 +97,24 @@ class Car{
       this.w.addScaledVector(this.f,(want*9-roll*2.2)*Math.min(1,dt*10));
     }
     this.body(dt);this.upsd=!this.down&&this.u.y<.35&&this.spd<5?this.upsd+dt:0}
-  sub(h,Tq,brk,last){const d=this.d,wd=d.drive,Wn=this.m*GR;const fx=this._f.set(0,-Wn,0);let tx=0,ty=0,tz=0;let gr=0,sR=0,sF=0;const up=this.u,W=this.W;const lsd=[(W[0].om-W[1].om)*60,(W[2].om-W[3].om)*110];
+  sub(h,Tq,brk,last){const d=this.d,wd=d.drive,Wn=this.m*GR;const fx=this._f.set(0,-Wn,0);let tx=0,ty=0,tz=0;let gr=0,sR=0,sF=0;const up=this.u,W=this.W;
+    // 前輪 Ackermann 內外輪差角，使兩前輪共同對齊轉向圓心，減少低速拉扯
+    let stL=this.steer,stR=this.steer;
+    const trF=Math.abs(W[0].c.x),trR=Math.abs(W[2].c.x);
+    if(!d.bike&&Math.abs(this.steer)>1e-4){
+      const sgn=Math.sign(this.steer),R0=this.wb/Math.tan(Math.abs(this.steer));
+      const inA=Math.atan(this.wb/Math.max(.35,R0-trF)),outA=Math.atan(this.wb/(R0+trF));
+      stL=sgn>0?inA:-outA;stR=sgn>0?outA:-inA;
+    }
+    // 限滑差速器先扣除正常過彎的幾何輪速差，只抑制真正的單輪打滑，不產生低速卡舵阻力矩
+    const wU=this.w.dot(up),vF=this.v.dot(this.f),vL=this.v.dot(this.l);
+    const gF=((vF-wU*trF)*Math.cos(stL)+(vL+wU*this.zf)*Math.sin(stL)-((vF+wU*trF)*Math.cos(stR)+(vL+wU*this.zf)*Math.sin(stR)))/d.r;
+    const gR=-2*trR*wU/d.r;
+    const lsd=[((W[0].om-W[1].om)-gF)*60,((W[2].om-W[3].om)-gR)*110];
     for(let i=0;i<4;i++){const w=W[i],fr=i<2;const a=this._a.copy(w.c).applyQuaternion(this.q);const cx=a.x+this.p.x,cy=a.y+this.p.y,cz=a.z+this.p.z,n=w.n;const un=Math.max(up.x*n.x+up.y*n.y+up.z*n.z,.3);const di=((cx-w.gp.x)*n.x+(cy-w.gp.y)*n.y+(cz-w.gp.z)*n.z)/un;const x=d.r-di;const sh=fr?this.wf:1-this.wf;const kS=Wn*sh*.5/this.x0;
       // 接觸點速度
       const rx=a.x-up.x*di,ry=a.y-up.y*di,rz=a.z-up.z*di;const vx0=this.v.x+this.w.y*rz-this.w.z*ry,vy0=this.v.y+this.w.z*rx-this.w.x*rz,vz0=this.v.z+this.w.x*ry-this.w.y*rx;
-      let Td=Tq*(fr?wd[0]:wd[1])*.5;const df=lsd[fr?0:1]*(i%2?1:-1);if(!d.bike&&(fr?wd[0]:wd[1])>0)Td+=df;const Iw=d.bike?.18:1.1+d.mass*.0006;w.st=fr?this.steer:0;
+      let Td=Tq*(fr?wd[0]:wd[1])*.5;const df=lsd[fr?0:1]*(i%2?1:-1);if(!d.bike&&(fr?wd[0]:wd[1])>0)Td+=df;const Iw=d.bike?.18:1.1+d.mass*.0006;w.st=fr?(i===0?stL:stR):0;
       if(x<-.10){w.on=false;w.x=damp(w.x,-.10,18,h);w.Fz=0;w.s=0;w.k=0;w.a=0;w.om+=Td/Iw*h;w.om*=1-Math.min(1,brk*20*h);if(this.hb&&!fr)w.om*=.8;w.om=clamp(w.om,-60,d.top/3.6*1.15/d.r);continue}
       const xv=-(vx0*n.x+vy0*n.y+vz0*n.z)/un;const op=W[i^1],su=this.su,trv=d.bike?.075:su.travel;
       let Fz=kS*(x+this.x0)+(d.bike?0:(x-(op.on?op.x:0))*kS*su.arb)+xv*Wn*sh*.5*(xv>0?.135:.19)*1.35*su.damp;
@@ -217,6 +235,6 @@ class Driver{constructor(car,route,o={}){this.c=car;this.r=route;this.sk=o.skill
     for(const q of others){if(q===c)continue;const dx=q.p.x-c.p.x,dz=q.p.z-c.p.z;const a=dx*c.f.x+dz*c.f.z,b=dx*c.l.x+dz*c.l.z;if(a>1&&a<8+sp*.55&&Math.abs(b)<2.5){const dv=sp-q.v.dot(c.f);if(dv>-2){of+=(b>0?1:-1)*2.3;if(a<6.5&&Math.abs(b)<1.8)blk=Math.min(blk,.9)}}}
     const T0=R.at(this.i+la),lim='AB'.includes(T0.e.t)?3.4:T0.e.t==='J'?3.4:T0.e.t==='K'?2.2:T0.e.t==='R'?1.2:2.0;of=clamp(of,-Math.min(lim,T0.rm??9),lim*.85);this.of=damp(this.of??of,of,1.6,dt);const tx=T0.x-T0.tz*this.of,tz=T0.z+T0.tx*this.of;const dx=tx-c.p.x,dz=tz-c.p.z;const a=dx*c.f.x+dz*c.f.z,b=dx*c.l.x+dz*c.l.z;const ld=Math.hypot(a,b)||1;// 路徑追蹤：曲率前饋＋橫向誤差/航向誤差的二階臨界阻尼回授
     const A0=R.at(this.i);const u0=this.i+clamp(((c.p.x-A0.x)*A0.tx+(c.p.z-A0.z)*A0.tz)/5,-.6,.6);const eL=(c.p.x-A0.x)*-A0.tz+(c.p.z-A0.z)*A0.tx-this.of;const vv=Math.max(sp,5);const A1=R.lerp(u0+vv*.022,_ra),kap=(R.lerp(u0+vv*.026,_rb).k+R.lerp(u0+vv*.05,_rb).k)/2;const hx=c.v.x*.6/vv+c.f.x*.4,hz=c.v.z*.6/vv+c.f.z*.4;const psi=Math.atan2(hx*-A1.tz+hz*A1.tx,hx*A1.tx+hz*A1.tz);const om=lerp(3.1,1.9,sstep(10,60,vv));const k1=Math.min(om*om*c.wb/(vv*vv),.17),k2=Math.min(2*om*c.wb/vv,1.5);const de=-Math.atan(c.wb*kap)*(1+.10*sstep(10,40,vv))+clamp(eL,-3.5,3.5)*k1+psi*k2;
-    const va=Math.max(Math.abs(sp),1),dm=clamp(Math.atan(c.wb*c.d.mu*c.muK*GR*1.12/(va*va))+.085,.04,.60);
+    const va=Math.max(Math.abs(sp),1),dm=clamp(Math.atan(c.wb*c.d.mu*c.muK*GR*1.12/(va*va))+.085,.04,c.maxSteer);
     const vt=Math.min(this.v[this.i],R.at(this.i+2)?this.v[R.loop?(this.i+2)%R.n:Math.min(R.n-1,this.i+2)]:99)*Math.sqrt(c.muK)*this.rb*blk;const I=c.inp;I.s=clamp(-de/dm,-1,1);if(a<0)I.s=b>0?-1:1;const e=vt-sp;I.t=e>0?clamp(.25+e*.4,0,1):0;I.b=e<-1.2?clamp(-e*.16,0,1):0;I.h=0;I.lockRev=1;if(Math.abs(I.s)>.85&&sp>12)I.t*=.6;
     if(sp<1.5&&!this.hold)this.stuck+=dt;else this.stuck=Math.max(0,this.stuck-dt*2);if(this.stuck>2.6||n.d>26||c.upsd>2||c.p.y<-2.3){const p=R.at(this.i+2);c.place(p.x,p.y+.2,p.z,Math.atan2(p.tx,p.tz),8);this.stuck=0}}}

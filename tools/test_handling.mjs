@@ -137,4 +137,32 @@ const vanRoll=cornerRoll(carSpec('jspace'));
 const altisRoll=cornerRoll(carSpec('altis','18'));
 const porscheRoll=cornerRoll(carSpec('carrera','s'));
 assert(vanRoll>altisRoll&&altisRoll>porscheRoll,'suspension roll ordering: van '+vanRoll.toFixed(3)+' > altis '+altisRoll.toFixed(3)+' > 911 '+porscheRoll.toFixed(3));
-console.log('OK handling, braking (Altis '+altisDists.map(x=>x.toFixed(1)+'m').join(' / ')+', Golf 16" '+golf16.toFixed(1)+'m vs 19" '+golf19.toFixed(1)+'m, 911 180->0 '+porscheHigh.dist.toFixed(1)+'m), suspension roll ('+vanRoll.toFixed(3)+' / '+altisRoll.toFixed(3)+' / '+porscheRoll.toFixed(3)+') and reverse on',fleet.length,'vehicles ('+variantsTested+' trim variants), keyboard/touch/analog inputs');
+// Turning radius & Ackermann verification: steady-state 10 km/h curb-to-curb radius matches spec.turnR.
+function turnRadius(spec,kmh=10){
+  SET.tcs=1;
+  const c=new Car(spec),vT=kmh/3.6,tr=spec.wh[0][0],zf=spec.wh[0][2];
+  c.place(0,0,0,0,vT);
+  let sumR=0,cnt=0;
+  for(let i=0;i<600;i++){
+    const f=c.v.dot(c.f);
+    c.inp.t=clamp(.12+(vT-f)*.45,0,1);c.inp.b=0;c.inp.s=1;c.inp.h=0;c.inp.lockRev=1;
+    c.step(H,2);
+    if(i>=420){
+      const wU=c.w.dot(c.u),icrX=f/wU,icrZ=-c.v.dot(c.l)/wU;
+      sumR+=Math.max(Math.hypot(tr-icrX,zf-icrZ),Math.hypot(-tr-icrX,zf-icrZ));cnt++;
+    }
+  }
+  return {r:sumR/cnt,inA:Math.abs(c.W[1].st),outA:Math.abs(c.W[0].st),steer:Math.abs(c.steer)};
+}
+for(const id of fleet){
+  const spec=carSpec(id),tr2=turnRadius(spec,2),tr10=turnRadius(spec,10);
+  assert(Math.abs(tr2.r-spec.turnR)<.03,id+' 2 km/h turning radius '+tr2.r.toFixed(3)+'m vs spec '+spec.turnR+'m');
+  assert(Math.abs(tr10.r-spec.turnR)<.05,id+' 10 km/h turning radius '+tr10.r.toFixed(3)+'m vs spec '+spec.turnR+'m');
+  if(!spec.bike)assert(tr10.inA>tr10.outA+.10,id+' Ackermann inner '+tr10.inA.toFixed(3)+' <= outer '+tr10.outA.toFixed(3));
+}
+// Low-mid speed countersteer must not over-steer past maxSteer during normal cornering.
+const altis25=turnRadius(carSpec('altis','18'),25);
+assert(altis25.steer<=carSpec('altis','18').maxSteer+1e-3,'Altis 25 km/h steer should not exceed maxSteer: '+altis25.steer.toFixed(3));
+const rYaris=turnRadius(carSpec('yaris90')).r,rAltis=turnRadius(carSpec('altis','18')).r,rRs6=turnRadius(carSpec('rs6')).r,rJog=turnRadius(carSpec('jog')).r;
+assert(rJog<2.0&&rYaris<rAltis&&rAltis<rRs6,'turning radius ordering: jog '+rJog.toFixed(2)+' < yaris90 '+rYaris.toFixed(2)+' < altis '+rAltis.toFixed(2)+' < rs6 '+rRs6.toFixed(2));
+console.log('OK handling, turning radius (JOG '+rJog.toFixed(2)+'m / Yaris90 '+rYaris.toFixed(2)+'m / Altis '+rAltis.toFixed(2)+'m / RS6 '+rRs6.toFixed(2)+'m), braking (Altis '+altisDists.map(x=>x.toFixed(1)+'m').join(' / ')+', Golf 16" '+golf16.toFixed(1)+'m vs 19" '+golf19.toFixed(1)+'m, 911 180->0 '+porscheHigh.dist.toFixed(1)+'m), suspension roll ('+vanRoll.toFixed(3)+' / '+altisRoll.toFixed(3)+' / '+porscheRoll.toFixed(3)+') and reverse on',fleet.length,'vehicles ('+variantsTested+' trim variants), keyboard/touch/analog inputs');
