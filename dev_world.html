@@ -7,7 +7,7 @@ window.ERR=[];addEventListener('error',e=>ERR.push(e.message+' '+e.filename+':'+
 const oe=console.error;console.error=(...a)=>{ERR.push(a.map(String).join(' ').slice(0,3000));oe(...a)};
 window.DBG={x:0,y:30,z:0,yaw:0,pitch:-.1,t:15,over:0,haze:1};
 (async()=>{const t0=performance.now(),L=s=>{$('#log').textContent+=((performance.now()-t0)/1000).toFixed(1)+' '+s+'\n'};
-initGfx();L('gfx');const cv=await loadMap(()=>{});L('map');await buildTextures();L('tex');buildRibbons();L('rib');buildTerrain(cv);await buildFar();L('terr');buildRoads();L('road');buildCity();L('city');buildWater();buildProps();L('props');await buildTrees();L('trees');buildLightField();setTimeOfDay(15,0,1);buildHeightMaps();L('hm');window.READY=1;
+initGfx();L('gfx');const cv=await loadMap(()=>{});L('map');await buildTextures();L('tex');await buildRibbons();L('rib');await buildTerrain(cv);await buildFar();L('terr');await buildRoads();L('road');await buildCity();L('city');buildWater();await buildProps();L('props');await buildTrees();L('trees');buildLightField();setTimeOfDay(15,0,1);buildHeightMaps();L('hm');window.READY=1;
 let fr=0,ft=performance.now();
 const loop=()=>{requestAnimationFrame(loop);const D=DBG;setTimeOfDay(D.t,D.over,D.haze);updateSky();stepShadowMap();U.uTime.value+=.016;const c=GL.cam;c.position.set(D.x,D.y,D.z);c.rotation.order='YXZ';c.rotation.set(D.pitch,D.yaw,0);U.uWet.value=D.wet||0;WD.lodT();fillInst(c.position);WD.forest.fill(c.position);stepLightField(D.x,D.z);renderFrame(.016);fr++;const n=performance.now();if(n-ft>1000){DBG.fps=fr/(n-ft)*1000;DBG.calls=GL.r.info.render.calls;DBG.tris=GL.r.info.render.triangles;fr=0;ft=n}};loop()})();
 </script></body></html>

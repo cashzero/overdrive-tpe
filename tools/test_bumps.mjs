@@ -20,7 +20,7 @@ const RUN=`
 ;{GL.scene=new T.Scene()}
 Object.assign(GL,{r:__any,aniso:1,W:1600,H:900,cam:new T.PerspectiveCamera(60,1.7,.1,9000)});
 Object.setPrototypeOf(TX,new Proxy({},{get:(t,k)=>typeof k!=='string'?undefined:/^(signHA|signVA|postA)$/.test(k)?Array.from({length:256},()=>new T.Color(1,1,1)):new T.Texture()}));
-__out=(async()=>{const cv=await loadMap(()=>{});buildRibbons();buildTerrain(cv);buildRoads();buildBridges();return{WD,GND,NAV,Car,FLEET}})();`;
+__out=(async()=>{const cv=await loadMap(()=>{});await buildRibbons();await buildTerrain(cv);await buildRoads();buildBridges();return{WD,GND,NAV,Car,FLEET}})();`;
 const t0=performance.now();vm.runInContext(src+RUN,ctx,{filename:'game.js'});const G=await ctx.__out;console.log('載入',(performance.now()-t0|0),'ms');
 const {WD,GND,NAV,Car,FLEET}=G,Q0=GND.q.bind(GND),H=1/120;
 // 路段：{L,at(s)->[x,z,y,tx,tz]}，沿行車方向

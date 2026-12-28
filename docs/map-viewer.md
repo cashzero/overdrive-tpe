@@ -57,6 +57,7 @@ node tools/shots.mjs 工作.json 輸出夾
 
 - `map_view.html`、`src/map_view.js`：不呼叫遊戲的 `boot()`，改採漸進式非同步載入（Progressive Async Loading），按相同順序建世界並略過車輛步驟：
   - 先並行載入地圖資料與基礎材質、建好高架橋／地形／遠山並以 `compileAsync` 編譯基礎著色器後，立刻移除全螢幕遮罩開放視角操作。
-  - 其餘圖層（道路材質、地標、平面道路、建築立面與建物、山路、路燈號誌與招牌、樹木與山林、高度圖與遠景陰影）於背景分階段建立與平行編譯著色器，下方進度條顯示目前進度。
-  - `window.READY` 仍等全圖與遠景陰影全部就緒後才設為 `1`，確保 `tools/shots.mjs` 截圖完整。
+  - 其餘圖層於背景以合作式時間片（`SLICE`，約 8 ms 讓出）分幀建構，並以輕量內嵌 Web Worker 處理 base64／gzip 與高度場差分還原、以逐材質平行 `compileAsync` 避免主執行緒卡頓；地標、道路、人行道與建物同時依鏡頭焦點（`FOCUS`）由近到遠分批建構並即時顯示，移動鏡頭或使用快速跳轉會即時重排未建區塊。
+  - 建築立面貼圖先載入 5 張 512px 低 LOD（`fa`/`fn`/`fm`、`shop`、`signh`）讓建物立即出現，待全圖幾何完成後再於背景載入 48 張 1024px 高解析立面並直接熱替換 uniform，無需重建幾何或重編著色器。
+  - `window.READY` 仍等全圖（含高解析立面、高度圖與遠景陰影）全部就緒後才設為 `1`，確保 `tools/shots.mjs` 截圖完整。
 - `main.js` 的 `boot()` 新增或調整建構步驟時，`src/map_view.js` 的 `mvBoot()` 要跟著改；`index.dev.html` 的腳本清單有增減時，`map_view.html` 也要同步（打包版自動跟著 `index.dev.html`）。

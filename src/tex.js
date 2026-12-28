@@ -37,13 +37,28 @@ async function buildTexturesRoad(){const{ld,mk,put,set,fr,T0,mat}=_txH,{mA,mC}=m
   if(ir){const[a,b,c]=ir,x=mk(512,512,16),y=mk(512,512,16);for(let i=0;i<16;i++){const r=[(i%4)/4,(3-(i>>2))/4,.25,.25];put(set(mA,a,c,r),x,i);put(set(mC,b,b,r),y,i)}TX.irA=x.texture;TX.irB=y.texture;for(const t of[x.texture,y.texture])t.wrapS=t.wrapT=T.ClampToEdgeWrapping;[a,b,c].forEach(fr);GL.r.setRenderTarget(null);await nextFrame()}
   if(wk){const[a,b,c,d]=wk;const q=(t,n)=>{const x=mk(n,n,4);for(let i=0;i<4;i++)put(set(mC,t,t,[(i%2)/2,(1-(i>>1))/2,.5,.5]),x,i);fr(t);return x.texture};TX.wkA=q(a,1024);TX.wkB=q(b,1024);TX.hgA=q(c,1024);TX.hgB=q(d,512);GL.r.setRenderTarget(null)}
   if(pl){TX.pl=pl;TX.pl.wrapS=TX.pl.wrapT=T.ClampToEdgeWrapping}}
-async function buildTexturesCity(prog){const{bmp,tx,mk,put,set,fr,ldSign,mat}=_txH,{mA,mB,mC}=mat();
-  if(!TX.facA){const S=Q.fac,A=mk(S,S,FL),B=mk(S,S,FL),C=mk(512,512,FL),D=mk(512,512,FL);
-    for(let i=0;i<FL;i+=2){const im=await Promise.all([i,i+1].map(k=>Promise.all(['a','n','m'].map(q=>bmp(q+k)))));for(let k=0;k<2;k++){const t=im[k].map(b=>tx(b,0,0));put(set(mA,t[0],t[2]),A,i+k);put(set(mB,t[1],t[2]),B,i+k);t.forEach(fr)}GL.r.setRenderTarget(null);prog?.(i/FL*.75);await nextFrame()}
-    {const t=(await Promise.all(['fa','fn','fm'].map(q=>bmp(q)))).map(b=>tx(b,0,0));for(let i=0;i<FL;i++){const r=[(i%4)/4,(3-(i>>2))/4,.25,.25];put(set(mA,t[0],t[2],r),C,i);put(set(mB,t[1],t[2],r),D,i)}t.forEach(fr);GL.r.setRenderTarget(null);await nextFrame()}
-    const E=mk(1024,656,20);{const t=tx(await bmp('shop'),0,0);for(let i=0;i<20;i++)put(set(mC,t,t,[(i%4)/4,(4-(i>>2))/5,.25,.2]),E,i);fr(t);GL.r.setRenderTarget(null)}
-    TX.facA=A.texture;TX.facB=B.texture;TX.facC=C.texture;TX.facD=D.texture;TX.shop=E.texture}
-  await ldSign('signH','signh',4,16);prog?.(1)}
+// 建築立面分兩階：Low 只載 5 張（fa/fn/fm + shop + signh）先出 512px 低 LOD；Hi 於背景載入 48 張 1024px 並熱替換 uniform
+async function buildTexturesCityLow(){const{bmp,tx,mk,put,set,fr,ldSign,mat}=_txH,{mA,mB,mC}=mat();
+  if(!TX.facC){const C=mk(512,512,FL),D=mk(512,512,FL);
+    const t=(await Promise.all(['fa','fn','fm'].map(q=>bmp(q)))).map(b=>tx(b,0,0));
+    for(let i=0;i<FL;i++){const r=[(i%4)/4,(3-(i>>2))/4,.25,.25];put(set(mA,t[0],t[2],r),C,i);put(set(mB,t[1],t[2],r),D,i)}
+    t.forEach(fr);GL.r.setRenderTarget(null);await nextFrame();
+    const E=mk(1024,656,20);{const s=tx(await bmp('shop'),0,0);for(let i=0;i<20;i++)put(set(mC,s,s,[(i%4)/4,(4-(i>>2))/5,.25,.2]),E,i);fr(s);GL.r.setRenderTarget(null)}
+    TX.facC=C.texture;TX.facD=D.texture;TX.shop=E.texture;
+    if(!TX.facA){TX.facA=TX.facC;TX.facB=TX.facD}}
+  await ldSign('signH','signh',4,16)}
+async function buildTexturesCityHi(prog){const{bmp,tx,mk,put,set,fr,mat}=_txH,{mA,mB}=mat();
+  if(TX._facHi){prog?.(1);return}
+  const S=Q.fac,A=mk(S,S,FL),B=mk(S,S,FL);
+  for(let i=0;i<FL;i+=2){const im=await Promise.all([i,i+1].map(k=>Promise.all(['a','n','m'].map(q=>bmp(q+k)))));
+    for(let k=0;k<2;k++){const t=im[k].map(b=>tx(b,0,0));put(set(mA,t[0],t[2]),A,i+k);put(set(mB,t[1],t[2]),B,i+k);t.forEach(fr)}
+    GL.r.setRenderTarget(null);prog?.((i+2)/FL);await nextFrame()}
+  TX.facA=A.texture;TX.facB=B.texture;TX._facHi=true;
+  if(TX._facU){TX._facU.tFA.value=TX.facA;TX._facU.tFB.value=TX.facB}
+  prog?.(1)}
+async function buildTexturesCity(prog){
+  await buildTexturesCityHi(v=>prog?.(v*.75));
+  await buildTexturesCityLow();prog?.(1)}
 async function buildTexturesMtn(){const{mk,put,set,fr,T0,mat}=_txH,{mC}=mat();if(TX.mtA)return;
   const[a,b]=await T0('mt_a','mt_n');const q=t=>{const x=mk(1024,1024,4);for(let i=0;i<4;i++)put(set(mC,t,t,[(i%2)/2,(1-(i>>1))/2,.5,.5]),x,i);fr(t);return x.texture};TX.mtA=q(a);TX.mtB=q(b);GL.r.setRenderTarget(null)}
 async function buildTexturesSigns(){const{ldSign}=_txH;await Promise.all([ldSign('signV','signv',16,4),ldSign('post','poster',4,4)])}

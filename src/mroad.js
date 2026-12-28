@@ -51,16 +51,16 @@ let _mm=null;const mtMat=()=>_mm??=patch(new T.MeshStandardMaterial({roughness:.
 let _gm=null;const grMat=()=>_gm??=patch(new T.MeshStandardMaterial({metalness:.7,roughness:.45,side:T.DoubleSide}),{key:'gr2',base:'max(vWP.y-1.,0.)',vp:'attribute vec4 aB;varying vec4 vB;',vb:'vB=aB;',fp:'varying vec4 vB;',map:`vec2 u=vB.xy;float a=texture2D(uNoise,vec2(u.x*.23,u.y*1.7)).r,b=texture2D(uNoise,u*vec2(1.9,2.3)).g,k=texture2D(uNoise,vec2(u.x*1.3,u.y*.12)).r;float j=mod(u.x,4.)-2.;float px=length(vec2(dFdx(u.x),dFdy(u.x)))+1e-4;vec3 c=vec3(.50,.52,.525)*(.72+.30*a+.16*b);c*=1.-.45*clamp((.012-abs(j-.16))/px+.5,0.,1.);float bt=min(length(vec2(abs(j)-.08,u.y-.155)),length(vec2(abs(j)-.0,abs(u.y-.155)-.10)));c*=1.-.55*smoothstep(.022,.014,bt);float ru=smoothstep(.62,.80,k*.55+b*.35+.22*smoothstep(.35,.0,abs(j)));c=mix(c,vec3(.17,.075,.028)*(.6+.8*b),ru*.75);c*=mix(1.,.62,smoothstep(.10,.0,u.y)*a);diffuseColor.rgb=c;float mr=ru;`,rough:'roughnessFactor=mix(mix(.38,.60,a),.92,mr);',emi:'metalnessFactor=mix(.72,.05,mr);'});
 const WBM=[[.030,0],[0,.018],[0,.060],[.052,.098],[.078,.126],[.083,.155],[.078,.184],[.052,.212],[0,.250],[0,.292],[.030,.310]];
 const mtAt={position:3,normal:3,aB:4};
-function buildMountain(){let si=0;const V=[],PO=[],RF1=[],CV=[],MR=[],DL=[],CP=[],PL=[],WR=new GB({position:3,normal:3,aW:4}),dc=new Decals();WD.mtn=[];
+async function buildMountain(){let si=0;const V=[],PO=[],RF1=[],CV=[],MR=[],DL=[],CP=[],PL=[],WR=new GB({position:3,normal:3,aW:4}),dc=new Decals();WD.mtn=[];
   const lod=(g,m,ex,o)=>{if(!g.n)return;const q=g.build(),b=q.boundingSphere;WD.lod.push({m:addMesh(q,m,o),x:b.center.x,z:b.center.z,r:b.radius+Q.det*ex})};
-  for(const r of WD.rib){if(r.t!=='M')continue;si+=17;const L=r.s.at(-1),n=Math.max(4,Math.round(L/MST)+1),S=[];for(let i=0;i<n;i++){const s=L*i/(n-1),p=mtAtS(r,s);S.push({s,x:p[0],y:p[1],z:p[2],nx:p[3],nz:p[4],k:0})}
+  for(const r of WD.rib){if(r.t!=='M')continue;if(SLICE.due())await SLICE.yield();si+=17;const L=r.s.at(-1),n=Math.max(4,Math.round(L/MST)+1),S=[];for(let i=0;i<n;i++){const s=L*i/(n-1),p=mtAtS(r,s);S.push({s,x:p[0],y:p[1],z:p[2],nx:p[3],nz:p[4],k:0})}
     // nr=(-tz,tx)：法線往切線反向轉表示朝 +nr 側彎
     for(let i=0;i<n;i++){const a=S[Math.max(0,i-2)],b=S[Math.min(n-1,i+2)],tx=q=>q.nz,tz=q=>-q.nx;S[i].k=((tx(b)-tx(a))*S[i].nx+(tz(b)-tz(a))*S[i].nz)/((b.s-a.s)||1)}
     const E={r,S,L,1:mtSide(r,S,1,si),[-1]:mtSide(r,S,-1,si+5)};MTN.set(r,E);const w=r.w,ye=r.n==='北宜公路';
     const at=(q,sd,o,y)=>[q.x+q.nx*sd*(w+o),q.y+y,q.z+q.nz*sd*(w+o)];
     for(const sd of[-1,1]){const D=E[sd];for(let i=0;i<n-1;i++){if(!D.K[i]||!D.K[i+1])continue;const a=S[i],b=S[i+1],l=Math.hypot(b.x-a.x,b.z-a.z)||1,h=w+13;const g={x:a.x,z:a.z,X:b.x,Z:b.z,ax:a.nz,az:-a.nx,bx:b.nz,bz:-b.nx,tx:(b.x-a.x)/l,tz:(b.z-a.z)/l,sd,w,D,i};const xs=[a.x,b.x,a.x+a.nx*sd*h,b.x+b.nx*sd*h],zs=[a.z,b.z,a.z+a.nz*sd*h,b.z+b.nz*sd*h];BKH.add(Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs),g)}}
     // 網格：每 32 樣點一塊
-    for(let c0=0;c0<n-1;c0+=32){const c1=Math.min(n-1,c0+32),g=new GB(mtAt),gr=new GB(mtAt);
+    for(let c0=0;c0<n-1;c0+=32){if(SLICE.due())await SLICE.yield();const c1=Math.min(n-1,c0+32),g=new GB(mtAt),gr=new GB(mtAt);
       for(const sd of[-1,1]){const D=E[sd],{K,om,hW,Y,WT,TY,R}=D;const Qd=(g,a,b,c,d)=>sd>0?g.quad(d,c,b,a):g.quad(a,b,c,d);
         // 折面：f(i)->[[o,y,type,w]...]，每段各自法線
         const fold=(g,i0,i1,f,vof=0)=>{let pr=null;for(let i=i0;i<=i1;i++){const q=S[i],P=f(i),row=[];let v=vof;for(let k=0;k<P.length-1;k++){const A=P[k],B=P[k+1],dO=B[0]-A[0],dY=B[1]-A[1],l=Math.hypot(dO,dY)||1e-3,no=-dY/l,ny=dO/l,N=[q.nx*sd*no,ny,q.nz*sd*no];const v0=A[4]??v,v1=v0+l;row.push(g.v({position:at(q,sd,A[0],A[1]),normal:N,aB:[q.s,v0,A[2],A[3]||0]}),g.v({position:at(q,sd,B[0],B[1]),normal:N,aB:[q.s,v1,A[2],(A[5]??A[3])||0]}));v=v1}if(pr)for(let k=0;k<row.length;k+=2)Qd(g,pr[k],row[k],row[k+1],pr[k+1]);pr=row}};

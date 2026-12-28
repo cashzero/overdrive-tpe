@@ -1,9 +1,10 @@
 'use strict';
 // ───────── 地圖檢視器：漸進式非同步載入世界，不載車流、停放車輛與玩家車 ─────────
 // 不含 start.js、不呼叫 boot()；建構順序與 main.js 的 boot() 相同，略過車輛相關步驟。
-// 先載入地形、遠山與高架橋即開放互動，其餘圖層於背景分階段建立與平行編譯著色器；
-// window.READY 仍待全圖（含高度圖與遠景陰影）就緒後才設為 1，確保 shots.mjs 截圖完整。
-const MV={x:983,y:0,z:691,a:-35,p:32,d:420,tod:11,bird:null,goal:null,trees:new Set(),instN:0,modfOn:false,forestOn:false,live:false};
+// 先載入地形、遠山與高架橋即開放互動，其餘圖層於背景依鏡頭焦點由近到遠分批建構、平行編譯著色器，
+// 建築立面先以 512px 低 LOD 顯示並於背景熱替換為 1024px 高解析貼圖；
+// window.READY 仍待全圖（含高解析立面、高度圖與遠景陰影）就緒後才設為 1，確保 shots.mjs 截圖完整。
+const MV={x:983,y:0,z:691,a:-35,p:32,d:420,tod:11,bird:null,goal:null,trees:new Set(),instN:0,modfOn:false,forestOn:false,live:false,lastFrame:0};
 const MVLIM={p0:4,p1:89.5,d0:8,d1:6000};
 // 主要交流道與快速道路樞紐（座標取自 assets/map.json 實作橋面與匝道中心）
 const MV_ICS=[
@@ -36,7 +37,9 @@ asset=(n,t='buf')=>{if(n==='tex/ads.webp'){let q=_keepC.get(n);if(!q)_keepC.set(
 // 檢視器不放會動的起降客機（lmAirport 依名稱呼叫 apFly，換成空函式即可；停機坪的靜止飛機保留）
 apFly=()=>{};
 const FWD=()=>[Math.sin(MV.a*PI/180),-Math.cos(MV.a*PI/180)];
-const mvYield=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+const mvYield=()=>new Promise(r=>document.hidden?setTimeout(r,0):requestAnimationFrame(()=>setTimeout(r,0)));
+// 智慧時間片等待：快到下一幀前等 rAF 維持 60fps 互動，其餘只讓出一個 macrotask 以兼顧總載入速度
+const mvSliceWait=()=>new Promise(r=>{if(!MV.live||document.hidden||performance.now()-MV.lastFrame<13)setTimeout(r,0);else requestAnimationFrame(()=>setTimeout(r,0))});
 
 // 提早渲染前的 1×1 安全佔位貼圖：避免未建高度圖／光場前天空光變黑或產生假遠影
 function mvInitDefaults(){
@@ -54,58 +57,78 @@ async function mvBoot(){
   const show=async(p,s)=>{mark(s);const pct=Math.round(clamp(p)*100);
     if(!MV.live){if(st)st.textContent=s;if(lbar)lbar.style.width=pct+'%';await new Promise(r=>setTimeout(r,16))}
     else{if(pst)pst.textContent=`背景載入中 ${pct}%・${s}`;if(pbar)pbar.style.width=pct+'%';await mvYield()}};
-  const upl=new Set();
-  const uploadTex=()=>{for(const k in TX){const t=TX[k];if(t?.isTexture&&!t.isRenderTargetTexture&&t.version&&!upl.has(t)){upl.add(t);try{GL.r.initTexture(t)}catch{}}}};
-  // 隱藏剛加入場景的新物件並透過 compileAsync 在背景編譯著色器，避免首幀或互動中同步卡頓
-  const commit=async before=>{
-    uploadTex();
-    const added=before?GL.scene.children.filter(o=>!before.has(o)):[];
-    const vis=MV.live?added.map(o=>{const v=o.visible;o.visible=false;o.traverse(c=>{c.userData._mvWait=1});return[o,v]}):null;
-    try{GL.r.setRenderTarget(GL.main);const cp=GL.r.compileAsync(GL.scene,GL.cam);GL.r.setRenderTarget(null);
-      await Promise.race([cp,new Promise(r=>setTimeout(r,20000))])}
-    catch(e){console.warn('mvCompile',e);GL.r.setRenderTarget(null)}
-    if(vis)for(const[o,v]of vis){o.traverse(c=>{delete c.userData._mvWait});o.visible=v}
+  const upl=new Set(),compiled=new Set();
+  const uploadTex=async()=>{for(const k in TX){const t=TX[k];if(t?.isTexture&&!t.isRenderTargetTexture&&t.version&&!upl.has(t)){upl.add(t);try{GL.r.initTexture(t)}catch{}if(SLICE.due())await SLICE.yield()}}};
+  // 背景階段攔截 GL.scene.add：新物件在函式內中途 yield 時保持隱藏，待逐材質平行編譯就緒才顯示；
+  // 建構地標期間同時直接攔截捷運列車（InstancedMesh＋lkMat），避免分批顯示時列車閃現
+  let holdNew=false,held=[],skipTrains=false;
+  const hookAdd=()=>{const sc=GL.scene,orig=sc.add.bind(sc);sc.add=(...objs)=>{
+    const keep=[];
+    for(const o of objs){
+      if(skipTrains&&o&&o.isInstancedMesh&&o.material===lkMat()){MV.trains=(MV.trains||0)+1;continue}
+      if(holdNew&&o&&!o.userData._mvHeld){held.push([o,o.visible]);o.visible=false;o.userData._mvHeld=1;o.traverse(c=>{c.userData._mvWait=1})}
+      keep.push(o)}
+    return keep.length?orig(...keep):sc}};
+  const startStage=()=>{held=[];if(MV.live)holdNew=true};
+  // 逐材質分批觸發 compileAsync（關閉 shadowMap 重畫），主執行緒每次只送 1 支 program、GPU 背景全部平行編譯；
+  // keepHold=true 用於階段中途（FOCUS.flush）分批釋出已建好的近處區塊，同時維持後續區塊的攔截
+  const commit=async(keepHold=false)=>{
+    holdNew=!!keepHold;const list=held;held=[];
+    if(MV.live&&!list.length){if(SLICE.due())await SLICE.yield();return}
+    await uploadTex();
+    const reps=[];
+    const collect=root=>{root.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(!m)continue;const k=m.id+'|'+(o.isInstancedMesh?1:0);if(!compiled.has(k)){compiled.add(k);reps.push(o)}}})};
+    if(MV.live){for(const[o]of list)if(o.parent)collect(o)}else collect(GL.scene);
+    const ps=[],r=GL.r;
+    for(const o of reps){
+      const sm=r.shadowMap.autoUpdate,sn=r.shadowMap.needsUpdate;
+      try{r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false;r.setRenderTarget(GL.main);ps.push(r.compileAsync(o,GL.cam,GL.scene))}
+      catch(e){console.warn('mvCompile',e)}
+      finally{r.setRenderTarget(null);r.shadowMap.autoUpdate=sm;r.shadowMap.needsUpdate=sn}
+      if(MV.live)await mvSliceWait()}
+    if(ps.length)await Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,20000))]);
+    for(const[o,v]of list){delete o.userData._mvHeld;o.traverse(c=>{delete c.userData._mvWait});o.visible=v}
     MV.instN=INST.length;INSTD.dirty=true};
-  const snap=()=>new Set(GL.scene.children);
   try{
     if(!document.createElement('canvas').getContext('webgl2'))throw new Error('這個瀏覽器不支援 WebGL2，請改用新版 Chrome、Edge 或 Firefox 並開啟硬體加速。');
     // 字型改為背景載入，直到需要畫路牌的 buildProps() 之前才等待
     const fontP=Promise.race([Promise.all(['700 40px "Noto Sans TC"','40px "WD XL Lubrifont TC"'].map(f=>document.fonts?.load(f,'台北路牌'))).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
-    await show(.04,'初始化繪圖');initGfx();const freeDef=mvInitDefaults();initFX();
+    await show(.04,'初始化繪圖');initGfx();hookAdd();const freeDef=mvInitDefaults();initFX();
     // 開發版提早並行預讀地形與基礎資產
     mvPrefetch('map.json','json');mvPrefetch('hf.bin');mvPrefetch('far.bin');
     await show(.10,'攤開地圖與基礎材質');
     const[cv]=await Promise.all([loadMap(()=>{}),buildTexturesCore()]);
     U.uWorld.value.set(M.b[0],M.b[1],1/(M.b[2]-M.b[0]),1/(M.b[3]-M.b[1]));
     setTimeOfDay(MV.tod,0,1);updateSky(true);
-    await show(.20,'鋪高架橋與山路');buildRibbons();
-    await show(.28,'堆出山脈');buildTerrain(cv);await buildFar();
-    await show(.34,'編譯基礎著色器');await commit(null);
-    // 階段 1 就緒：立刻移除全螢幕遮罩、開放視角操作，其餘圖層於背景非同步補齊
+    await show(.20,'鋪高架橋與山路');await buildRibbons();
+    await show(.28,'堆出山脈');await buildTerrain(cv);await buildFar();
+    await show(.34,'編譯基礎著色器');await commit();
+    // 階段 1 就緒：立刻移除全螢幕遮罩、開放視角操作，其餘圖層於背景依鏡頭焦點由近到遠合作式分片建構
     mvUI();mvInput();mvReadHash();MV.y=GND.terr(MV.x,MV.z);
-    MV.live=true;mark('可互動');
+    FOCUS.on=true;FOCUS.set(MV.x,MV.z,true);FOCUS.flush=()=>commit(true);
+    MV.live=true;SLICE.on(8,mvSliceWait);mark('可互動');
     if(prog)prog.hidden=false;
     $('#ld')?.remove();
     _mvT=performance.now();mvFrame(_mvT);
 
     // 預讀背景階段資產（開發版與 CPU 建構重疊）
     mvPrefetch('lmk.json','json');mvPrefetch('tex/lmk.webp');mvPrefetch('mods.json','json');mvPrefetch('trees.json','json');
-    await show(.40,'載入道路材質');await buildTexturesRoad();
-    await show(.46,'蓋地標');{const b=snap();await buildLandmarks(0);
-      // 捷運列車是地標裡唯一用 InstancedMesh＋lkMat 的物件：拿掉（軌道、車站、高架保留）
-      const tr=GL.scene.children.filter(o=>!b.has(o)&&o.isInstancedMesh&&o.material===lkMat());for(const o of tr)GL.scene.remove(o);MV.trains=tr.length;
-      await commit(b)}
-    await show(.54,'畫雙黃線與道路');{const b=snap();buildRoads();await commit(b)}
-    await show(.60,'載入建築立面');await buildTexturesCity(v=>{const pct=Math.round((.60+v*.10)*100);if(pst)pst.textContent=`背景載入中 ${pct}%・載入建築立面`;if(pbar)pbar.style.width=pct+'%'});
-    await show(.72,'蓋房子與橋樑');{const b=snap();buildCity();buildWater();buildBridges();await commit(b)}
-    await show(.78,'鋪山路');await buildTexturesMtn();{const b=snap();buildMountain();await buildLandmarks(1);await commit(b)}
-    await show(.83,'裝路燈和號誌');await Promise.all([fontP,buildTexturesSigns()]);
-    {const b=snap();buildProps();await commit(b)}
-    await show(.87,'擺放街道家具');{const b=snap();buildStreetFurniture();await commit(b)}
-    await show(.90,'掛招牌與立面外掛');{const b=snap();await buildFront();await commit(b);MV.modfOn=true;INSTD.dirty=true}
-    await show(.94,'種樹與山林');await buildTexturesTrees();
-    {const b=snap(),n0=INST.length;await buildTrees();MV.trees=new Set(INST.slice(n0));buildLightField();await commit(b);MV.forestOn=true;INSTD.dirty=true}
+    await show(.39,'載入道路材質');await buildTexturesRoad();
+    await show(.44,'由近到遠蓋地標');{MV.trains=0;skipTrains=true;startStage();try{await buildLandmarks(0)}finally{skipTrains=false}await commit()}
+    await show(.52,'由近到遠鋪道路與人行道');{startStage();await buildRoads();await commit()}
+    await show(.58,'載入低解析建築立面');await buildTexturesCityLow();
+    await show(.62,'由近到遠蓋房子與橋樑');{startStage();await buildCity();buildWater();buildBridges();await commit()}
+    await show(.72,'鋪山路');await buildTexturesMtn();{startStage();await buildMountain();await buildLandmarks(1);await commit()}
+    await show(.77,'裝路燈和號誌');await Promise.all([fontP,buildTexturesSigns()]);
+    {startStage();await buildProps();await commit()}
+    await show(.81,'擺放街道家具');{startStage();buildStreetFurniture();await commit()}
+    await show(.84,'掛招牌與立面外掛');{startStage();await buildFront();await commit();MV.modfOn=true;INSTD.dirty=true}
+    await show(.88,'種樹與山林');await buildTexturesTrees();
+    {startStage();const n0=INST.length;await buildTrees();MV.trees=new Set(INST.slice(n0));buildLightField();await commit();MV.forestOn=true;INSTD.dirty=true}
+    await show(.92,'升級高解析建築立面');
+    await buildTexturesCityHi(v=>{const pct=Math.round((.92+v*.05)*100);if(pst)pst.textContent=`背景載入中 ${pct}%・升級高解析建築立面`;if(pbar)pbar.style.width=pct+'%'});
     await show(.98,'量測天光與遠景陰影');
+    FOCUS.on=false;FOCUS.flush=null;SLICE.off();WKR.stop();
     setTimeOfDay(MV.tod,0,1);buildHeightMaps();updateSky(true);freeDef();
     // 分幀完成 20 條遠景陰影，兼顧畫面平順與 window.READY 完整度
     GL.shK='';stepShadowMap(false);
@@ -117,7 +140,7 @@ async function mvBoot(){
     const tti=timings.find(q=>q[0]==='可互動')?.[1]||0,tot=timings.at(-1)?.[1]||0;
     console.info(`[map_view] 可互動 ${(tti/1000).toFixed(2)}s / 全部完成 ${(tot/1000).toFixed(2)}s`,timings);
     window.READY=1}
-  catch(e){console.error(e.stack||e);const msg='載入失敗：'+(e.message||e);
+  catch(e){FOCUS.on=false;FOCUS.flush=null;skipTrains=false;SLICE.off();WKR.stop();holdNew=false;console.error(e.stack||e);const msg='載入失敗：'+(e.message||e);
     const ld=$('#ld');if(ld){ld.classList.add('err');if(st)st.textContent=msg}
     else if(prog){prog.hidden=false;prog.classList.remove('off');prog.classList.add('err');if(pst)pst.textContent=msg}
     window.FAIL=String(e.stack||e)}}
@@ -132,8 +155,8 @@ function mvPlace(dt){const c=GL.cam;
   c.rotation.order='YXZ';c.rotation.set(-Math.atan2(c.position.y-MV.y,Math.max(h,1e-3)),-MV.a*PI/180,0);
   const fov=MV.bird?35:55;if(c.fov!==fov){c.fov=fov;c.updateProjectionMatrix()}}
 let _mvT=0;
-function mvFrame(now){requestAnimationFrame(mvFrame);const dt=clamp((now-_mvT)/1000||.016,.001,.1);_mvT=now;
-  mvKeys(dt);mvPlace(dt);const cam=GL.cam,P=cam.position;
+function mvFrame(now){requestAnimationFrame(mvFrame);const dt=clamp((now-_mvT)/1000||.016,.001,.1);_mvT=now;MV.lastFrame=now;
+  mvKeys(dt);mvPlace(dt);if(FOCUS.on)FOCUS.set(MV.x,MV.z);const cam=GL.cam,P=cam.position;
   U.uTime.value+=dt;setTimeOfDay(MV.tod,0,1);updateSky();if(GL.mSh)stepShadowMap();
   // 樹的淡出在著色器裡依相機距離計算，必須用相機位置填；路燈等道具用視線焦點
   const F={x:MV.x,y:MV.y,z:MV.z};for(let k=0;k<MV.instN;k++){const i=INST[k];i.fill(MV.trees.has(i)?P:F,INSTD.dirty)}
@@ -188,6 +211,7 @@ function mvToggleJump(open){
   if(!next)$('#jumpQ')?.blur()}
 function mvJumpTo(item){
   MV.goal=null;MV.x=item.x;MV.z=item.z;MV.y=GND.terr(item.x,item.z);MV.d=item.d;
+  if(FOCUS.on)FOCUS.set(item.x,item.z,true);
   if(!MV.bird)MV.p=item.p??28;
   MV.actJump=item.id;
   for(const b of document.querySelectorAll('#jumpList .jitem'))b.classList.toggle('act',b.dataset.id===item.id)}
