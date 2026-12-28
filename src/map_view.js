@@ -5,6 +5,8 @@ const MV={x:983,y:0,z:691,a:-35,p:32,d:420,tod:11,bird:null,goal:null,trees:new 
 const MVLIM={p0:4,p1:89.5,d0:8,d1:6000};
 // 單檔版的 asset() 讀完就移除內嵌資料；廣告貼圖會被讀兩次（lm_corner、lm_ximen），這裡快取起來
 const _asset=asset,_texC=new Map();asset=(n,t)=>{if(!n.startsWith('tex/'))return _asset(n,t);let q=_texC.get(n);if(!q)_texC.set(n,q=_asset(n,t));return q};
+// 檢視器不放會動的起降客機（lmAirport 依名稱呼叫 apFly，換成空函式即可；停機坪的靜止飛機保留）
+apFly=()=>{};
 const FWD=()=>[Math.sin(MV.a*PI/180),-Math.cos(MV.a*PI/180)];
 
 async function mvBoot(){const st=$('#st'),say=async s=>{st.textContent=s;await new Promise(r=>setTimeout(r,30))};
@@ -13,7 +15,9 @@ async function mvBoot(){const st=$('#st'),say=async s=>{st.textContent=s;await n
     await Promise.race([Promise.all(['700 40px "Noto Sans TC"','40px "WD XL Lubrifont TC"'].map(f=>document.fonts.load(f,'台北路牌'))).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
     await say('掛招牌');await buildTextures(()=>{});setTimeOfDay(MV.tod,0,1);updateSky(true);
     await say('鋪高架橋與山路');buildRibbons();await say('堆出山脈');buildTerrain(cv);await buildFar();
-    await say('蓋地標');await buildLandmarks(0);await say('畫雙黃線');buildRoads();await say('蓋房子');buildCity();buildWater();buildBridges();
+    await say('蓋地標');const k0=new Set(GL.scene.children);await buildLandmarks(0);
+    // 捷運列車是地標裡唯一用 InstancedMesh＋lkMat 的物件：拿掉（軌道、車站、高架保留）
+    const tr=GL.scene.children.filter(o=>!k0.has(o)&&o.isInstancedMesh&&o.material===lkMat());for(const o of tr)GL.scene.remove(o);MV.trains=tr.length;await say('畫雙黃線');buildRoads();await say('蓋房子');buildCity();buildWater();buildBridges();
     await say('鋪山路');buildMountain();await buildLandmarks(1);await say('裝路燈和號誌');buildProps();buildStreetFurniture();await buildFront();
     await say('種樹');const n0=INST.length;await buildTrees();MV.trees=new Set(INST.slice(n0));buildLightField();initFX();
     await say('量測天光');setTimeOfDay(MV.tod,0,1);buildHeightMaps();updateSky(true);stepShadowMap(true);
