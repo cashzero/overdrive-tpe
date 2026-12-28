@@ -6,10 +6,40 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#10161a;color:#f2f5f2;font:14px/1.5 "Noto Sans TC","Microsoft JhengHei",sans-serif}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}
-#ld{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#10161a}
+#ld{position:fixed;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:#10161a}
+#ld .bar,#prog .bar{width:240px;height:6px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin:0 auto}
+#ld .bar i,#prog .bar i{display:block;height:100%;width:0;background:#1db374;transition:width .25s ease}
+#prog{left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-size:12px;color:#d6e0e0;pointer-events:none;transition:opacity .35s ease}
+#prog .bar{width:130px;height:5px;margin:0}
+#prog.err{color:#ff9b8e}#prog.err .bar i{background:#e8503a}
+#prog.off{opacity:0}
 .box{position:fixed;background:rgba(16,22,26,.82);border-radius:10px;padding:10px 12px}
-#top{left:12px;top:12px;max-width:340px}#top select{width:100%;margin-top:6px;font:inherit;padding:3px}
+#top{left:12px;top:12px;width:316px;max-width:calc(100vw - 84px);box-sizing:border-box}
+#info{font-size:13px}
+#jumpToggle{width:100%;margin-top:8px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;text-align:left;background:#243136;font-weight:500}
+#jumpToggle:hover{background:#314248}
+#jumpToggle .ar{font-size:11px;opacity:.85;transition:transform .2s ease}
+#top.jopen #jumpToggle .ar{transform:rotate(180deg)}
+#jumpBody{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+#jumpBody[hidden]{display:none}
+#jumpQ{width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid rgba(255,255,255,.16);border-radius:6px;background:rgba(10,15,18,.78);color:inherit;font:inherit;font-size:13px;outline:none}
+#jumpQ:focus{border-color:#1db374}
+#jumpTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#jumpTabs button{padding:4px 6px;font-size:12px;background:#222e33}
+#jumpTabs button.on{background:#0b6d47}
+#jumpList{max-height:min(48vh,380px);overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding-right:2px;overscroll-behavior:contain}
+#jumpList::-webkit-scrollbar{width:5px}
+#jumpList::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:99px}
+.jgrp{font-size:11px;color:#8fa3a3;padding:6px 4px 2px;letter-spacing:.04em}
+.jgrp:first-child{padding-top:2px}
+.jitem{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;padding:5px 8px;text-align:left;font-size:13px;background:rgba(255,255,255,.05);border-radius:6px}
+.jitem:hover{background:rgba(255,255,255,.14)}
+.jitem.act{background:#0b6d47}
+.jitem small{color:#a8b8b8;font-size:11px;flex-shrink:0}
+.jitem.act small{color:#dff5eb}
+.jempty{color:#8fa3a3;font-size:12px;text-align:center;padding:12px 4px}
 #help{color:#b9c4c4;font-size:12px;margin-top:6px}
+#top.jopen #help{display:none}
 #pad{right:12px;bottom:12px;display:grid;grid-template-columns:repeat(2,64px);gap:6px}
 button{font:inherit;color:inherit;background:#2b383d;border:0;border-radius:6px;padding:8px 4px;cursor:pointer;user-select:none;touch-action:none}
 button:hover{background:#3a4b52}button.on{background:#0b6d47}.wide{grid-column:span 2}
@@ -22,8 +52,17 @@ button:hover{background:#3a4b52}button.on{background:#0b6d47}.wide{grid-column:s
 <canvas id="gl"></canvas>
 <div id="ui" hidden>
   <div id="top" class="box"><div id="info"></div>
-    <select id="spot" aria-label="跳到地點"><option value="">跳到地點…</option></select>
-    <div id="help">左鍵拖曳轉動、右鍵或 Shift 拖曳平移（鳥瞰時相反）<br>滾輪縮放、雙擊置中<br>WASD／方向鍵平移、Q E 轉向、R F 俯仰、+ − 縮放<br>B 鳥瞰、N 朝北、H 隱藏介面</div></div>
+    <button id="jumpToggle" type="button" aria-expanded="false"><span>快速跳轉（J）</span><span class="ar">▾</span></button>
+    <div id="jumpBody" hidden>
+      <input id="jumpQ" type="search" placeholder="搜尋地標或交流道…" autocomplete="off" aria-label="搜尋地標或交流道">
+      <div id="jumpTabs" role="tablist">
+        <button type="button" data-tab="all" class="on">全部</button>
+        <button type="button" data-tab="ic">交流道</button>
+        <button type="button" data-tab="spot">地標</button>
+      </div>
+      <div id="jumpList"></div>
+    </div>
+    <div id="help">左鍵拖曳轉動、右鍵或 Shift 拖曳平移（鳥瞰時相反）<br>滾輪縮放、雙擊置中<br>WASD／方向鍵平移、Q E 轉向、R F 俯仰、+ − 縮放<br>J 快速跳轉、B 鳥瞰、N 朝北、H 隱藏介面</div></div>
   <div id="compass" class="box" title="指北針"><svg id="needle" viewBox="0 0 40 40"><path d="M20 2L27 20H13Z" fill="#e8503a"/><path d="M20 38L13 20H27Z" fill="#c9d0d0"/></svg></div>
   <div id="pad" class="box">
     <button id="bIn">放大</button><button id="bOut">縮小</button>
@@ -31,7 +70,8 @@ button:hover{background:#3a4b52}button.on{background:#0b6d47}.wide{grid-column:s
     <button id="bUp">俯視</button><button id="bDn">平視</button>
     <button id="bBird" class="wide">鳥瞰（B）</button><button id="bN" class="wide">朝北（N）</button>
   </div>
+  <div id="prog" class="box" hidden><span id="pst">背景載入中</span><div class="bar"><i id="pbar"></i></div></div>
 </div>
-<div id="ld"><h2>台北 3D 地圖檢視</h2><div id="st">載入中</div></div>
+<div id="ld"><h2>台北 3D 地圖檢視</h2><div id="st">載入中</div><div class="bar"><i id="lbar"></i></div></div>
 <script src="src/vendor.js"></script><script src="src/core.js"></script><script src="src/gfx.js"></script><script src="src/tex.js"></script><script src="src/woods.js"></script><script src="src/roadside.js"></script><script src="src/world.js"></script><script src="src/road.js"></script><script src="src/mroad.js"></script><script src="src/landmarks.js"></script><script src="src/lm_kit.js"></script><script src="src/lm_cks.js"></script><script src="src/lm_sites.js"></script><script src="src/lm_temples.js"></script><script src="src/lm_station.js"></script><script src="src/lm_axis.js"></script><script src="src/lm_ximen.js"></script><script src="src/lm_corner.js"></script><script src="src/lm_dealers.js"></script><script src="src/airport.js"></script><script src="src/props.js"></script><script src="src/signs_data.js"></script><script src="src/guide.js"></script><script src="src/city.js"></script><script src="src/people.js"></script><script src="src/fleet.js"></script><script src="src/cars.js"></script><script src="src/physics.js"></script><script src="src/traffic.js"></script><script src="src/fx.js"></script><script src="src/game.js"></script><script src="src/hud.js"></script><script src="src/audio.js"></script><script src="src/main.js"></script><script src="src/map_view.js"></script>
 </body></html>

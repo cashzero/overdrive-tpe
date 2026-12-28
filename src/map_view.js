@@ -1,29 +1,126 @@
 'use strict';
-// ───────── 地圖檢視器：只建世界，不載車流、停放車輛與玩家車 ─────────
+// ───────── 地圖檢視器：漸進式非同步載入世界，不載車流、停放車輛與玩家車 ─────────
 // 不含 start.js、不呼叫 boot()；建構順序與 main.js 的 boot() 相同，略過車輛相關步驟。
-const MV={x:983,y:0,z:691,a:-35,p:32,d:420,tod:11,bird:null,goal:null,trees:new Set()};
+// 先載入地形、遠山與高架橋即開放互動，其餘圖層於背景分階段建立與平行編譯著色器；
+// window.READY 仍待全圖（含高度圖與遠景陰影）就緒後才設為 1，確保 shots.mjs 截圖完整。
+const MV={x:983,y:0,z:691,a:-35,p:32,d:420,tod:11,bird:null,goal:null,trees:new Set(),instN:0,modfOn:false,forestOn:false,live:false};
 const MVLIM={p0:4,p1:89.5,d0:8,d1:6000};
-// 單檔版的 asset() 讀完就移除內嵌資料；廣告貼圖會被讀兩次（lm_corner、lm_ximen），這裡快取起來
-const _asset=asset,_texC=new Map();asset=(n,t)=>{if(!n.startsWith('tex/'))return _asset(n,t);let q=_texC.get(n);if(!q)_texC.set(n,q=_asset(n,t));return q};
+// 主要交流道與快速道路樞紐（座標取自 assets/map.json 實作橋面與匝道中心）
+const MV_ICS=[
+  {id:'ic_xizhi_sys',n:'汐止系統交流道',tag:'國1・國3',grp:'國道交流道',x:5586,z:-2049,d:860,p:42},
+  {id:'ic_xizhi',n:'汐止交流道',tag:'國1',grp:'國道交流道',x:5920,z:-2090,d:540,p:42},
+  {id:'ic_neihu',n:'內湖交流道',tag:'國1',grp:'國道交流道',x:2820,z:-1475,d:680,p:42},
+  {id:'ic_tiding',n:'堤頂交流道',tag:'國1・汐五',grp:'國道交流道',x:1578,z:-1930,d:620,p:42},
+  {id:'ic_yuanshan',n:'圓山交流道',tag:'國1・建國',grp:'國道交流道',x:-725,z:-2024,d:720,p:42},
+  {id:'ic_taipei',n:'台北交流道',tag:'國1・重慶北',grp:'國道交流道',x:-2117,z:-2510,d:600,p:42},
+  {id:'ic_nangang',n:'南港交流道',tag:'國3・聯絡道',grp:'國道交流道',x:4328,z:-414,d:760,p:42},
+  {id:'ic_nangang_sys',n:'南港系統交流道',tag:'國3・國5',grp:'國道交流道',x:4129,z:626,d:540,p:42},
+  {id:'ic_muzha',n:'木柵交流道',tag:'國3・國3甲',grp:'國道交流道',x:2826,z:2474,d:680,p:42},
+  {id:'ic_wanfang',n:'萬芳交流道',tag:'國3甲・信義快',grp:'國道交流道',x:1764,z:2191,d:580,p:42},
+  {id:'ic_xindian',n:'新店交流道',tag:'國3',grp:'國道交流道',x:385,z:4117,d:600,p:42},
+  {id:'ic_huandong_tiding',n:'環東・堤頂・麥帥二橋',tag:'環東',grp:'快速道路樞紐',x:1626,z:-885,d:620,p:42},
+  {id:'ic_huandong_nangang',n:'環東・南港聯絡道',tag:'環東',grp:'快速道路樞紐',x:4255,z:-1050,d:520,p:42},
+  {id:'ic_civic_jianguo',n:'市民・建國高架',tag:'市民・建國',grp:'快速道路樞紐',x:-505,z:-20,d:460,p:42},
+  {id:'ic_civic_huanhe',n:'市民・環河・忠孝橋',tag:'市民・環河',grp:'快速道路樞紐',x:-2591,z:-350,d:540,p:42},
+  {id:'ic_jianguo_xinhai',n:'建國・辛亥高架',tag:'建國・辛亥',grp:'快速道路樞紐',x:-540,z:1340,d:560,p:42},
+  {id:'ic_shuiyuan_keelung',n:'水源・基隆路高架',tag:'水源・基隆',grp:'快速道路樞紐',x:-710,z:2420,d:540,p:42},
+  {id:'ic_xinsheng_dazhi',n:'新生・圓山・大直',tag:'新生・國1',grp:'快速道路樞紐',x:-1320,z:-2300,d:540,p:42},
+  {id:'ic_zhoumei_fuguo',n:'洲美・福國交流道',tag:'洲美快',grp:'快速道路樞紐',x:-2370,z:-3650,d:560,p:42},
+];
+// 單檔版的 asset() 讀完就移除內嵌資料；廣告貼圖會被讀兩次（lm_corner、lm_ximen），永久快取。
+// 開發版支援提前並行 prefetch，取用一次即釋放快取以免佔用記憶體。
+const _asset=asset,_isPack=!!document.getElementById('pk:map.json'),_keepC=new Map(),_preC=new Map();
+const mvPrefetch=(n,t='buf')=>{if(_isPack)return;const k=n+'|'+t;if(!_preC.has(k))_preC.set(k,_asset(n,t).catch(e=>{_preC.delete(k);throw e}))};
+asset=(n,t='buf')=>{if(n==='tex/ads.webp'){let q=_keepC.get(n);if(!q)_keepC.set(n,q=_asset(n,t));return q}
+  const k=n+'|'+t,p=_preC.get(k);if(p){_preC.delete(k);return p}return _asset(n,t)};
 // 檢視器不放會動的起降客機（lmAirport 依名稱呼叫 apFly，換成空函式即可；停機坪的靜止飛機保留）
 apFly=()=>{};
 const FWD=()=>[Math.sin(MV.a*PI/180),-Math.cos(MV.a*PI/180)];
+const mvYield=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 
-async function mvBoot(){const st=$('#st'),say=async s=>{st.textContent=s;await new Promise(r=>setTimeout(r,30))};
-  try{if(!document.createElement('canvas').getContext('webgl2'))throw new Error('這個瀏覽器不支援 WebGL2，請改用新版 Chrome、Edge 或 Firefox 並開啟硬體加速。');
-    await say('初始化繪圖');initGfx();await say('攤開地圖');const cv=await loadMap(()=>{});
-    await Promise.race([Promise.all(['700 40px "Noto Sans TC"','40px "WD XL Lubrifont TC"'].map(f=>document.fonts.load(f,'台北路牌'))).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
-    await say('掛招牌');await buildTextures(()=>{});setTimeOfDay(MV.tod,0,1);updateSky(true);
-    await say('鋪高架橋與山路');buildRibbons();await say('堆出山脈');buildTerrain(cv);await buildFar();
-    await say('蓋地標');const k0=new Set(GL.scene.children);await buildLandmarks(0);
-    // 捷運列車是地標裡唯一用 InstancedMesh＋lkMat 的物件：拿掉（軌道、車站、高架保留）
-    const tr=GL.scene.children.filter(o=>!k0.has(o)&&o.isInstancedMesh&&o.material===lkMat());for(const o of tr)GL.scene.remove(o);MV.trains=tr.length;await say('畫雙黃線');buildRoads();await say('蓋房子');buildCity();buildWater();buildBridges();
-    await say('鋪山路');buildMountain();await buildLandmarks(1);await say('裝路燈和號誌');buildProps();buildStreetFurniture();await buildFront();
-    await say('種樹');const n0=INST.length;await buildTrees();MV.trees=new Set(INST.slice(n0));buildLightField();initFX();
-    await say('量測天光');setTimeOfDay(MV.tod,0,1);buildHeightMaps();updateSky(true);stepShadowMap(true);
-    await say('編譯著色器');mvUI();mvInput();mvReadHash();MV.y=GND.terr(MV.x,MV.z);
-    mvFrame(performance.now());$('#ld').remove();window.READY=1}
-  catch(e){console.error(e.stack||e);st.textContent='載入失敗：'+(e.message||e);window.FAIL=String(e.stack||e)}}
+// 提早渲染前的 1×1 安全佔位貼圖：避免未建高度圖／光場前天空光變黑或產生假遠影
+function mvInitDefaults(){
+  const dSh=new T.DataTexture(new Float32Array([-500,-500,0,0]),1,1,T.RGBAFormat,T.FloatType);
+  dSh.minFilter=dSh.magFilter=T.NearestFilter;dSh.needsUpdate=true;
+  const dSvf=new T.DataTexture(new Uint8Array([255,255,0,255]),1,1);dSvf.needsUpdate=true;
+  const dZero=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);dZero.needsUpdate=true;
+  U.uSh.value=dSh;U.uSvf.value=dSvf;U.uHm.value=dZero;U.uLF.value=dZero;U.uLFr.value.w=0;
+  return()=>{dSh.dispose();dSvf.dispose();dZero.dispose()}}
+
+async function mvBoot(){
+  const st=$('#st'),lbar=$('#lbar'),prog=$('#prog'),pst=$('#pst'),pbar=$('#pbar');
+  const t0=performance.now(),timings=(window.MV_TIMING=[]);
+  const mark=s=>timings.push([s,Math.round(performance.now()-t0)]);
+  const show=async(p,s)=>{mark(s);const pct=Math.round(clamp(p)*100);
+    if(!MV.live){if(st)st.textContent=s;if(lbar)lbar.style.width=pct+'%';await new Promise(r=>setTimeout(r,16))}
+    else{if(pst)pst.textContent=`背景載入中 ${pct}%・${s}`;if(pbar)pbar.style.width=pct+'%';await mvYield()}};
+  const upl=new Set();
+  const uploadTex=()=>{for(const k in TX){const t=TX[k];if(t?.isTexture&&!t.isRenderTargetTexture&&t.version&&!upl.has(t)){upl.add(t);try{GL.r.initTexture(t)}catch{}}}};
+  // 隱藏剛加入場景的新物件並透過 compileAsync 在背景編譯著色器，避免首幀或互動中同步卡頓
+  const commit=async before=>{
+    uploadTex();
+    const added=before?GL.scene.children.filter(o=>!before.has(o)):[];
+    const vis=MV.live?added.map(o=>{const v=o.visible;o.visible=false;o.traverse(c=>{c.userData._mvWait=1});return[o,v]}):null;
+    try{GL.r.setRenderTarget(GL.main);const cp=GL.r.compileAsync(GL.scene,GL.cam);GL.r.setRenderTarget(null);
+      await Promise.race([cp,new Promise(r=>setTimeout(r,20000))])}
+    catch(e){console.warn('mvCompile',e);GL.r.setRenderTarget(null)}
+    if(vis)for(const[o,v]of vis){o.traverse(c=>{delete c.userData._mvWait});o.visible=v}
+    MV.instN=INST.length;INSTD.dirty=true};
+  const snap=()=>new Set(GL.scene.children);
+  try{
+    if(!document.createElement('canvas').getContext('webgl2'))throw new Error('這個瀏覽器不支援 WebGL2，請改用新版 Chrome、Edge 或 Firefox 並開啟硬體加速。');
+    // 字型改為背景載入，直到需要畫路牌的 buildProps() 之前才等待
+    const fontP=Promise.race([Promise.all(['700 40px "Noto Sans TC"','40px "WD XL Lubrifont TC"'].map(f=>document.fonts?.load(f,'台北路牌'))).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
+    await show(.04,'初始化繪圖');initGfx();const freeDef=mvInitDefaults();initFX();
+    // 開發版提早並行預讀地形與基礎資產
+    mvPrefetch('map.json','json');mvPrefetch('hf.bin');mvPrefetch('far.bin');
+    await show(.10,'攤開地圖與基礎材質');
+    const[cv]=await Promise.all([loadMap(()=>{}),buildTexturesCore()]);
+    U.uWorld.value.set(M.b[0],M.b[1],1/(M.b[2]-M.b[0]),1/(M.b[3]-M.b[1]));
+    setTimeOfDay(MV.tod,0,1);updateSky(true);
+    await show(.20,'鋪高架橋與山路');buildRibbons();
+    await show(.28,'堆出山脈');buildTerrain(cv);await buildFar();
+    await show(.34,'編譯基礎著色器');await commit(null);
+    // 階段 1 就緒：立刻移除全螢幕遮罩、開放視角操作，其餘圖層於背景非同步補齊
+    mvUI();mvInput();mvReadHash();MV.y=GND.terr(MV.x,MV.z);
+    MV.live=true;mark('可互動');
+    if(prog)prog.hidden=false;
+    $('#ld')?.remove();
+    _mvT=performance.now();mvFrame(_mvT);
+
+    // 預讀背景階段資產（開發版與 CPU 建構重疊）
+    mvPrefetch('lmk.json','json');mvPrefetch('tex/lmk.webp');mvPrefetch('mods.json','json');mvPrefetch('trees.json','json');
+    await show(.40,'載入道路材質');await buildTexturesRoad();
+    await show(.46,'蓋地標');{const b=snap();await buildLandmarks(0);
+      // 捷運列車是地標裡唯一用 InstancedMesh＋lkMat 的物件：拿掉（軌道、車站、高架保留）
+      const tr=GL.scene.children.filter(o=>!b.has(o)&&o.isInstancedMesh&&o.material===lkMat());for(const o of tr)GL.scene.remove(o);MV.trains=tr.length;
+      await commit(b)}
+    await show(.54,'畫雙黃線與道路');{const b=snap();buildRoads();await commit(b)}
+    await show(.60,'載入建築立面');await buildTexturesCity(v=>{const pct=Math.round((.60+v*.10)*100);if(pst)pst.textContent=`背景載入中 ${pct}%・載入建築立面`;if(pbar)pbar.style.width=pct+'%'});
+    await show(.72,'蓋房子與橋樑');{const b=snap();buildCity();buildWater();buildBridges();await commit(b)}
+    await show(.78,'鋪山路');await buildTexturesMtn();{const b=snap();buildMountain();await buildLandmarks(1);await commit(b)}
+    await show(.83,'裝路燈和號誌');await Promise.all([fontP,buildTexturesSigns()]);
+    {const b=snap();buildProps();await commit(b)}
+    await show(.87,'擺放街道家具');{const b=snap();buildStreetFurniture();await commit(b)}
+    await show(.90,'掛招牌與立面外掛');{const b=snap();await buildFront();await commit(b);MV.modfOn=true;INSTD.dirty=true}
+    await show(.94,'種樹與山林');await buildTexturesTrees();
+    {const b=snap(),n0=INST.length;await buildTrees();MV.trees=new Set(INST.slice(n0));buildLightField();await commit(b);MV.forestOn=true;INSTD.dirty=true}
+    await show(.98,'量測天光與遠景陰影');
+    setTimeOfDay(MV.tod,0,1);buildHeightMaps();updateSky(true);freeDef();
+    // 分幀完成 20 條遠景陰影，兼顧畫面平順與 window.READY 完整度
+    GL.shK='';stepShadowMap(false);
+    for(let k=1;k<20&&GL.shI<20;k++){stepShadowMap(false);if(k%4===0)await mvYield()}
+    if(GL.shI<20)stepShadowMap(true);
+    if(!GL.r.debug.checkShaderErrors){const g=GL.r.getContext();for(const p of GL.r.info.programs)if(!g.getProgramParameter(p.program,g.LINK_STATUS))console.error('著色器連結失敗',p.name,g.getProgramInfoLog(p.program))}
+    mark('全部完成');
+    if(prog){if(pst)pst.textContent='載入完成';if(pbar)pbar.style.width='100%';prog.classList.add('off');setTimeout(()=>prog.remove(),400)}
+    const tti=timings.find(q=>q[0]==='可互動')?.[1]||0,tot=timings.at(-1)?.[1]||0;
+    console.info(`[map_view] 可互動 ${(tti/1000).toFixed(2)}s / 全部完成 ${(tot/1000).toFixed(2)}s`,timings);
+    window.READY=1}
+  catch(e){console.error(e.stack||e);const msg='載入失敗：'+(e.message||e);
+    const ld=$('#ld');if(ld){ld.classList.add('err');if(st)st.textContent=msg}
+    else if(prog){prog.hidden=false;prog.classList.remove('off');prog.classList.add('err');if(pst)pst.textContent=msg}
+    window.FAIL=String(e.stack||e)}}
 
 // ── 相機
 function mvPlace(dt){const c=GL.cam;
@@ -37,12 +134,12 @@ function mvPlace(dt){const c=GL.cam;
 let _mvT=0;
 function mvFrame(now){requestAnimationFrame(mvFrame);const dt=clamp((now-_mvT)/1000||.016,.001,.1);_mvT=now;
   mvKeys(dt);mvPlace(dt);const cam=GL.cam,P=cam.position;
-  U.uTime.value+=dt;setTimeOfDay(MV.tod,0,1);updateSky();stepShadowMap();
+  U.uTime.value+=dt;setTimeOfDay(MV.tod,0,1);updateSky();if(GL.mSh)stepShadowMap();
   // 樹的淡出在著色器裡依相機距離計算，必須用相機位置填；路燈等道具用視線焦點
-  const F={x:MV.x,y:MV.y,z:MV.z};for(const i of INST)i.fill(MV.trees.has(i)?P:F,INSTD.dirty);
-  MODF.fill(P,INSTD.dirty);INSTD.dirty=false;WD.forest.fill(P);
-  WD.lodT();const R=Math.max(Q.det*2.6,MV.d*3);for(const l of WD.lod)l.m.visible=Math.hypot(l.x-MV.x,l.z-MV.z)<l.r+R;
-  stepLightField(P.x,P.z);LMK.step?.(dt,P);FX.step(dt);FX.flushGlow();
+  const F={x:MV.x,y:MV.y,z:MV.z};for(let k=0;k<MV.instN;k++){const i=INST[k];i.fill(MV.trees.has(i)?P:F,INSTD.dirty)}
+  if(MV.modfOn)MODF.fill(P,INSTD.dirty);INSTD.dirty=false;if(MV.forestOn)WD.forest?.fill(P);
+  WD.lodT?.();const R=Math.max(Q.det*2.6,MV.d*3);for(const l of WD.lod||[])if(!l.m.userData._mvWait)l.m.visible=Math.hypot(l.x-MV.x,l.z-MV.z)<l.r+R;
+  if(GL.lfS)stepLightField(P.x,P.z);LMK.step?.(dt,P);if(FX.pm){FX.step(dt);FX.flushGlow()}
   renderFrame(dt);mvHud()}
 
 // ── 操作
@@ -66,7 +163,8 @@ function mvKeys(dt){const h=c=>KD.has(c)?1:0,sp=520*dt*(h('ShiftLeft')||h('Shift
   const q=h('KeyE')-h('KeyQ'),t=h('KeyR')-h('KeyF');if(q||t)mvTurn(q*70*dt,t*45*dt);
   const z=h('Minus')+h('NumpadSubtract')-h('Equal')-h('NumpadAdd');if(z)mvZoom(Math.exp(z*1.4*dt))}
 function mvInput(){const cv=$('#gl'),pt=new Map();
-  addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
+  addEventListener('keydown',e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.code==='KeyJ'&&!e.repeat){e.preventDefault();mvToggleJump();return}
     if(e.code==='KeyB'&&!e.repeat)mvBird();if(e.code==='KeyN')mvNorth();if(e.code==='KeyH'&&!e.repeat)document.body.classList.toggle('bare');
     if(e.code.startsWith('Arrow'))e.preventDefault();KD.add(e.code)});
   addEventListener('keyup',e=>KD.delete(e.code));addEventListener('blur',()=>{KD.clear();pt.clear()});
@@ -82,9 +180,46 @@ function mvInput(){const cv=$('#gl'),pt=new Map();
   cv.addEventListener('wheel',e=>{e.preventDefault();mvZoom(Math.exp(clamp(e.deltaY*(e.deltaMode?33:1),-300,300)*.0016),e.clientX,e.clientY)},{passive:false});
   cv.addEventListener('dblclick',e=>{const g=mvPick(e.clientX,e.clientY);if(g)MV.goal={x:g.x,z:g.z}})}
 
-// ── 介面
-function mvUI(){const sel=$('#spot');for(const s of[...SPOTS].sort((a,b)=>a.n.localeCompare(b.n,'zh-Hant'))){const o=el('option');o.value=s.id;o.textContent=s.n;sel.append(o)}
-  sel.onchange=()=>{const s=SPOTS.find(q=>q.id===sel.value);if(!s)return;MV.goal=null;MV.x=s.x;MV.z=s.z;MV.y=GND.terr(s.x,s.z);MV.d=clamp(s.r*3,200,600);if(!MV.bird)MV.p=28;sel.value='';sel.blur()};
+// ── 介面與可收合快速跳轉
+function mvToggleJump(open){
+  const top=$('#top'),body=$('#jumpBody'),btn=$('#jumpToggle');if(!top||!body||!btn)return;
+  const next=open??body.hidden;
+  body.hidden=!next;top.classList.toggle('jopen',next);btn.setAttribute('aria-expanded',String(next));
+  if(!next)$('#jumpQ')?.blur()}
+function mvJumpTo(item){
+  MV.goal=null;MV.x=item.x;MV.z=item.z;MV.y=GND.terr(item.x,item.z);MV.d=item.d;
+  if(!MV.bird)MV.p=item.p??28;
+  MV.actJump=item.id;
+  for(const b of document.querySelectorAll('#jumpList .jitem'))b.classList.toggle('act',b.dataset.id===item.id)}
+function mvUI(){
+  const spots=[...SPOTS].sort((a,b)=>a.n.localeCompare(b.n,'zh-Hant')).map(s=>({id:'sp_'+s.id,n:s.n,tag:'地標',grp:'地標',kind:'spot',x:s.x,z:s.z,d:clamp(s.r*3,200,600),p:28}));
+  const ics=MV_ICS.map(q=>({...q,kind:'ic'}));
+  const items=[...ics,...spots];
+  const tabs=[...document.querySelectorAll('#jumpTabs button')];
+  const counts={all:items.length,ic:ics.length,spot:spots.length};
+  for(const b of tabs)b.textContent=`${{all:'全部',ic:'交流道',spot:'地標'}[b.dataset.tab]} (${counts[b.dataset.tab]})`;
+  const list=$('#jumpList'),qIn=$('#jumpQ');
+  let curTab='all',shown=[];
+  const render=()=>{
+    const kw=qIn.value.trim().toLowerCase();
+    shown=items.filter(it=>(curTab==='all'||it.kind===curTab)&&(!kw||it.n.toLowerCase().includes(kw)||it.tag.toLowerCase().includes(kw)||it.grp.toLowerCase().includes(kw)));
+    list.textContent='';
+    if(!shown.length){const e=el('div','jempty');e.textContent='找不到符合的地標或交流道';list.append(e);return}
+    let lastG='';
+    for(const it of shown){
+      if(it.grp!==lastG){lastG=it.grp;const g=el('div','jgrp');g.textContent=lastG;list.append(g)}
+      const b=el('button','jitem');b.type='button';b.dataset.id=it.id;
+      if(MV.actJump===it.id)b.classList.add('act');
+      const nm=el('span');nm.textContent=it.n;const tg=el('small');tg.textContent=it.tag;
+      b.append(nm,tg);b.onclick=()=>{mvJumpTo(it);b.blur()};
+      list.append(b)}};
+  $('#jumpToggle').onclick=()=>mvToggleJump();
+  for(const b of tabs)b.onclick=()=>{curTab=b.dataset.tab;for(const t of tabs)t.classList.toggle('on',t===b);render()};
+  qIn.oninput=render;
+  qIn.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){qIn.value='';render();qIn.blur()}
+    else if(e.key==='Enter'&&shown.length){e.preventDefault();mvJumpTo(shown[0]);qIn.blur()}});
+  render();
   const hold=(id,f)=>{const b=$(id);let t=0;const stop=()=>{clearInterval(t);t=0};b.addEventListener('pointerdown',e=>{stop();b.setPointerCapture(e.pointerId);f();t=setInterval(f,50)});for(const k of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,stop);b.addEventListener('click',e=>{if(!e.detail)f()})};
   hold('#bIn',()=>mvZoom(.93));hold('#bOut',()=>mvZoom(1.075));hold('#bL',()=>mvTurn(-3));hold('#bR',()=>mvTurn(3));hold('#bUp',()=>mvTurn(0,2));hold('#bDn',()=>mvTurn(0,-2));
   $('#bBird').onclick=mvBird;$('#bN').onclick=mvNorth;
