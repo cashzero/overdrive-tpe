@@ -348,7 +348,77 @@ function buildRoads(){
   HD.build();if(bd.n)addMesh(bd.build(),bedMat());if(EDG.length)addMesh(PG.merge(EDG),propMat(),{cast:0});
   // 匝道落地口的停止線、箭頭、讓路線、槽化線（街景並排比對後補上）
   for(const[x,z,a,l,w,c,k]of M.mouth||[]){const X=x/100,Z=z/100,q=GND.rib(X,Z,.4,1.);DP.add(X,(q?Math.max(q.y,0)+.02:0)+.012,Z,a/1000,l/100,w/100,c,k,.18)}
+  buildBusBayMarks();
   DP.build(decalMat(0),-6);DI.build(decalMat(1),-5)}
+// ── 路邊公車停靠區路面標線：標準白框＋斜切導引線＋「公車停靠區」拉長標字
+function buildBusBayMarks(){
+  if(!M.stops||!M.stops.length)return;
+  const cv=mkC(256,1024),g=cv.getContext('2d');
+  g.clearRect(0,0,256,1024);g.strokeStyle='#ffffff';g.fillStyle='#ffffff';g.lineWidth=11;g.lineCap='square';g.lineJoin='miter';
+  // 外框：右側貼路緣，左側前段 14% / 後段 14% 為斜切導引線，中段為矩形停靠框
+  g.beginPath();g.moveTo(244,18);g.lineTo(244,1006);g.stroke();
+  g.beginPath();g.moveTo(244,18);g.lineTo(14,158);g.lineTo(14,866);g.lineTo(244,1006);g.stroke();
+  // 框內五字「公車停靠區」：由上往下順行排列（頂端朝前），字體適度縱向拉長貼近道路標字比例
+  g.textAlign='center';g.textBaseline='middle';
+  const chs=['公','車','停','靠','區'];
+  chs.forEach((ch,i)=>{
+    g.save();
+    g.translate(132,232+i*140);
+    g.scale(1.0,1.38);
+    g.font=`900 84px ${F_B}`;
+    g.fillText(ch,0,0);
+    g.restore();
+  });
+  const tx=TX.busBay=new T.CanvasTexture(cv);tx.anisotropy=GL.aniso;tx.wrapS=tx.wrapT=T.ClampToEdgeWrapping;
+  const C=new CGB({position:3,normal:3,uv:2,aW:1});let cnt=0;
+  for(let i=0;i<M.stops.length;i+=3){
+    const sx=M.stops[i]/10,sz=M.stops[i+1]/10;
+    const nr=NAV.nearest(sx,sz,0,e=>'ABCD'.includes(e.t)&&e.lk&&e.flat,13);
+    if(!nr)continue;
+    const e=nr.e,sd=nr.lat>=0?1:-1,d=e.ow?1:sd;
+    // 若為單行道但候車亭在左側則不重複錯放（或只畫在右側/靠站側）
+    if(e.ow&&sd<0&&e.w>5)continue;
+    const W=Math.min(2.65,Math.max(2.1,(e.dm?(e.dm.b-e.dm.a)/e.dm.sn:e.lk[2])*.88));
+    const o=sd*(e.w-.72-W*.5);
+    const limIn=e.dm?e.dm.a:e.m;
+    if(Math.abs(o)-W*.5<limIn+.08)continue;
+    const sMin=Math.max(e.rs0+1.5,(d<0&&e.st?.[0]?e.st[0]+1.8:e.rs0+1.5));
+    const sMax=Math.min(e.rs1-1.5,(d>0&&e.st?.[1]?e.L-e.st[1]-1.8:e.rs1-1.5));
+    const halfL=Math.min(7.2,(sMax-sMin)*.48);
+    if(halfL<4.8)continue;
+    const sc=clamp(nr.s,sMin+halfL,sMax-halfL);
+    // 避開人行道與分隔島
+    const qm=eAt(e,sc),mx=qm[0]+qm[3]*o,mz=qm[2]+qm[4]*o;
+    if(GND.walk(mx,mz)>.05||inMed(mx,mz))continue;
+    const gb=C.g(mx,mz),seg=8,wr=.16+.34*hash2(sx,sz),rows=[];
+    for(let k=0;k<=seg;k++){
+      const v=k/seg,s=sc+(v-.5)*2*halfL*d,q=eAt(e,s);
+      // 順行方向 d=+1 時，左緣為 o - W/2、右緣為 o + W/2；d=-1 時行進右側為 o - W/2 (更負=靠外側)
+      const oL=o-W*.5*d,oR=o+W*.5*d;
+      const a=gb.v({position:[q[0]+q[3]*oL,.013,q[2]+q[4]*oL],normal:[0,1,0],uv:[0,v],aW:[wr]});
+      const b=gb.v({position:[q[0]+q[3]*oR,.013,q[2]+q[4]*oR],normal:[0,1,0],uv:[1,v],aW:[wr]});
+      rows.push([a,b]);
+      if(k){const p=rows[k-1];gb.quad(p[0],p[1],b,a);gb.quad(a,b,p[1],p[0])}
+    }
+    cnt++;
+  }
+  if(!cnt)return;
+  const mat=patch(new T.MeshStandardMaterial({roughness:.58,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-14,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}),{
+    key:'busbay',base:'vWP.y',u:{...RDTX(),tBB:{value:tx}},
+    vp:'attribute float aW;varying vec2 vBU;varying float vBW;',
+    vb:'vBU=uv;vBW=aW;',
+    fp:'varying vec2 vBU;varying float vBW;uniform sampler2D tBB;'+RDG,
+    map:`vec2 wp=vWP.xz;float a=texture2D(tBB,vBU).a;vec4 as=asph(wp);vec3 mk=msk(wp*.97);float bg=msk(wp*.155).b;
+      float wr=clamp(vBW*.15+.48*vBW*smoothstep(.50,.86,bg),0.,.58);a=flk(a,wr,mk.g);
+      if(a<.005)discard;
+      vec3 pc=PW*(.76+.32*mk.b)*(.82+.38*as.a);diffuseColor=vec4(pc,a);
+      wet3(vWP,1.,-.02);diffuseColor.rgb*=mix(1.,.74,gWet);vec2 rN=(as.xy*2.-1.)*.35;`,
+    rough:'roughnessFactor=.58;'+WET_ROUGH,norm:RNRM,
+    emi:'totalEmissiveRadiance+=diffuseColor.rgb*retro(vWP)*.55;',lp:WET_LP,out:WET_OUT
+  });
+  for(const gb of C.m.values())if(gb.n){const g=gb.build(),c=g.boundingSphere;WD.lod.push({m:addMesh(g,mat,{ro:-6}),x:c.center.x,z:c.center.z,r:c.radius+Q.det*.5})}
+  WD.busBayN=cnt;
+}
 // 島頭：靠右行駛標誌、黃黑反光柱、彈性防撞桿、行人坡道石墩
 function buildStreetFurniture(){
   const ar=(()=>{const s=new T.Shape();const c=.045;[[-.14,.17],[-.14+c,.17+c*.4],[.10,-.05],[.15,.03],[.19,-.17],[-.01,-.15],[.05,-.10]].forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));return new T.ShapeGeometry(s)})();
@@ -370,4 +440,113 @@ function buildStreetFurniture(){
   new Inst(dl,pm,D,{dist:Q.det*.9,max:200,cast:1});for(const s of D)WD.colS.push([s,.05,'post']);
   // 石墩車阻
   const bp=[[.0,.62],[.07,.612],[.115,.575],[.128,.53],[.118,.50],[.118,.47],[.135,.45],[.14,.10],[.165,.07],[.165,0]].reverse().map(p=>new T.Vector2(...p));for(const r of WD.ramps){if(hash2(r.x,r.z)<.45)continue;for(const v of[-.95,0,.95]){const x=r.x-r.nx*.95-r.nz*v,z=r.z-r.nz*.95+r.nx*v;if(clr(x,z,.7,.65)&&!onLane(x,z,.15)){B.push({x,z,y:.10,a:0});OCC.put(OCC.circ(x,z,.18),0,.85,'p')}}}
-  new Inst(PG.merge([[new T.LatheGeometry(bp,22),'#8f8b83',.88]]),propMat(),B,{dist:Q.det*.9,max:260,cast:1});for(const s of B)WD.colS.push([s,.15,'post'])}
+  new Inst(PG.merge([[new T.LatheGeometry(bp,22),'#8f8b83',.88]]),propMat(),B,{dist:Q.det*.9,max:260,cast:1});for(const s of B)WD.colS.push([s,.15,'post']);
+  // 路面反光貓眼（反光路面標記）：雙黃線、分隔島邊、高快速道路與山路
+  buildCatEyes(lnw)}
+function buildCatEyes(lnw){
+  // 梯形斜切鑄鋁殼體（12×10×2.2 cm）＋前後雙斜反光面（aC.a 標記：0.55 殼體、2.1 前反光 +Z、4.1 後反光 -Z）
+  const base=(()=>{
+    const w0=.062,w1=.046,d0=.052,d1=.028,h=.022,P=[],N=[],I=[];
+    const V=[[ -w0,0, d0],[ w0,0, d0],[ w0,0,-d0],[-w0,0,-d0],[-w1,h, d1],[ w1,h, d1],[ w1,h,-d1],[-w1,h,-d1]];
+    const fq=(a,b,c,d)=>{const k=P.length/3,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
+      let nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0],l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+      for(const p of[a,b,c,d]){P.push(...p);N.push(nx,ny,nz)}I.push(k,k+1,k+2,k,k+2,k+3)};
+    fq(V[4],V[5],V[6],V[7]);fq(V[0],V[1],V[5],V[4]);fq(V[2],V[3],V[7],V[6]);fq(V[1],V[2],V[6],V[5]);fq(V[3],V[0],V[4],V[7]);
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);return g;
+  })();
+  const lens=(z0,z1,s)=>{
+    const w=.042,y0=.004,y1=.019,P=[[-w,y0,z0],[w,y0,z0],[w,y1,z1],[-w,y1,z1]],n=[0,.68,s*.73],g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(P.flat(),3));
+    g.setAttribute('normal',new T.Float32BufferAttribute([...n,...n,...n,...n],3));
+    g.setIndex(s>0?[0,1,2,0,2,3]:[0,2,1,0,3,2]);return g;
+  };
+  const geo=PG.merge([[base,'#363a3e',.55],[lens(.050,.030,1),'#ffffff',.12,1],[lens(-.050,-.030,-1),'#ffffff',.12,2]]);
+  // aX: rgb 反光色（白/黃/紅），w: 0 雙面反光，1 只朝 +Z（迎來車）反光
+  const mat=patch(new T.MeshStandardMaterial({roughness:.35}),{
+    key:'cateye',nosvf:1,
+    vp:'attribute vec4 aC,aX;varying vec4 vC;flat varying vec4 vX;varying vec3 vWN;',
+    vb:'vC=aC;vX=aX;vWN=normalize(mat3(instanceMatrix)*normal);',
+    fp:'varying vec4 vC;flat varying vec4 vX;varying vec3 vWN;',
+    map:`{float ek=floor(vC.a*.5);
+      diffuseColor.rgb=ek<.5?vC.rgb:mix(vec3(.08),vX.rgb*.75,step(ek,1.5)+step(vX.w,.5));}`,
+    rough:'roughnessFactor=mod(vC.a,2.);',
+    emi:`{float ek=floor(vC.a*.5);
+      if(ek>.5){
+        float act_=ek<1.5?1.:(vX.w<.5?1.:0.);
+        if(act_>.5){
+          vec3 Lv=vWP-uHLp;float dl=length(Lv);vec3 Ld=Lv/max(dl,1e-4);
+          vec3 Vd=normalize(cameraPosition-vWP);
+          float face=smoothstep(-.05,.38,dot(normalize(vWN),Vd));
+          float beam=smoothstep(.74,.985,dot(Ld,uHLd))*uHLi/(1.+dl*dl*.00085);
+          float ambG=uNight*.48/(1.+dl*dl*.0005);
+          totalEmissiveRadiance+=vX.rgb*face*(beam*1.85+ambG);
+        }
+      }}`
+  });
+  const C=[],YL=[1,.74,.08],WH=[.94,.97,1],RD=[1,.18,.08];
+  const push=(x,y,z,tx,tz,col,oneway)=>{C.push({x,y:y+.003,z,a:Math.atan2(-tx,-tz),e:[col[0],col[1],col[2],oneway?1:0]})};
+  // 1. 平面道路：雙黃線、分隔島旁黃貓眼、主要幹道車道分隔白貓眼
+  for(const e of NAV.E){
+    if(!'ABCDE'.includes(e.t)||!e.lk||!e.flat)continue;
+    const [m,nl,lw,f]=e.lk,s0=e.rs0+7,s1=e.rs1-7;if(s1-s0<12)continue;
+    const [qa,qb]=e.st||[0,0];
+    if((f&RF.DY)&&!e.dm){
+      for(let s=s0;s<=s1;s+=11){const q=eAt(e,s);if(GND.walk(q[0],q[2])<.05&&!inMed(q[0],q[2]))push(q[0],q[1],q[2],q[4],-q[3],YL,0)}
+    }
+    if(m>.5&&!e.dm){
+      for(const sd of[-1,1])for(let s=s0;s<=s1;s+=13){
+        const q=eAt(e,s),o=sd*(m+.18),x=q[0]+q[3]*o,z=q[2]+q[4]*o;
+        if(GND.walk(x,z)<.05&&!inMed(x,z))push(x,q[1],z,q[4]*sd,-q[3]*sd,YL,1);
+      }
+    }
+    if('ABD'.includes(e.t)&&nl>=2&&!e.dm&&!e.ow){
+      const a0=Math.max(s0,qa+10),a1=Math.min(s1,e.L-qb-10);
+      for(const sd of[-1,1])for(let k=1;k<nl;k++)for(let s=a0+5;s<=a1-5;s+=18){
+        const q=eAt(e,s),o=sd*(m+k*lw),x=q[0]+q[3]*o,z=q[2]+q[4]*o;
+        if(GND.walk(x,z)<.05&&!inMed(x,z))push(x,q[1],z,q[4]*sd,-q[3]*sd,WH,1);
+      }
+    }
+  }
+  // 2. 高快速道路與匝道：車道線白貓眼、內側黃貓眼、外側/匝道白與紅貓眼
+  for(const r of WD.rib){
+    if(r.fill)continue;
+    const L=r.s.at(-1);
+    if(XWY(r.t)){
+      const isR=r.t==='R',isQ=r.t==='Q',st=isR?11:15;
+      for(let s=6;s<L-6;s+=st){
+        const q=ribAt(r,s),w=ribW(r,s),nx=-q.tz,nz=q.tx;
+        if(r.js?.some(j=>j&&Math.abs(j.s-s)<1.2))continue;
+        if(isQ){push(q.x,q.y,q.z,q.tx,q.tz,YL,0);continue}
+        const sh=hwSh(r,s);
+        let i=0;while(i<r.s.length-2&&r.s[i+1]<s)i++;
+        const nl=Array.isArray(r.ln)?r.ln[Math.min(i+1,r.ln.length-1)]:r.ln||(r.t==='J'?3:r.t==='K'?2:1);
+        const lw=nl===2&&isR?3.6:3.5;
+        // 內側黃邊線
+        const oL=-w+.82;
+        if(!GND.rib(q.x+nx*(oL-.5),q.z+nz*(oL-.5),q.y,1.1,r))push(q.x+nx*oL,q.y,q.z+nz*oL,q.tx,q.tz,YL,1);
+        // 外側邊線（匝道用橘紅/白加強，主線白）
+        const oR=w-.82-sh;
+        if(!GND.rib(q.x+nx*(oR+.5),q.z+nz*(oR+.5),q.y,1.1,r))push(q.x+nx*oR,q.y,q.z+nz*oR,q.tx,q.tz,isR?RD:WH,1);
+        // 車道間白貓眼
+        if(nl>=2&&!isR){
+          const x0=DECK2(r.t)?-w+.725:-(nl*lw*.5+sh*.5);
+          for(let k=1;k<nl;k++){
+            const o=x0+k*lw;if(o>w-sh-.95)continue;
+            push(q.x+nx*o,q.y,q.z+nz*o,q.tx,q.tz,WH,1);
+          }
+        }
+      }
+    }else if(r.t==='M'){
+      // 山路雙黃線：急彎處自動加密
+      let s=5;
+      while(s<L-5){
+        const q=ribAt(r,s),q1=ribAt(r,Math.min(L,s+6));
+        const turn=Math.abs(q.tx*q1.tz-q.tz*q1.tx);
+        push(q.x,q.y,q.z,q.tx,q.tz,YL,0);
+        s+=turn>.16?5.5:9.5;
+      }
+    }
+  }
+  new Inst(geo,mat,C,{dist:185,max:2000,extra:1,cell:32,noH:1});
+  WD.catEyesN=C.length;
+}

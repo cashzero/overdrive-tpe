@@ -62,7 +62,7 @@ function buildGuide(){const AT=new SignAtlas(),JOB=[],tiles=new Map(),G=(x,z)=>{
     // 桁架橫梁：前後兩片，上下弦加斜桿
     const truss=(xa,xb,ya,yb,za,zb)=>{for(const y of[ya,yb])for(const z of[za,zb])tube([xa,y,z],[xb,y,z],.065,.065,0,8);const n=Math.max(2,Math.round((xb-xa)/1.9)),h=(xb-xa)/n;for(let i=0;i<n;i++){const u=xa+i*h,v=u+h,m=(u+v)/2;for(const z of[za,zb]){tube([u,ya,z],[m,yb,z],.032,.032,0,6);tube([m,yb,z],[v,ya,z],.032,.032,0,6)}tube([u,yb,za],[v,yb,zb],.028,.028,0,6);tube([u,ya,za],[v,ya,zb],.028,.028,0,6)}for(const x of[xa,xb]){tube([x,ya,za],[x,yb,za],.05,.05,0,6);tube([x,ya,zb],[x,yb,zb],.05,.05,0,6)}};
     return{board,box,tube,truss,P}};
-  let nH=0,nA=0;const miss=[];
+  let nH=0,nA=0;const miss=[],gPts=[];
   const up=(h,s)=>{ // 往上游找：里程不足時接到前一段主線
     for(let k=0;k<5&&s<1.5;k++){const a=h.p[0];let q=null;for(const g of WD.rib)if(g!==h&&DECK2(g.t)){const e=g.p.at(-1);if(Math.hypot(e[0]-a[0],e[2]-a[2])<9&&Math.abs(e[1]-a[1])<2)q=g}if(!q)return null;h=q;s+=q.s.at(-1)}return[h,s]};
   for(const[road,X,Z,hd,L]of GSIGN){let B=null;const hx=Math.sin(hd*PI/180),hz=-Math.cos(hd*PI/180);for(const h of WD.rib)if((DECK2(h.t)||h.t==='R')&&h.n===road){const c=ribNear(h,X,Z);if(!c||c.d>60)continue;const q=ribAt(h,c.s);if(q.tx*hx+q.tz*hz<.5)continue;if(!B||c.d<B.c.d)B={h,c}}
@@ -83,8 +83,97 @@ function buildGuide(){const AT=new SignAtlas(),JOB=[],tiles=new Map(),G=(x,z)=>{
           // 直行牌平均分布、出口牌靠右；單側懸臂則依序排列
           let u;if(ty==='G'){const free=2*o+.6-sum*sc,g=Math.max(.35*sc,free/(Q.length+.4));u=-o-.3+(Q.length>1?Math.min(g*.6,free*.5):free);const end=o+.45,tot=Q.reduce((t,p)=>t+p.w*sc,0);const gap=Q.length>1?Math.max(.12,(end-u-tot)/(Q.length-1)):0;for(const p of Q){m.board(p,u,yb-(p.h-Math.min(...Q.map(t=>t.h)))*.25*sc,.16,sc);u+=p.w*sc+gap}}
           else{u=ty==='R'?o-.3-sum*sc:-o+.3;for(const p of Q){m.board(p,u,yb,.16,sc);u+=(p.w+.35)*sc}}}
-        OCC.put(zone,y+lo,y+hi,'a');for(const u of cols){const c=pt(u);OCC.put(OCC.circ(c[0],c[1],.25),y+.95,y+hi,'a')}nH++;ok=true;break}
+        OCC.put(zone,y+lo,y+hi,'a');for(const u of cols){const c=pt(u);OCC.put(OCC.circ(c[0],c[1],.25),y+.95,y+hi,'a')}gPts.push([q.x,q.z]);nH++;ok=true;break}
       if(!ok)miss.push([road,X,Z,ty,back,ps.at(-1)])}}
+  // ── 高快速道路 CMS 可變資訊看板（門架鋼構併入 tiles，LED 顯示箱與動態點陣螢幕獨立分塊繪製）
+  {
+    const MSGS=[
+      ['國1南下 圓山－台北 車多','請依序行駛 保持安全車距',['#ff8c1a','#2ef276']],
+      ['國3北上 木柵－南港 順暢','往國5雪隧 車流正常',['#2ef276','#ffbb24']],
+      ['市民高架 往西 光復－建國 壅塞','建議提前改道 忠孝東路',['#ff3b28','#ffbb24']],
+      ['建國高架 往南 忠孝－辛亥 順暢','速限 70 公里 請勿超速',['#2ef276','#ffbb24']],
+      ['汐五高架 堤頂－環北 順暢','天雨路滑 請減速慢行',['#2ef276','#ffbb24']],
+      ['環東大道 往西 基隆路出口 車多','請提前靠右 變換車道',['#ff8c1a','#ffbb24']],
+      ['新生高架 往北 圓山段 順暢','夜間行車 請開亮頭燈',['#2ef276','#ffbb24']],
+      ['洲美快速 往北 大度路 順暢','保持車距 勿疲勞駕駛',['#2ef276','#ffbb24']]
+    ];
+    const cmsC=mkC(1024,1024),cg=cmsC.getContext('2d');
+    cg.fillStyle='#050708';cg.fillRect(0,0,1024,1024);
+    cg.textAlign='center';cg.textBaseline='middle';
+    MSGS.forEach(([l1,l2,[c1,c2]],i)=>{
+      const y=i*128;
+      cg.fillStyle='#06080a';cg.fillRect(0,y,1024,128);
+      cg.strokeStyle='#182026';cg.lineWidth=3;cg.strokeRect(10,y+8,1004,112);
+      cg.fillStyle=c1;cg.font=`900 44px ${F_B}`;cg.fillText(l1,512,y+44);
+      cg.fillStyle=c2;cg.font=`700 34px ${F_B}`;cg.fillText(l2,512,y+92);
+    });
+    const cmsTx=TX.cms=new T.CanvasTexture(cmsC);cmsTx.colorSpace=T.SRGBColorSpace;cmsTx.anisotropy=GL.aniso;
+    const cTiles=new Map(),cG=(x,z)=>{const k=(x+8192>>9)+','+(z+8192>>9);let q=cTiles.get(k);if(!q)cTiles.set(k,q=new GB({position:3,normal:3,aU:4}));return q};
+    const cmsPts=[],msgFor=n=>/國道1/.test(n)?0:/國道3/.test(n)?1:/市民/.test(n)?2:/建國/.test(n)?3:/汐五/.test(n)?4:/環東/.test(n)?5:/新生/.test(n)?6:7;
+    for(const r of WD.rib){
+      if(!DECK2(r.t)||r.fill)continue;
+      const L=r.s.at(-1);if(L<340)continue;
+      const step=Math.max(420,L/2.6);
+      for(let s0=160;s0<L-140;s0+=step){
+        for(const d of[0,25,-25,50,-50,80]){
+          const s=s0+d;if(s<90||s>L-90)continue;
+          let si=0;while(si<r.s.length-2&&r.s[si+1]<s)si++;
+          if(r.tn&&(r.tn[si]||r.tn[si+1]))continue;
+          const q=ribAt(r,s),qa=ribAt(r,s-18),qb=ribAt(r,s+18);
+          if(qa.tx*qb.tx+qa.tz*qb.tz<.985)continue; // 直線段才放
+          if(q.y-GND.terr(q.x,q.z)<1.8)continue;
+          if(gPts.some(p=>Math.hypot(p[0]-q.x,p[1]-q.z)<110)||cmsPts.some(p=>Math.hypot(p[0]-q.x,p[1]-q.z)<420))continue;
+          const w=Math.max(ribW(r,s-3),ribW(r,s),ribW(r,s+3)),a=Math.atan2(-q.tx,-q.tz),R_=[Math.cos(a),-Math.sin(a)],o=w+.22;
+          const pt=u=>[q.x+R_[0]*u,q.z+R_[1]*u],y=q.y,yb=5.45,bh=1.54,bw=Math.min(2*o-1.1,7.6),hi=yb+bh+.55;
+          const zone=OCC.rect(q.x,q.z,a,-o-.3,o+.3,-.8,.45);
+          const pp=[];for(let u=-o;u<=o+.01;u+=o/4)pp.push(pt(u));
+          if(GND.deckIn(pp,y+1.6,y+hi+.6,null)||OCC.hit(zone,y+4.9,y+hi,'blpas',.02))continue;
+          const cols=[-o,o];
+          if(cols.flatMap(u=>[u,u-.4,u+.4]).filter(u=>Math.abs(u)>w).some(u=>[-1.1,-.6,0,.4,.9].some(v=>{const c=pt(u);return GND.rib(c[0]+q.tx*v,c[1]+q.tz*v,y,1.6,r)})))continue;
+          if(cols.some(u=>{const c=pt(u);return GND.rib(c[0],c[1],y,1.3,r)||y<4.6&&onLane(c[0],c[1],.5)||OCC.hit(OCC.circ(c[0],c[1],.32),y+.96,y+hi,'blpas',.01)}))continue;
+          // 門架雙柱＋桁架橫梁
+          const m=mk(q.x,y,q.z,a),yt=5.75,yu=7.02;
+          for(const u of cols){m.box(u-.22,u+.22,.93,1.0,-.62,.12);for(const v of[-.5,0])m.tube([u,.96,v],[u,yu+.12,v],.11,.10,0,12);for(let t=1.3;t<yu-1;t+=1.35)m.tube([u,t,-.5],[u,t+1.1,0],.035,.035,0,6)}
+          m.truss(-o,o,yt,yu,-.5,0);
+          // LED 箱體與螢幕（aU.z: 0 黑鋁箱體、1 LED螢幕、2 閃爍琥珀警示燈）
+          const cg2=cG(q.x,q.z),cs=Math.cos(a),sn=Math.sin(a),P_=(u,v,z_)=>[q.x+u*cs+z_*sn,y+v,q.z-u*sn+z_*cs],N_=(u,v,z_)=>[u*cs+z_*sn,v,-u*sn+z_*cs];
+          const fc=(p,n,k,uv,ph=0)=>cg2.quad(...p.map((z,j)=>cg2.v({position:P_(...z),normal:N_(...n),aU:uv?[uv[j][0],uv[j][1],k,ph]:[0,0,k,ph]})));
+          const bx=(x0,x1,y0,y1,z0,z1,k=0)=>{fc([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],[0,0,1],k);fc([[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]],[0,0,-1],k);fc([[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]],[1,0,0],k);fc([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],[-1,0,0],k);fc([[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]],[0,1,0],k);fc([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],[0,-1,0],k)};
+          const hw=bw/2,mi=msgFor(r.n),v0=1-(mi+1)/8,v1=1-mi/8,ph=hash2(q.x,q.z)*10;
+          bx(-hw,hw,yb,yb+bh,-.18,.24,0); // 主箱體
+          bx(-hw-.04,hw+.04,yb+bh,yb+bh+.08,-.18,.34,0); // 頂部遮雨眉
+          // LED 顯示面
+          fc([[-hw+.18,yb+.14,.252],[hw-.18,yb+.14,.252],[hw-.18,yb+bh-.14,.252],[-hw+.18,yb+bh-.14,.252]],[0,0,1],1,[[0,v0],[1,v0],[1,v1],[0,v1]],ph);
+          // 兩側頂角琥珀色警示閃燈（高公局 CMS 標配）
+          for(const sx of[-hw+.14,hw-.14])fc([[sx-.11,yb+bh+.10,.25],[sx+.11,yb+bh+.10,.25],[sx+.11,yb+bh+.32,.25],[sx-.11,yb+bh+.32,.25]],[0,0,1],2,[[0,0],[1,0],[1,1],[0,1]],ph+(sx>0?1:0));
+          OCC.put(zone,y+4.9,y+hi,'a');for(const u of cols){const c=pt(u);OCC.put(OCC.circ(c[0],c[1],.28),y+.95,y+hi,'a')}
+          cmsPts.push([q.x,q.y,q.z,q.tx,q.tz,r.n]);break;
+        }
+      }
+    }
+    const cmsMat=patch(new T.MeshStandardMaterial({roughness:.52}),{
+      key:'cms',nosvf:1,u:{tCm:{value:cmsTx}},
+      vp:'attribute vec4 aU;varying vec4 vU;',vb:'vU=aU;',
+      fp:'varying vec4 vU;uniform sampler2D tCm;',
+      map:`{float k=floor(vU.z+.5);
+        if(k<.5)diffuseColor.rgb=vec3(.06,.065,.07);
+        else if(k<1.5)diffuseColor.rgb=vec3(.018,.020,.022);
+        else diffuseColor.rgb=vec3(.12,.07,.01);}`,
+      emi:`{float k=floor(vU.z+.5);
+        if(k>.5&&k<1.5){
+          vec3 c=texture2D(tCm,vU.xy).rgb;
+          vec2 g=fract(vU.xy*vec2(160.,192.))-.5;
+          float dotm=.45+.55*smoothstep(.46,.22,length(g));
+          totalEmissiveRadiance+=c*dotm*mix(2.8,5.0,uNight);
+        }else if(k>1.5){
+          float r=length(vU.xy*2.-1.),bk=step(.5,fract(uTime*1.35+vU.w*.5));
+          float m=smoothstep(.95,.35,r)*bk;
+          totalEmissiveRadiance+=vec3(1.,.58,.05)*m*mix(4.5,8.5,uNight);
+        }}`
+    });
+    for(const q of cTiles.values())if(q.n){const g=q.build(),c=g.boundingSphere;WD.lod.push({m:addMesh(g,cmsMat,{cast:1}),x:c.center.x,z:c.center.z,r:c.radius+Q.det*1.4})}
+    WD.cmsN=cmsPts.length;WD.cmsPts=cmsPts;
+  }
   // 幹道路口前：直行在上、右轉、左轉，各方向隔線（台北市牌面格式）
   const RN=M.names;for(const e of NAV.E){if(!'ABCD'.includes(e.t)||!e.lk||e.L<62)continue;const inXY=e.p[0]>720&&e.p[0]<1350&&e.p[1]>160&&e.p[1]<620,inNH=e.p[0]>760&&e.p[0]<2950&&e.p[1]>-2276&&e.p[1]<-640;for(const d of[1,-1]){if(e.one&&d<0||hash2(e.i*1.7,d*3+5)>(inXY?.95:inNH?.82:e.t==='C'?.30:.60))continue;const v=d>0?e.b:e.a,tr=d>0?e.tb:e.ta;const q0=eAt(e,d>0?e.L-.5:.5),hx=q0[4]*d,hz=-q0[3]*d;let L_=null,R_=null,U_=null;for(const k of NAV.adj[v]){if(k.e===e||!k.e.n||!'ABCDM'.includes(k.e.t))continue;const at=k.e.a===v,w=eAt(k.e,at?Math.min(k.e.L,8):Math.max(0,k.e.L-8)),n=NAV.N[v];if(k.e.one&&!at)continue;let ux=w[0]-n.x,uz=w[2]-n.z;const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l;const c=ux*hx+uz*hz,sd=-hz*ux+hx*uz;const pick=o=>!o||k.e.w>o.w?k.e:o;if(c>.72)U_=pick(U_);else if(c>-.7&&sd>0)R_=pick(R_);else if(c>-.7)L_=pick(L_)}
       const bad=/匝道|交流道/,cell=o=>o&&!bad.test(o.n)?o.n:null,u_=cell(U_),r_=cell(R_),l_=cell(L_);if([u_,r_,l_].filter(Boolean).length<2||![L_,R_].some(o=>o&&'AB'.includes(o.t)))continue;

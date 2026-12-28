@@ -3,10 +3,10 @@ const GL={};
 const U={ // 所有材質共用
  uTime:{value:0},uSun:{value:V3(0,1,0)},uSunC:{value:new T.Color(1,1,1)},uWet:{value:0},uRain:{value:0},uNight:{value:0},uLut:{value:null},uFog:{value:new T.Vector4(.00016,.004,0,1)},
  uHm:{value:null},uSh:{value:null},uSvf:{value:null},uWorld:{value:new T.Vector4(0,0,1,1)},uLF:{value:null},uLFr:{value:new T.Vector4(0,0,1/512,1)},uShR:{value:new T.Vector2(200,240)},
- uHLp:{value:V3()},uHLd:{value:V3(0,0,1)},uHLi:{value:0},uNoise:{value:null},uAmb:{value:1},uFlash:{value:0},uRefl:{value:1}};
+ uHLp:{value:V3()},uHLd:{value:V3(0,0,1)},uHLi:{value:0},uNoise:{value:null},uAmb:{value:1},uFlash:{value:0},uRefl:{value:1},uPeak:{value:0}};
 const GLSL_COMMON=`
 varying vec3 vWP;
-uniform float uTime,uWet,uRain,uNight,uHLi,uAmb,uFlash,uRefl;uniform vec3 uSun,uSunC,uHLp,uHLd;uniform vec4 uFog,uWorld,uLFr;uniform vec2 uShR;
+uniform float uTime,uWet,uRain,uNight,uHLi,uAmb,uFlash,uRefl,uPeak;uniform vec3 uSun,uSunC,uHLp,uHLd;uniform vec4 uFog,uWorld,uLFr;uniform vec2 uShR;
 uniform sampler2D uLut,uHm,uSh,uSvf,uLF,uNoise;
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -137,7 +137,7 @@ function setTimeOfDay(h,over,haze){ // h: 0-24
   const w=GL.w??={sun:V3(),over:0,haze:1,h:0};w.h=h;w.over=over;w.haze=haze;const a=(h-12)/12*PI;const dec=.12,lat=25.04*PI/180;
   const sinE=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(a);const E=Math.asin(sinE);let az=Math.atan2(Math.sin(a),Math.cos(a)*Math.sin(lat)-Math.tan(dec)*Math.cos(lat)); // 由南起算，向西為正
   const sx=-Math.sin(az)*Math.cos(E),sz=Math.cos(az)*Math.cos(E);w.sun.set(sx,Math.sin(E),sz).normalize();
-  const day=sstep(-.06,.1,sinE);U.uNight.value=1-sstep(-.07,.09,sinE);
+  const day=sstep(-.06,.1,sinE);U.uNight.value=1-sstep(-.07,.09,sinE);U.uPeak.value=(h>=7&&h<=9.5||h>=17&&h<=19.5)?1:0;
   // 直射光色（大氣透射近似）
   const m=1/(Math.max(sinE,0)+.15*Math.pow(Math.max(3.9+E*57.3,.5),-1.253));const t=[.045+.02*haze,.10+.028*haze,.235+.04*haze].map(k=>Math.exp(-k*m));const sc=U.uSunC.value.setRGB(t[0],t[1],t[2]);
   const vis=(1-over*.97)*sstep(-.02,.05,sinE);const L=GL.sun;

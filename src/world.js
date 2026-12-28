@@ -388,6 +388,15 @@ function xwDeck(r,G){const P=r.p,N=r.nr,n=P.length,w=r.w,WV=r.wv||P.map(()=>w),M
       else if(K_===2)noiseWall(G.nw.g(P[i][0],P[i][2]),(o,h,j)=>Vf(j,sd*(w+o),(j?y1:y0)+h),nn,ni,r.s[i],r.s[i+1],KS[sd][i],f,i===0||SD_[sd][i-1]!==2||KS[sd][i-1]!==KS[sd][i]||op[sd][i-1]===true,i===n-2||SD_[sd][i+1]!==2||KS[sd][i+1]!==KS[sd][i]||op[sd][i+1]===true);
       else if(WB)wBeam(R,(j,o,h)=>Vf(j,sd*(w+o),lerp(y0,y1,j)+h),nn,ni,f,r.s[i],r.s[i+1],(t,o,h)=>{const a=Vf(0,sd*(w+o),y0+h),b=Vf(1,sd*(w+o),y1+h);return[0,1,2].map(k=>lerp(a[k],b[k],t))});
       else if(!K_&&!r.em?.[i]&&!LC&&gq!=='m'){ST(R,w+.1,hB+.28,w+.24,hB+.28,up,f);ST(R,w+.1,hB+.2,w+.1,hB+.28,ni,f);ST(R,w+.24,hB+.28,w+.24,hB+.2,nn,f)}
+      // 護欄頂部反光導標點位（標準水泥護欄且未設遮光板／隔音牆／鋼板）
+      if(!WB&&!LC&&!K_&&hB>.7){
+        const gp=r.t==='R'?9:14,gl=r.s[i+1]-r.s[i];
+        if(gl>.2)for(let s=Math.ceil(r.s[i]/gp)*gp;s<r.s[i+1];s+=gp){
+          const u=(s-r.s[i])/gl;if(u<fr[0]+.05||u>fr[1]-.05)continue;
+          const a0=V(i,sd*(w+.12),Y0+hB),b0=V(i+1,sd*(w+.12),Y1+hB);
+          (WD.barRef??=[]).push({x:lerp(a0[0],b0[0],u),y:lerp(a0[1],b0[1],u),z:lerp(a0[2],b0[2],u),a:Math.atan2(-(P[i+1][0]-P[i][0])/gl,-(P[i+1][2]-P[i][2])/gl),e:[sd<0?1:r.t==='R'?1:.95,sd<0?.74:r.t==='R'?.24:.97,sd<0?.08:r.t==='R'?.08:1,0]});
+        }
+      }
       const a=Vf(0,sd*(w+.02),y0),b=Vf(1,sd*(w+.02),y1);WD.walls.add(a[0],a[2],b[0],b[2],{x:a[0],z:a[2],X:b[0],Z:b[2],nx:ni[0],nz:ni[2],y0:Math.min(y0,y1)-1,y1:Math.max(y0,y1)+(K_===2?3:1.1),bar:1,th:.3})}
     else if(!S)ST(g,w+bw,-.05,w+bw,-.5,nn,f);
     if(S&&OR&&!O)ST(g,w+bw,hB,w+bw,-.05,nn,f);
@@ -399,14 +408,17 @@ function xwDeck(r,G){const P=r.p,N=r.nr,n=P.length,w=r.w,WV=r.wv||P.map(()=>w),M
     for(const[q,j]of[[i-1,i],[i+1,i+1]])if(sol(i)&&(q<0||q>=n-1||!sol(q)&&!lo(q))&&P[j][1]-gr[j]>.4){const s=j===i?-1:1,tx=(P[i+1][0]-P[i][0]),tz=(P[i+1][2]-P[i][2]),l=Math.hypot(tx,tz)||1,W=w+bw;quad(g,V(j,-W,P[j][1]-.05),V(j,W,P[j][1]-.05),V(j,W,gr[j]-.6),V(j,-W,gr[j]-.6),[tx/l*s,0,tz/l*s],s<0)}}
   // 隧道
   if(r.tn){WD.port??=[];const sec=[],M_=14;for(let k=0;k<=M_;k++){const a=PI*k/M_;sec.push(k===0?[-w-.1,-.05]:k===M_?[w+.1,-.05]:[-Math.sign(Math.cos(a))*Math.abs(Math.cos(a))**.6*(w+.1),3.3+Math.sin(a)*2.9])}
+   const tCol=(k,qy)=>k<2||k>sec.length-4?(qy<1.25?[.50,.48,.44]:[.85,.83,.77]):(Math.abs(k-M_/2)<2.5?[.52,.51,.48]:[.42,.42,.41]);
    for(let i=0;i<n-1;i++){if(!tu(i))continue;const g=G.tun.g(P[i][0],P[i][2]),pt=(j,q)=>{const o=MW(j,q[0]);return[P[j][0]+N[j][0]*o,P[j][1]+q[1],P[j][2]+N[j][1]*o]};
-     for(let k=0;k<sec.length-1;k++){const a=sec[k],b=sec[k+1],ax=a[0]-b[0],ay=a[1]-b[1],l=Math.hypot(ax,ay)||1,n0=[-N[i][0]*ay/l,ax/l,-N[i][1]*ay/l],cc=k<2||k>sec.length-4?[.82,.80,.74]:[.45,.45,.44],v=[pt(i,a),pt(i+1,a),pt(i+1,b),pt(i,b)].map(q=>g.v({position:q,normal:n0,color:cc}));g.quad(v[0],v[1],v[2],v[3]);g.quad(v[3],v[2],v[1],v[0])}
+     for(let k=0;k<sec.length-1;k++){const a=sec[k],b=sec[k+1],ax=a[0]-b[0],ay=a[1]-b[1],l=Math.hypot(ax,ay)||1,n0=[-N[i][0]*ay/l,ax/l,-N[i][1]*ay/l],ca=tCol(k,a[1]),cb=tCol(k,b[1]),v=[g.v({position:pt(i,a),normal:n0,color:ca}),g.v({position:pt(i+1,a),normal:n0,color:ca}),g.v({position:pt(i+1,b),normal:n0,color:cb}),g.v({position:pt(i,b),normal:n0,color:cb})];g.quad(v[0],v[1],v[2],v[3]);g.quad(v[3],v[2],v[1],v[0])}
      for(const sd of[-1,1]){const o=sd*(w-.1),a=V(i,o,0),b=V(i+1,o,0);WD.walls.add(a[0],a[2],b[0],b[2],{x:a[0],z:a[2],X:b[0],Z:b[2],nx:-N[i][0]*sd,nz:-N[i][1]*sd,y0:Math.min(P[i][1],P[i+1][1])-1,y1:P[i][1]+5,bar:1})}
      if(i%2===0)(WD.tl??=[]).push([P[i],P[i+1],N[i],5.9]);
+     (WD.tunSegs??=[]).push({r,a:P[i],b:P[i+1],na:N[i],nb:N[i+1],s0:r.s[i],s1:r.s[i+1],w:Math.min(WV[i],WV[i+1]),hc:6.2,und:0,ow:1,ln:LN(i+1),fast:1});
      // 洞門
      for(const[q,j,s]of[[i-1,i,-1],[i+1,i+1,1]])if(!(q>=0&&q<n-1&&tu(q))){const tx=P[i+1][0]-P[i][0],tz=P[i+1][2]-P[i][2],l=Math.hypot(tx,tz)||1,nv=[tx/l*s,0,tz/l*s],c=mid(i),ext=sd=>{for(let e=.7;e<=3.5;e+=.35){const o=sd*(WV[j]+e),x=P[j][0]+N[j][0]*o,z=P[j][2]+N[j][1]*o,q=GND.rib(x,z,P[j][1]+3,3,r);if(q&&Math.abs(q.y-P[j][1])<6)return w+Math.max(.3,e-.5)}return w+3.2},eL=-ext(-1),eR=ext(1),H=8.2,ou=q=>[clamp(q[0]*1.6,eL,eR),q[1]>1.7?H:q[1]];
         for(let k=0;k<sec.length-1;k++){const a=sec[k],b=sec[k+1],A=k===0?[eL,-.6]:[lerp(eL,eR,(k)/(sec.length-1)),H],B=k===sec.length-2?[eR,-.6]:[lerp(eL,eR,(k+1)/(sec.length-1)),H];const v=[pt(j,a),pt(j,b),pt(j,B),pt(j,A)].map(q=>[q[0]+nv[0]*.12,q[1],q[2]+nv[2]*.12]);quad(c,...v,nv,s>0)}
         quad(c,...[[eL,-.6],[eL,H],[lerp(eL,eR,1/(sec.length-1)),H],sec[0]].map(q=>pt(j,q)).map(q=>[q[0]+nv[0]*.12,q[1],q[2]+nv[2]*.12]),nv,s>0);quad(c,...[[eR,-.6],[eR,H],[lerp(eL,eR,1-1/(sec.length-1)),H],sec.at(-1)].map(q=>pt(j,q)).map(q=>[q[0]+nv[0]*.12,q[1],q[2]+nv[2]*.12]),nv,s<0);
+        if(s<0)(WD.tunPortals??=[]).push({x:P[j][0],y:P[j][1]+6.95,z:P[j][2],nx:nv[0],nz:nv[2],fast:1});
         const gy=(P[i+1][1]-P[i][1])/l;WD.port.push([new T.Vector4(P[j][0],P[j][2],tx/l,tz/l),new T.Vector4(P[j][1],gy,17,WV[j]+.25)])}}}
   shutEnds(r)}
 // 橋墩：先單柱（可偏心），不行就用跨街的門架；都避開車道、下層橋面與建物
@@ -422,19 +434,20 @@ function xwPiers(RB,G){const BH=new Hash(24);for(const b of M.bld){const q=b[6];
   const under=(A,B,y,r)=>{const L=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.max(1,Math.ceil(L/.4));for(let i=0;i<=n;i++){const x=lerp(A[0],B[0],i/n),z=lerp(A[1],B[1],i/n),l=GND.rb.at(x,z);if(l)for(const s of l){if(s.r===r)continue;const dx=x-s.x,dz=z-s.z,t=dx*s.tx+dz*s.tz;if(t<0||t>s.l||Math.abs(dx*-s.tz+dz*s.tx)>s.w+.4)continue;const h=s.y+(s.y1-s.y)*t/s.l;if(h>y-4.5&&h<y+3.2)return false}if(onLane(x,z)&&y<4.4)return false}return true};
   const box=(g,x,z,nx,nz,a,b,y0,y1,x2=x,z2=z,a2=a)=>{const tx=nz,tz=-nx,c=(X,Z,a,y)=>[[-a,-b],[a,-b],[a,b],[-a,b]].map(([u,v])=>[X+nx*u+tx*v,y,Z+nz*u+tz*v]),A=c(x,z,a,y0),B=c(x2,z2,a2,y1);const F=(p,nn)=>{const v=p.map(q=>g.v({position:q,normal:nn}));g.quad(...v)};for(let k=0;k<4;k++){const m=(k+1)%4,q=[[-tx,0,-tz],[nx,0,nz],[tx,0,tz],[-nx,0,-nz]][k];F([A[k],A[m],B[m],B[k]],q)}F([A[0],A[3],A[2],A[1]],[0,-1,0]);F([B[0],B[1],B[2],B[3]],[0,1,0])};
   const STL=(x,z)=>{const A=G.agp.g(x,z);return{v:o=>A.v({...o,color:[.40,.41,.41]}),quad:(...a)=>A.quad(...a)}},ST2=(r,s)=>{let i=0;while(i<r.s.length-2&&r.s[i+1]<s)i++;return r.gs?.[2]?.[i+1]==='s'};let sf=0;
-  const col=(x,z,nx,nz,pw,y1)=>{const g=sf?STL(x,z):G.con.g(x,z),gy=Math.min(GND.terr(x,z),0.15),pb=pw*.85;box(g,x,z,nx,nz,pw,pb,gy-1,y1);const tx=nz,tz=-nx,W=(u,v)=>[x+nx*u+tx*v,z+nz*u+tz*v];
+  const col=(x,z,nx,nz,pw,y1,rn='',pidx=0)=>{const g=sf?STL(x,z):G.con.g(x,z),gy=Math.min(GND.terr(x,z),0.15),pb=pw*.85;box(g,x,z,nx,nz,pw,pb,gy-1,y1);const tx=nz,tz=-nx,W=(u,v)=>[x+nx*u+tx*v,z+nz*u+tz*v];
     for(const[a,b,qx,qz]of[[W(-pw,-pb),W(pw,-pb),-tx,-tz],[W(pw,-pb),W(pw,pb),nx,nz],[W(pw,pb),W(-pw,pb),tx,tz],[W(-pw,pb),W(-pw,-pb),-nx,-nz]])WD.walls.add(a[0],a[1],b[0],b[1],{x:a[0],z:a[1],X:b[0],Z:b[1],nx:qx,nz:qz,y0:gy-1,y1:y1,bar:1});
     const y0=gy+.12,yy=y0+1.35;if(y1>yy+.4){const A=pw+.018,B=pb+.018,C=[W(-A,-B),W(A,-B),W(A,B),W(-A,B)],sl=G.slv.g(x,z);let s0=0;for(let k=0;k<4;k++){const a=C[k],b=C[(k+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]),q=[[-tx,-tz],[nx,nz],[tx,tz],[-nx,-nz]][k];const v=[[a,0,y0],[b,l,y0],[b,l,yy],[a,0,yy]].map(([p,s,y])=>sl.v({position:[p[0],y,p[1]],normal:[q[0],0,q[1]],aS:[s0+s,y-y0]}));sl.quad(v[0],v[1],v[2],v[3]);sl.quad(v[3],v[2],v[1],v[0]);s0+=l}}
+    if(y1-gy>3.3&&gy>-.4)(WD.pierMeta??=[]).push({x,z,nx,nz,tx,tz,pw,pb,gy,y1,rn,pidx});
     OCC.put([W(-pw-.18,-pb-.18),W(pw+.18,-pb-.18),W(pw+.18,pb+.18),W(-pw-.18,pb+.18)],-1,y1,'r');(WD.pil??=[]).push([x,z,pw+.15,y1])};
   let nS=0,nP=0,gap=0;const gaps=WD.pgap=[];
-  for(const r of RB){if(!XWY(r.t))continue;const L=r.s.at(-1),big=DECK2(r.t),pw=big?1.15:.78,sp=big?32:26;let last=0;
+  for(const r of RB){if(!XWY(r.t))continue;const L=r.s.at(-1),big=DECK2(r.t),pw=big?1.15:.78,sp=big?32:26;let last=0,pSeq=0;
     const site=s=>{sf=ST2(r,s);const q=ribAt(r,s),w=ribW(r,s);let i=0;while(i<r.s.length-2&&r.s[i+1]<s)i++;if(r.tn&&(r.tn[i]||r.tn[i+1])||r.em?.[i])return'skip';const nx=-q.tz,nz=q.tx,gy=Math.max(GND.terr(q.x,q.z),-3),top=q.y-xwTh(r.t,q.y,gy);if(q.y-gy<3.6)return'skip';const cb=1.35,P=o=>[q.x+nx*o,q.z+nz*o];
       // 主線下已有匝道同高重疊：由主線的墩支撐
       if(!big){const m=GND.rib(q.x,q.z,q.y,1.2,r);if(m&&Math.abs(m.y-q.y)<.8&&DECK2(m.s.r.t))return'skip'}
       const cap=(a,b)=>under(P(a),P(b),top-cb,r)&&!OCC.hit(OCC.rect(q.x,q.z,Math.atan2(-nz,nx),a,b,-pw,pw),top-cb,top-.05,'rbl',.03,r);
-      for(const o of[0,.7,-.7,1.4,-1.4,2.1,-2.1,2.8,-2.8,3.4,-3.4]){if(Math.abs(o)>w-.6)continue;const c=P(o);if(!free(c[0],c[1],pw+.5,top)||!cap(-w*.62,w*.62))continue;const g=G.con.g(q.x,q.z),h=Math.min(cb+.35,(top-gy)*.4);col(c[0],c[1],nx,nz,pw,top-h);box(g,c[0],c[1],nx,nz,pw,pw*.85,top-h,top+.04,q.x,q.z,Math.max(w*.62,Math.abs(o)+pw));const e=Math.max(w*.62,Math.abs(o)+pw);OCC.put([[-e,-pw],[e,-pw],[e,pw],[-e,pw]].map(([u,v])=>[q.x+nx*u+nz*v,q.z+nz*u-nx*v]),top-h,top+.05,'r');nS++;return'ok'}
+      for(const o of[0,.7,-.7,1.4,-1.4,2.1,-2.1,2.8,-2.8,3.4,-3.4]){if(Math.abs(o)>w-.6)continue;const c=P(o);if(!free(c[0],c[1],pw+.5,top)||!cap(-w*.62,w*.62))continue;const g=G.con.g(q.x,q.z),h=Math.min(cb+.35,(top-gy)*.4);col(c[0],c[1],nx,nz,pw,top-h,r.n,++pSeq);box(g,c[0],c[1],nx,nz,pw,pw*.85,top-h,top+.04,q.x,q.z,Math.max(w*.62,Math.abs(o)+pw));const e=Math.max(w*.62,Math.abs(o)+pw);OCC.put([[-e,-pw],[e,-pw],[e,pw],[-e,pw]].map(([u,v])=>[q.x+nx*u+nz*v,q.z+nz*u-nx*v]),top-h,top+.05,'r');nS++;return'ok'}
       // 門架：兩側各找一處能落柱的位置
-      const pk=sd=>{for(let o=2.4;o<=17;o+=.6){const c=P(o*sd);if(free(c[0],c[1],pw+.5,top))return o*sd}return null},a=pk(-1),b=pk(1);if(a!==null&&b!==null&&b-a<29&&cap(a-pw,b+pw)){const A=Math.min(a-pw,-w*.55),B=Math.max(b+pw,w*.55),m=(A+B)/2,c=P(m),g=sf?STL(q.x,q.z):G.con.g(q.x,q.z);for(const o of[a,b]){const k=P(o);col(k[0],k[1],nx,nz,pw,top-cb)}box(g,c[0],c[1],nx,nz,(B-A)/2,pw*.9,top-cb,top+.04);OCC.put([[A,-pw],[B,-pw],[B,pw],[A,pw]].map(([u,v])=>[q.x+nx*u+nz*v,q.z+nz*u-nx*v]),top-cb,top+.05,'r');nP++;return'ok'}return null};
+      const pk=sd=>{for(let o=2.4;o<=17;o+=.6){const c=P(o*sd);if(free(c[0],c[1],pw+.5,top))return o*sd}return null},a=pk(-1),b=pk(1);if(a!==null&&b!==null&&b-a<29&&cap(a-pw,b+pw)){const A=Math.min(a-pw,-w*.55),B=Math.max(b+pw,w*.55),m=(A+B)/2,c=P(m),g=sf?STL(q.x,q.z):G.con.g(q.x,q.z);pSeq++;for(const o of[a,b]){const k=P(o);col(k[0],k[1],nx,nz,pw,top-cb,r.n,pSeq)}box(g,c[0],c[1],nx,nz,(B-A)/2,pw*.9,top-cb,top+.04);OCC.put([[A,-pw],[B,-pw],[B,pw],[A,pw]].map(([u,v])=>[q.x+nx*u+nz*v,q.z+nz*u-nx*v]),top-cb,top+.05,'r');nP++;return'ok'}return null};
     for(let s0=Math.min(8,L/2);s0<L-4;s0+=sp){let k=null;for(let o=0;o<=sp*.5&&!k;o+=3)for(const s of o?[s0-o,s0+o]:[s0]){if(s<3||s>L-3||s-last<9&&last)continue;k=site(s);if(k){if(k==='ok'){if(s-last>58)gaps.push([r.n,ribAt(r,(s+last)/2),s-last]);last=s}else last=s;break}}}}
   WD.pierN=[nS,nP]}
 const NWMAP=`{float k=floor(vS.z+.5),bl=step(6.5,k)*step(k,7.5);k=mix(k,0.,bl);float u=vS.x,y=vS.y,fu=fwidth(u)+1e-4,fy=fwidth(y)+1e-4;float L=k<.5?2.:k<1.5?2.4:k<2.5?3.:k<4.5?3.6:k<5.5?2.4:k<6.5?3.:k<8.5?2.4:4.,H=k<.5?1.75:k<1.5?2.3:k<2.5?2.7:k<4.5?1.9:k<5.5?2.2:k<6.5?1.9:k<8.5?2.1:1.35;
@@ -475,13 +488,17 @@ function buildRibbons(){
       if(!und&&cv)for(const[q,j,m]of[[i-1,i,-1],[i+1,i+1,1]])if(q<0||q>=P.length-1||!(cov(q)||cov(q+1))){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][2]-P[i][2])||1,nv=[(P[i+1][0]-P[i][0])/l*m,0,(P[i+1][2]-P[i][2])/l*m],Hp=8.6,pf=(o,y,d)=>[P[j][0]+r.nr[j][0]*o+nv[0]*d,P[j][1]+y,P[j][2]+r.nr[j][1]*o+nv[2]*d],E=w+4.2,Q=(A,n)=>con.quad(...A.map(p=>con.v({position:p,normal:n})));
         const top=k=>[lerp(-E,E,k/(sec.length-1)),Hp];Q([pf(-E,-.6,.15),pf(-w,-.6,.15),pf(-w,sec[0][1],.15),pf(-E,Hp,.15)],nv);Q([pf(E,-.6,.15),pf(w,-.6,.15),pf(w,sec.at(-1)[1],.15),pf(E,Hp,.15)],nv);
         for(let k=0;k<sec.length-1;k++){const a=sec[k],b=sec[k+1],A=top(k),B=top(k+1);Q([pf(...a,.15),pf(...b,.15),pf(...B,.15),pf(...A,.15)],nv)}
-        Q([pf(-E,Hp,.45),pf(E,Hp,.45),pf(E,Hp,-1),pf(-E,Hp,-1)],[0,1,0]);Q([pf(-E,Hp-.55,.45),pf(E,Hp-.55,.45),pf(E,Hp,.45),pf(-E,Hp,.45)],nv);for(const o of[-E,E])Q([pf(o,-.6,.15),pf(o,-.6,-1),pf(o,Hp,-1),pf(o,Hp,.15)],[r.nr[j][0]*Math.sign(o),0,r.nr[j][1]*Math.sign(o)])}
+        Q([pf(-E,Hp,.45),pf(E,Hp,.45),pf(E,Hp,-1),pf(-E,Hp,-1)],[0,1,0]);Q([pf(-E,Hp-.55,.45),pf(E,Hp-.55,.45),pf(E,Hp,.45),pf(-E,Hp,.45)],nv);for(const o of[-E,E])Q([pf(o,-.6,.15),pf(o,-.6,-1),pf(o,Hp,-1),pf(o,Hp,.15)],[r.nr[j][0]*Math.sign(o),0,r.nr[j][1]*Math.sign(o)])
+        ;(WD.tunPortals??=[]).push({x:P[j][0],y:P[j][1]+7.05,z:P[j][2],nx:nv[0],nz:nv[2],fast:0})}
       for(let k=0;k<sec.length-1;k++){let[a,b]=[sec[k],sec[k+1]];if(!cv&&und){if(k===1)continue;a=[a[0],Math.min(a[1],Math.max(0,-P[i][1])+.9)];b=[b[0],Math.min(b[1],Math.max(0,-P[i][1])+.9)]}else if(!cv)continue;
-        const pt=(j,q)=>[P[j][0]+r.nr[j][0]*q[0],und&&!cv&&q[1]>0?.9:P[j][1]+q[1],P[j][2]+r.nr[j][1]*q[0]];const ax=a[0]-b[0],ay=a[1]-b[1],l=Math.hypot(ax,ay)||1;const n0=[r.nr[i][0]*ay/l*-1,ax/l*1,r.nr[i][1]*ay/l*-1];const cc=k<2||k>sec.length-4?[.82,.80,.74]:[.45,.45,.44];const V=[pt(i,a),pt(i+1,a),pt(i+1,b),pt(i,b)].map(q=>tun.v({position:q,normal:n0,color:cc}));tun.quad(V[0],V[1],V[2],V[3]);tun.quad(V[3],V[2],V[1],V[0])}
+        const pt=(j,q)=>[P[j][0]+r.nr[j][0]*q[0],und&&!cv&&q[1]>0?.9:P[j][1]+q[1],P[j][2]+r.nr[j][1]*q[0]];const ax=a[0]-b[0],ay=a[1]-b[1],l=Math.hypot(ax,ay)||1;const n0=[r.nr[i][0]*ay/l*-1,ax/l*1,r.nr[i][1]*ay/l*-1];
+        const tc=(q)=>und?(k===1?[.48,.48,.47]:q[1]<1.15?[.52,.50,.46]:[.85,.83,.77]):(k<2||k>sec.length-4?(q[1]<1.15?[.50,.48,.44]:[.85,.83,.77]):(Math.abs(k-7)<2.5?[.52,.51,.48]:[.42,.42,.41]));
+        const ca=tc(a),cb=tc(b),V=[tun.v({position:pt(i,a),normal:n0,color:ca}),tun.v({position:pt(i+1,a),normal:n0,color:ca}),tun.v({position:pt(i+1,b),normal:n0,color:cb}),tun.v({position:pt(i,b),normal:n0,color:cb})];tun.quad(V[0],V[1],V[2],V[3]);tun.quad(V[3],V[2],V[1],V[0])}
        // 引道擋土牆的壓頂與外側面
        if(und&&!cv)for(const sd of[-1,1]){const pf=(j,o,y)=>[P[j][0]+r.nr[j][0]*o*sd,y,P[j][2]+r.nr[j][1]*o*sd],Q=(A,n)=>{const v=A.map(p=>con.v({position:p,normal:n}));sd>0?con.quad(v[3],v[2],v[1],v[0]):con.quad(...v)},n=r.nr[i];Q([pf(i,w,.9),pf(i+1,w,.9),pf(i+1,w+.36,.9),pf(i,w+.36,.9)],[0,1,0]);Q([pf(i,w+.36,.9),pf(i+1,w+.36,.9),pf(i+1,w+.36,-.05),pf(i,w+.36,-.05)],[n[0]*sd,0,n[1]*sd])}
        for(const sd of[-1,1]){const a=P[i],b=P[i+1],o=sd*(w-.25);WD.walls.add(a[0]+r.nr[i][0]*o,a[2]+r.nr[i][1]*o,b[0]+r.nr[i+1][0]*o,b[2]+r.nr[i+1][1]*o,{x:a[0]+r.nr[i][0]*o,z:a[2]+r.nr[i][1]*o,X:b[0]+r.nr[i+1][0]*o,Z:b[2]+r.nr[i+1][1]*o,nx:-r.nr[i][0]*sd,nz:-r.nr[i][1]*sd,y0:Math.min(a[1],b[1])-1,y1:(und?cv?a[1]+HC:.9:a[1]+5),bar:1,skip:!und&&!cv})}
-       if(cv&&(und||i%2===0))(WD.tl??=[]).push([P[i],P[i+1],r.nr[i],und?HC-.12:5.9])}}
+       if(cv&&(und||i%2===0))(WD.tl??=[]).push([P[i],P[i+1],r.nr[i],und?HC-.12:5.9]);
+       if(cv)(WD.tunSegs??=[]).push({r,a:P[i],b:P[i+1],na:r.nr[i],nb:r.nr[i+1],s0:r.s[i],s1:r.s[i+1],w,hc:und?HC:6.2,und:und?1:0,ow:r.ow?1:0,ln:r.ln||2,m:r.m||0,fast:0})}}
   }
   // 匝道落地口到街道之間是行車路面：先登記佔用，橋墩、路樹、路燈、綠籬都會避開
   for(const e of NAV.E){if(!'RQ'.includes(e.t))continue;const q={},w=e.w-.35;for(const d of[0,1]){NAV.at(e,d?e.L:0,q);if(Math.abs(q.y)>.5)continue;let p=null;for(let s=0;s<Math.min(e.L,120);s+=2.5){NAV.at(e,d?e.L-s:s,q);if(Math.abs(q.y)>.5)break;const on=GND.rib(q.x,q.z,.6,1.1),v=[q.x,q.z,-q.tz*w,q.tx*w];if(p&&!inMed(q.x,q.z)&&!onLane(q.x,q.z))OCC.put([[p[0]-p[2],p[1]-p[3]],[v[0]-v[2],v[1]-v[3]],[v[0]+v[2],v[1]+v[3]],[p[0]+p[2],p[1]+p[3]]],0,2.4,'r');if(on)break;p=v}}}
@@ -493,8 +510,311 @@ function buildRibbons(){
   lodB(XG.agp,patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.46,side:T.DoubleSide}),{key:'agp'}),{});
   lodB(XG.nw,patch(new T.MeshStandardMaterial({roughness:.62,side:T.DoubleSide}),{key:'nw',vp:'attribute vec4 aS;varying vec4 vS;',vb:'vS=aS;',fp:'varying vec4 vS;',map:NWMAP}),{cast:1});
   lodB(XG.rail,patch(new T.MeshStandardMaterial({color:0xaeb4b6,metalness:.75,roughness:.42,side:T.DoubleSide}),{key:'rail',base:'max(vWP.y-1.,0.)'}),{cast:1});
-  const tm=patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.35}),{key:'tun',map:'{vec2 q=fract(vec2(vWP.z+vWP.x,vWP.y)*vec2(1.6,3.2));diffuseColor.rgb=vec3(.72+.28*step(.04,min(q.x,q.y)));}',emi:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.82,.55)*.34;',lp:'reflectedLight.indirectDiffuse*=.12;reflectedLight.indirectSpecular*=.2;'});tm.shadowSide=T.DoubleSide;if(tun.n)addMesh(tun.build(),tm,{cast:1});lodB(XG.tun,tm,{cast:0});
-  if(WD.tl){const g=new GB({position:3,normal:3});for(const[a,b,n,h]of WD.tl)for(const o of[-2.4,2.4])g.quad(...[[a,o-.12],[b,o-.12],[b,o+.12],[a,o+.12]].map(([p,k])=>g.v({position:[p[0]+n[0]*k,p[1]+h-(h>5.5?Math.abs(o)*.18:0),p[2]+n[1]*k],normal:[0,-1,0]})));addMesh(g.build(),new T.MeshBasicMaterial({color:new T.Color(5,3.9,2.4),side:T.DoubleSide}),{recv:false})}}
+  const tm=patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.38}),{key:'tun',map:'{vec2 q=fract(vec2(vWP.z+vWP.x,vWP.y)*vec2(1.6,3.2));float n1=texture2D(uNoise,vec2((vWP.x+vWP.z)*.11,vWP.y*.23)).r;float tile=.74+.26*step(.04,min(q.x,q.y));diffuseColor.rgb=vec3(tile)*mix(.80,1.08,n1);}',emi:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.84,.58)*.32;',lp:'reflectedLight.indirectDiffuse*=.14;reflectedLight.indirectSpecular*=.22;'});tm.shadowSide=T.DoubleSide;if(tun.n)addMesh(tun.build(),tm,{cast:1});lodB(XG.tun,tm,{cast:0});
+  if(WD.tl){const g=new GB({position:3,normal:3});for(const[a,b,n,h]of WD.tl)for(const o of[-2.4,2.4])g.quad(...[[a,o-.12],[b,o-.12],[b,o+.12],[a,o+.12]].map(([p,k])=>g.v({position:[p[0]+n[0]*k,p[1]+h-(h>5.5?Math.abs(o)*.18:0),p[2]+n[1]*k],normal:[0,-1,0]})));addMesh(g.build(),new T.MeshBasicMaterial({color:new T.Color(5,3.9,2.4),side:T.DoubleSide}),{recv:false})}
+  buildRibbonDetails(RB)}
+// ── 高架護欄反光導標、橋柱編號牌、橋下限高警示帶與限高圓牌、隧道內部設施（抽風機／車道燈／SOS／洞口牌）
+function buildRibbonDetails(RB){
+  // 1. 高架／國道護欄頂部反光導標（左黃、右白、匝道紅）
+  {
+    const L=WD.barRef||[];
+    const g=PG.merge([[PG.box(.09,.028,.075,0,.014,0),'#464b4e',.55],[PG.box(.072,.115,.018,0,.085,0),'#d8dce0',.42],[PG.box(.060,.095,.024,0,.088,0),'#ffffff',.18,1]]);
+    const m=patch(new T.MeshStandardMaterial({roughness:.35}),{
+      key:'barref',nosvf:1,vp:'attribute vec4 aC,aX;varying vec4 vC;flat varying vec4 vX;',vb:'vC=aC;vX=aX;',fp:'varying vec4 vC;flat varying vec4 vX;',
+      map:'float ek=floor(vC.a*.5);diffuseColor.rgb=ek<.5?vC.rgb:vX.rgb*.85;',
+      rough:'roughnessFactor=mod(vC.a,2.);',
+      emi:'if(floor(vC.a*.5)>.5){vec3 lv=vWP-uHLp;float dl=length(lv);float bm=smoothstep(.74,.985,dot(lv/max(dl,1e-4),uHLd))*uHLi/(1.+dl*dl*.0008);totalEmissiveRadiance+=vX.rgb*(bm*1.55+uNight*.35/(1.+dl*dl*.0008));}'
+    });
+    new Inst(g,m,L,{dist:Q.det*1.15,max:1600,extra:1,cell:32,noH:1});
+  }
+  // 2. 高架橋柱編號牌（貼附於橋墩柱身 y = gy + 2.35 m）
+  {
+    const tags=['建國','市民','新生','環東','國1','國3','汐五','水源'];
+    const pC=mkC(1024,512),pg=pC.getContext('2d');pg.textAlign='center';pg.textBaseline='middle';
+    for(let i=0;i<64;i++){
+      const cx=(i%8)*128,cy=(i>>3)*64,t=tags[i>>3],num='P'+String((i%8)+1).padStart(2,'0');
+      pg.fillStyle='#f3f5f1';pg.fillRect(cx,cy,128,64);
+      pg.strokeStyle='#154896';pg.lineWidth=4;pg.strokeRect(cx+3,cy+3,122,58);
+      pg.fillStyle='#154896';pg.fillRect(cx+5,cy+5,118,22);
+      pg.fillStyle='#ffffff';pg.font=`700 16px ${F_B}`;pg.fillText(t+'高架',cx+64,cy+17);
+      pg.fillStyle='#14171a';pg.font=`900 28px ${F_B}`;pg.fillText(num,cx+64,cy+46);
+    }
+    const pTx=TX.pierPlate=new T.CanvasTexture(pC);pTx.colorSpace=T.SRGBColorSpace;pTx.anisotropy=GL.aniso;
+    const plG=PG.mergeUV([[PG.box(.66,.36,.018,0,0,0),'#7e8588',.45],[new T.PlaneGeometry(.62,.32).translate(0,0,.011),'#ffffff',.35,1]]);
+    const plM=patch(new T.MeshStandardMaterial({roughness:.42}),{
+      key:'pierpl',nosvf:1,u:{tP:{value:pTx}},
+      vp:'attribute vec4 aC,aX;attribute vec2 uv2q;varying vec4 vC;varying vec2 vQ;',
+      vb:'vC=aC;{float id=floor(aX.x+.5);vQ=vec2((mod(id,8.)+uv2q.x)/8.,1.-(floor(id/8.)+1.-uv2q.y)/8.);}',
+      fp:'varying vec4 vC;varying vec2 vQ;uniform sampler2D tP;',
+      map:'diffuseColor.rgb=floor(vC.a*.5)>.5?textureLod(tP,vQ,0.).rgb:vC.rgb;',
+      emi:'if(floor(vC.a*.5)>.5)totalEmissiveRadiance+=diffuseColor.rgb*(.16*uNight+uHLi*smoothstep(.76,.985,dot(normalize(vWP-uHLp),uHLd))*.95/(1.+dot(vWP-uHLp,vWP-uHLp)*.0015));'
+    });
+    const PL=[],tagIdx=rn=>/建國/.test(rn)?0:/市民/.test(rn)?1:/新生/.test(rn)?2:/環東/.test(rn)?3:/國道1/.test(rn)?4:/國道3/.test(rn)?5:/汐五/.test(rn)?6:7;
+    for(const p of WD.pierMeta||[]){
+      const ti=tagIdx(p.rn),id=ti*8+(p.pidx%8),py=Math.min(p.y1-.9,Math.max(p.gy+2.35,2.2));
+      for(const s of[-1,1]){
+        const fx=p.tx*s,fz=p.tz*s,x=p.x+fx*(p.pb+.022),z=p.z+fz*(p.pb+.022);
+        PL.push({x,y:py,z,a:Math.atan2(fx,fz),e:[id,0,0,0]});
+      }
+    }
+    new Inst(plG,plM,PL,{dist:Q.det*.85,max:900,extra:1,cell:32,noH:1});
+  }
+  // 3. 高架跨平面道路「限高 4.6m」黃黑警示帶與限高圓牌（貼附於梁體兩側外緣，下緣 >= 4.55m）
+  {
+    const clC=mkC(768,256),cg=clC.getContext('2d');cg.clearRect(0,0,768,256);
+    ['4.5m','4.6m','4.8m'].forEach((txt,idx)=>{
+      cg.save();cg.translate(idx*256+128,128);
+      cg.fillStyle='#f4f6f2';cg.beginPath();cg.arc(0,0,122,0,TAU);cg.fill();
+      cg.strokeStyle='#c91e1a';cg.lineWidth=22;cg.beginPath();cg.arc(0,0,104,0,TAU);cg.stroke();
+      // 上下雙黑三角（台灣標準限高標誌）
+      cg.fillStyle='#14171a';
+      cg.beginPath();cg.moveTo(0,-66);cg.lineTo(-22,-92);cg.lineTo(22,-92);cg.closePath();cg.fill();
+      cg.beginPath();cg.moveTo(0,66);cg.lineTo(-22,92);cg.lineTo(22,92);cg.closePath();cg.fill();
+      cg.textAlign='center';cg.textBaseline='middle';cg.font=`900 72px ${F_B}`;cg.fillText(txt,0,4);
+      cg.restore();
+    });
+    const clTx=TX.clrSign=new T.CanvasTexture(clC);clTx.colorSpace=T.SRGBColorSpace;clTx.anisotropy=GL.aniso;
+    // 寬 3.4m 黃黑斜紋警示帶 + 中央直徑 0.64m 限高圓牌（全部 y >= 0，擺放於梁底 y >= 4.55m）
+    const clG=PG.mergeUV([
+      [PG.box(3.4,.30,.028,0,.15,0),'#e6aa12',.42,2],
+      [PG.cyl(.325,.325,.018,0,0,0,28).rotateX(PI/2).translate(0,.56,.018),'#889093',.44],
+      [new T.CircleGeometry(.315,28).translate(0,.56,.042),'#ffffff',.34,1]
+    ]);
+    const clM=patch(new T.MeshStandardMaterial({roughness:.42}),{
+      key:'clrsign',nosvf:1,u:{tCl:{value:clTx}},
+      vp:'attribute vec4 aC,aX;attribute vec2 uv2q;varying vec4 vC;varying vec2 vQ;varying vec3 vLP;',
+      vb:'vC=aC;vLP=position;{float id=floor(aX.x+.5);vQ=vec2((id+uv2q.x)/3.,uv2q.y);}',
+      fp:'varying vec4 vC;varying vec2 vQ;varying vec3 vLP;uniform sampler2D tCl;',
+      map:`{float ek=floor(vC.a*.5);
+        if(ek>.5&&ek<1.5){vec4 t=textureLod(tCl,vQ,0.);if(t.a<.1)discard;diffuseColor.rgb=t.rgb;}
+        else if(ek>1.5){float k=step(.5,fract((vLP.x+vLP.y)*2.4));diffuseColor.rgb=mix(vec3(.02),vec3(.88,.62,.04),k);}
+        else diffuseColor.rgb=vC.rgb;}`,
+      emi:`{float ek=floor(vC.a*.5);
+        if(ek>.5)totalEmissiveRadiance+=diffuseColor.rgb*(.18*uNight+uHLi*smoothstep(.72,.985,dot(normalize(vWP-uHLp),uHLd))*1.1/(1.+dot(vWP-uHLp,vWP-uHLp)*.0014));}`
+    });
+    const CL=[],seenC=[];
+    for(const e of NAV.E){
+      if(!'ABCD'.includes(e.t)||e.L<20)continue;
+      for(let s=6;s<e.L-6;s+=6){
+        const q=NAV.at(e,s,{});if(Math.abs(q.y)>.4)continue;
+        const h=GND.rib(q.x,q.z,11,0);
+        if(!h||!DECK2(h.s.r.t)||h.s.r.fill)continue;
+        const r=h.s.r,dot=Math.abs(q.tx*h.s.tx+q.tz*h.s.tz);
+        if(dot>.58)continue; // 只取實質跨越平面道路的橋梁（夾角 > 54°）
+        const gy=Math.max(GND.terr(q.x,q.z),0),th=xwTh(r.t,h.y,gy),yBot=h.y-th;
+        if(yBot<4.3||yBot>8.6||h.y<5.5)continue;
+        const rn=ribNear(r,q.x,q.z);if(!rn)continue;
+        const rq=ribAt(r,rn.s),rw=Math.max(ribW(r,rn.s-3),ribW(r,rn.s),ribW(r,rn.s+3)),nx=-rq.tz,nz=rq.tx;
+        const code=yBot<4.7?0:yBot<5.1?1:2;
+        for(const sd of[-1,1]){
+          const o=sd*(rw+.50),px=rq.x+nx*o,pz=rq.z+nz*o;
+          if(seenC.some(p=>Math.hypot(p[0]-px,p[1]-pz)<14))continue;
+          // 檢查整條 3.4m 警示帶的左右兩端，皆不切入自身彎道／變寬梁側或鄰近匝道／橋面
+          let bad=0;
+          for(const u of[-1.85,-.95,0,.95,1.85]){
+            const cx=px+rq.tx*u,cz=pz+rq.tz*u;
+            const m0=ribNear(r,cx,cz);
+            const mw=m0?Math.max(ribW(r,m0.s-3),ribW(r,m0.s),ribW(r,m0.s+3)):99;
+            if(!m0||m0.d<mw+.48){bad=1;break}
+            for(const dd of[-.15,.3,.95]){
+              const qx=cx+nx*sd*dd,qz=cz+nz*sd*dd;
+              const adj=GND.rib(qx,qz,h.y+1.6,2.0,r);
+              if(adj&&adj.y>h.y-2.2&&adj.y<h.y+2.2){bad=1;break}
+            }
+            if(bad)break;
+          }
+          if(bad)continue;
+          if(OCC.hit(OCC.rect(px,pz,Math.atan2(nx*sd,nz*sd),-1.75,1.75,-.12,.22),h.y-.52,h.y+.95,'blpa',.02))continue;
+          const nr=NAV.nearest(px,pz,0,g=>'ABCD'.includes(g.t),14);
+          if(!nr||nr.d>nr.e.w+2)continue;
+          seenC.push([px,pz]);
+          CL.push({x:px,y:h.y-.46,z:pz,a:Math.atan2(nx*sd,nz*sd),e:[code,0,0,0]});
+        }
+      }
+    }
+    new Inst(clG,clM,CL,{dist:Q.det*1.15,max:220,extra:1,cell:32,noH:1});
+    WD.clrSignN=CL.length;WD.clrPts=CL;
+  }
+  // 4. 隧道內部細節：噴流抽風機、車道管制號誌 LCS、側壁緊急電話／消防箱 SOS、側壁反光條、洞口三合一標誌
+  buildTunnelDetails();
+}
+function buildTunnelDetails(){
+  const segs=WD.tunSegs||[];
+  const FANS=[],LCS=[],SOS=[],WREF=[],PORT=[];
+  // 按所屬橋面 r 分組，沿里程規則布置
+  const byR=new Map();for(const s of segs){let l=byR.get(s.r);if(!l)byR.set(s.r,l=[]);l.push(s)}
+  for(const[r,L]of byR){
+    L.sort((a,b)=>a.s0-b.s0);
+    const sA=L[0].s0,sB=L.at(-1).s1;if(sB-sA<24)continue;
+    const atS=s=>{for(const g of L)if(s>=g.s0&&s<=g.s1){const t=(s-g.s0)/((g.s1-g.s0)||1),nx=lerp(g.na[0],g.nb[0],t),nz=lerp(g.na[1],g.nb[1],t),nl=Math.hypot(nx,nz)||1;return{g,x:lerp(g.a[0],g.b[0],t),y:lerp(g.a[1],g.b[1],t),z:lerp(g.a[2],g.b[2],t),nx:nx/nl,nz:nz/nl,tx:nz/nl,tz:-nx/nl}}return null};
+    const archY=(g,o)=>{
+      if(g.und)return g.hc;
+      if(g.fast){const u=clamp(Math.abs(o)/(g.w+.1),0,.96),ca=Math.pow(u,1/.6);return 3.3+Math.sqrt(Math.max(0,1-ca*ca))*2.9}
+      const ca=clamp(Math.abs(o)/g.w,0,.96);return 1.6+Math.sqrt(Math.max(0,1-ca*ca))*4.6;
+    };
+    // 噴流式抽風機（每 50m，避開洞口 14m，確保底部淨高 >= 4.70m 且不觸碰拱頂）
+    for(let s=sA+18;s<sB-14;s+=50){
+      const q=atS(s);if(!q)continue;
+      const g=q.g;if(g.hc<5.35)continue;
+      const fanY=g.und?g.hc-.48:5.22;
+      const os=g.w>=5.2?[-Math.min(2.0,g.w*.34),Math.min(2.0,g.w*.34)]:[0];
+      for(const o of os){
+        const aH=archY(g,Math.abs(o)+.32);
+        const cy=Math.min(fanY,aH-.48);if(cy<4.88)continue;
+        FANS.push({x:q.x+q.nx*o,y:q.y+cy,z:q.z+q.nz*o,a:Math.atan2(q.tx,q.tz)});
+      }
+    }
+    // 車道管制號誌 LCS（每 82m，與抽風機錯開 22m，顯示翠綠向下箭頭 ↓；依精確拱頂弧高計算安全安裝高度）
+    for(let s=sA+38;s<sB-16;s+=82){
+      const q=atS(s);if(!q)continue;
+      const g=q.g,topY=g.und?g.hc-.34:5.10;if(topY<4.35)continue;
+      const nl=Math.max(1,g.ln||2);
+      const putL=(o,dx,dz)=>{
+        const aH=archY(g,Math.abs(o)+.30);
+        const cy=Math.min(topY,aH-.46);
+        if(cy<(g.und?4.28:4.80))return;
+        LCS.push({x:q.x+q.nx*o,y:q.y+cy,z:q.z+q.nz*o,a:Math.atan2(dx,dz)});
+      };
+      if(g.ow){
+        const lw=Math.min(3.4,(g.w*2-1.2)/nl);
+        for(let k=0;k<nl;k++)putL((k-(nl-1)/2)*lw,-q.tx,-q.tz);
+      }else{
+        const m=g.m||.2,lw=Math.min(3.3,(g.w-m-.8)/nl);
+        for(const sd of[-1,1])for(let k=0;k<nl;k++)putL(sd*(m+(k+.5)*lw),-q.tx*sd,-q.tz*sd);
+      }
+    }
+    // 側壁緊急電話＋消防栓箱 SOS（每 36m）與側壁反光條（每 14m）
+    for(let s=sA+14;s<sB-10;s+=36){
+      const q=atS(s);if(!q)continue;
+      const g=q.g,sds=g.ow?[1]:[-1,1];
+      for(const sd of sds){
+        const o=sd*(g.w-.06);
+        SOS.push({x:q.x+q.nx*o,y:q.y,z:q.z+q.nz*o,a:Math.atan2(-q.nx*sd,-q.nz*sd)});
+      }
+    }
+    for(let s=sA+6;s<sB-6;s+=14){
+      const q=atS(s);if(!q)continue;
+      const g=q.g;
+      for(const sd of[-1,1]){
+        const o=sd*(g.w-.05);
+        WREF.push({x:q.x+q.nx*o,y:q.y+.95,z:q.z+q.nz*o,a:Math.atan2(-q.tx,-q.tz),e:[sd<0?1:.95,sd<0?.74:.97,sd<0?.08:1,0]});
+      }
+    }
+  }
+  // 1) 噴流抽風機實例（長 2.3m × 直徑 0.56m 圓筒＋前後消音環＋內黑葉輪＋雙吊桿）
+  {
+    const cylZ=(r0,r1,l,z)=>{const c=new T.CylinderGeometry(r1,r0,l,18,1);c.rotateX(PI/2);c.translate(0,0,z);return c};
+    const fanG=PG.merge([
+      [cylZ(.28,.28,2.25,0),'#8f979a',.38],
+      [cylZ(.305,.305,.18,1.06),'#646c70',.44],
+      [cylZ(.305,.305,.18,-1.06),'#646c70',.44],
+      [cylZ(.24,.24,.10,1.12),'#141618',.75],
+      [cylZ(.24,.24,.10,-1.12),'#141618',.75],
+      [PG.box(.06,.32,.06,-.18,.28,.55),'#596064',.45],
+      [PG.box(.06,.32,.06,.18,.28,.55),'#596064',.45],
+      [PG.box(.06,.32,.06,-.18,.28,-.55),'#596064',.45],
+      [PG.box(.06,.32,.06,.18,.28,-.55),'#596064',.45]
+    ]);
+    new Inst(fanG,propMat(),FANS,{dist:Q.det*1.1,max:180,noH:1});
+  }
+  // 2) 隧道車道管制號誌 LCS（黑鋁箱＋LED 翠綠向下箭頭 ↓）
+  {
+    const lcsC=mkC(128,128),lg=lcsC.getContext('2d');
+    lg.fillStyle='#07090b';lg.fillRect(0,0,128,128);
+    lg.fillStyle='#19ff7a';
+    lg.beginPath();lg.moveTo(64,108);lg.lineTo(106,62);lg.lineTo(80,62);lg.lineTo(80,18);lg.lineTo(48,18);lg.lineTo(48,62);lg.lineTo(22,62);lg.closePath();lg.fill();
+    const lcsTx=TX.lcs=new T.CanvasTexture(lcsC);lcsTx.colorSpace=T.SRGBColorSpace;
+    const lcsG=PG.mergeUV([
+      [PG.box(.54,.52,.22,0,0,0),'#191c1f',.56],
+      [PG.box(.05,.16,.05,0,.32,0),'#5a6164',.45],
+      [new T.PlaneGeometry(.46,.44).translate(0,0,.116),'#ffffff',.18,1]
+    ]);
+    const lcsM=patch(new T.MeshStandardMaterial({roughness:.45}),{
+      key:'lcs',nosvf:1,u:{tL:{value:lcsTx}},
+      vp:'attribute vec4 aC;attribute vec2 uv2q;varying vec4 vC;varying vec2 vQ;',
+      vb:'vC=aC;vQ=uv2q;',fp:'varying vec4 vC;varying vec2 vQ;uniform sampler2D tL;',
+      map:'diffuseColor.rgb=floor(vC.a*.5)>.5?vec3(.02):vC.rgb;',
+      emi:`if(floor(vC.a*.5)>.5){vec3 c=texture2D(tL,vQ).rgb;vec2 g=fract(vQ*16.)-.5;float d=.48+.52*smoothstep(.45,.20,length(g));totalEmissiveRadiance+=c*d*6.5;}`
+    });
+    new Inst(lcsG,lcsM,LCS,{dist:Q.det*1.3,max:220,noH:1});
+  }
+  // 3) 側壁緊急電話／消防栓箱＋SOS 翠綠自發光指示燈箱
+  {
+    const sosC=mkC(128,64),sg=sosC.getContext('2d');
+    sg.fillStyle='#088a46';sg.fillRect(0,0,128,64);sg.strokeStyle='#e8fff0';sg.lineWidth=4;sg.strokeRect(4,4,120,56);
+    sg.fillStyle='#ffffff';sg.textAlign='center';sg.textBaseline='middle';sg.font=`900 38px ${F_B}`;sg.fillText('SOS',64,34);
+    const sosTx=TX.sos=new T.CanvasTexture(sosC);sosTx.colorSpace=T.SRGBColorSpace;
+    const sosG=PG.mergeUV([
+      [PG.box(.64,.88,.08,0,1.25,.04),'#b9221c',.42],
+      [PG.box(.54,.76,.02,0,1.25,.085),'#c8ced0',.36],
+      [PG.box(.32,.22,.025,0,1.46,.092),'#182026',.22],
+      [PG.box(.46,.24,.09,0,2.18,.045),'#0a7c40',.32,2],
+      [new T.PlaneGeometry(.42,.20).translate(0,2.18,.094),'#ffffff',.20,1]
+    ]);
+    const sosM=patch(new T.MeshStandardMaterial({roughness:.45}),{
+      key:'tunsos',nosvf:1,u:{tS:{value:sosTx}},
+      vp:'attribute vec4 aC;attribute vec2 uv2q;varying vec4 vC;varying vec2 vQ;',
+      vb:'vC=aC;vQ=uv2q;',fp:'varying vec4 vC;varying vec2 vQ;uniform sampler2D tS;',
+      map:'{float ek=floor(vC.a*.5);diffuseColor.rgb=ek>.5&&ek<1.5?texture2D(tS,vQ).rgb:vC.rgb;}',
+      emi:'{float ek=floor(vC.a*.5);if(ek>.5&&ek<1.5)totalEmissiveRadiance+=diffuseColor.rgb*3.2;else if(ek>1.5)totalEmissiveRadiance+=vec3(.06,.85,.38)*1.8;}'
+    });
+    new Inst(sosG,sosM,SOS,{dist:Q.det*1.1,max:320,noH:1});
+  }
+  // 4) 側壁反光導引標記
+  {
+    const wrG=PG.merge([[PG.box(.04,.20,.14,0,0,0),'#222528',.55],[PG.box(.05,.16,.10,0,0,0),'#ffffff',.18,1]]);
+    const wrM=patch(new T.MeshStandardMaterial({roughness:.35}),{
+      key:'tunref',nosvf:1,vp:'attribute vec4 aC,aX;varying vec4 vC;flat varying vec4 vX;',vb:'vC=aC;vX=aX;',fp:'varying vec4 vC;flat varying vec4 vX;',
+      map:'diffuseColor.rgb=floor(vC.a*.5)>.5?vX.rgb*.85:vC.rgb;',
+      emi:'if(floor(vC.a*.5)>.5){vec3 lv=vWP-uHLp;float dl=length(lv);float bm=smoothstep(.70,.985,dot(lv/max(dl,1e-4),uHLd))*uHLi/(1.+dl*dl*.0008);totalEmissiveRadiance+=vX.rgb*(bm*1.8+.42);}'
+    });
+    new Inst(wrG,wrM,WREF,{dist:Q.det*.95,max:900,extra:1,cell:32,noH:1});
+  }
+  // 5) 隧道洞口三合一標誌（請開頭燈／速限 70 或 50／禁止變換車道）
+  {
+    const tpC=mkC(768,512),tg=tpC.getContext('2d');tg.clearRect(0,0,768,512);
+    [50,70].forEach((spd,row)=>{
+      const y0=row*256;
+      // 左：藍底「請開頭燈」圓牌
+      tg.save();tg.translate(128,y0+128);
+      tg.fillStyle='#f4f6f2';tg.beginPath();tg.arc(0,0,116,0,TAU);tg.fill();
+      tg.fillStyle='#0d54a8';tg.beginPath();tg.arc(0,0,106,0,TAU);tg.fill();
+      tg.fillStyle='#ffffff';tg.beginPath();tg.arc(16,-14,34,-PI/2,PI/2);tg.lineTo(-10,20);tg.lineTo(-10,-48);tg.closePath();tg.fill();
+      tg.strokeStyle='#ffffff';tg.lineWidth=8;for(const dy of[-34,-14,6]){tg.beginPath();tg.moveTo(-22,dy);tg.lineTo(-68,dy+8);tg.stroke()}
+      tg.font=`700 32px ${F_B}`;tg.textAlign='center';tg.textBaseline='middle';tg.fillText('開頭燈',0,66);
+      tg.restore();
+      // 中：速限圓牌
+      tg.save();tg.translate(384,y0+128);
+      tg.fillStyle='#f4f6f2';tg.beginPath();tg.arc(0,0,116,0,TAU);tg.fill();
+      tg.strokeStyle='#c91e1a';tg.lineWidth=22;tg.beginPath();tg.arc(0,0,98,0,TAU);tg.stroke();
+      tg.fillStyle='#14171a';tg.font=`900 108px ${F_B}`;tg.textAlign='center';tg.textBaseline='middle';tg.fillText(String(spd),0,6);
+      tg.restore();
+      // 右：禁止變換車道
+      tg.save();tg.translate(640,y0+128);
+      tg.fillStyle='#f4f6f2';tg.fillRect(-108,-96,216,192);
+      tg.strokeStyle='#c91e1a';tg.lineWidth=14;tg.strokeRect(-100,-88,200,176);
+      tg.fillStyle='#14171a';tg.font=`900 44px ${F_B}`;tg.textAlign='center';tg.textBaseline='middle';
+      tg.fillText('禁止變換',0,-26);tg.fillText('車道',0,34);
+      tg.restore();
+    });
+    const tpTx=TX.tunPort=new T.CanvasTexture(tpC);tpTx.colorSpace=T.SRGBColorSpace;tpTx.anisotropy=GL.aniso;
+    const tpG=PG.mergeUV([
+      [PG.box(3.3,.98,.03,0,0,0),'#7c8487',.44],
+      [new T.PlaneGeometry(3.18,.94).translate(0,0,.02),'#ffffff',.34,1]
+    ]);
+    const tpM=patch(new T.MeshStandardMaterial({roughness:.40}),{
+      key:'tunport',nosvf:1,u:{tTp:{value:tpTx}},
+      vp:'attribute vec4 aC,aX;attribute vec2 uv2q;varying vec4 vC;varying vec2 vQ;',
+      vb:'vC=aC;vQ=vec2(uv2q.x,uv2q.y*.5+(aX.x>.5?0.:.5));',
+      fp:'varying vec4 vC;varying vec2 vQ;uniform sampler2D tTp;',
+      map:'if(floor(vC.a*.5)>.5){vec4 t=textureLod(tTp,vQ,0.);if(t.a<.1)discard;diffuseColor.rgb=t.rgb;}else diffuseColor.rgb=vC.rgb;',
+      emi:'if(floor(vC.a*.5)>.5)totalEmissiveRadiance+=diffuseColor.rgb*(.26*uNight+uHLi*smoothstep(.72,.985,dot(normalize(vWP-uHLp),uHLd))*1.15/(1.+dot(vWP-uHLp,vWP-uHLp)*.0014));'
+    });
+    for(const p of WD.tunPortals||[])PORT.push({x:p.x+p.nx*.22,y:p.y,z:p.z+p.nz*.22,a:Math.atan2(p.nx,p.nz),e:[p.fast?1:0,0,0,0]});
+    new Inst(tpG,tpM,PORT,{dist:Q.det*1.6,max:40,extra:1,noH:1});
+  }
+  WD.tunDetN=[FANS.length,LCS.length,SOS.length,WREF.length,PORT.length];
+}
 // ── 地形
 function maskForest(){const C=WD.coverPx,W=WD.coverW,H=WD.coverH;
  // 北宜管制口：靠平原側視野開闊，不長樹

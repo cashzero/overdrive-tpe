@@ -242,26 +242,77 @@ function lmTowers(){let b=new LB(1102,612.5,0);
   b.wall(dm,0,16);b.pop();
   lmBed(b,-34,42,8,5);lmBed(b,28,-48,14,4.5);
   // 捷運台北 101／世貿站東側玻璃入口（信義路側，避開大樓與人行道）
-  lmMrtEntry(b,-32,46,0,'#d62828');
+  lmMrtEntry(b,-32,46,0,'#d62828','ex_101');
   b.wall(b.rect(0,4,78,84),0,40);b.zone(b.rect(-2,-6,84,110),0,280);b.done();
   b=new LB(-1990,-52,-.262);const o8=(r,c)=>[[-r+c,r],[r-c,r],[r,r-c],[r,-r+c],[r-c,-r],[-r+c,-r],[-r,-r+c],[-r,r-c]];b.c('#b08d82',.55).t(5,38+.32).prism(o8(20,4),0,176,{});b.c('#4b6670',.1).t(1,3.8);for(let k=0;k<4;k++){b.push(0,0,0,k*PI/2);b.box(0,46,20.1,13,130,1.2);b.pop()}b.c('#a3827a',.5).t(2,1.4).prism(o8(21,4),0,6).prism(o8(20.6,4),44,47).prism(o8(20.6,4),174,178);b.c('#b08d82',.55).t(5,38+.32).prism(o8(17,3.6),178,206);b.c('#a3827a',.5).t(2,1.4).prism(o8(17.6,3.6),206,208);b.c('#5b7c86',.12).t(1,3.6).prism(o8(14.5,3),208,236,{top:o8(1.6,.5)});b.c('#cfd4d2',.3).t(8,.6).lathe(0,235,0,[[1.6,0],[.9,3],[.35,3.2],[.2,15],[0,15.2]],12);b.c('#ffd49a').t(7,2.6);for(let k=0;k<4;k++){b.push(0,0,0,k*PI/2);b.quad([-.4,208.2,14.7],[.4,208.2,14.7],[.2,235,1.8],[-.2,235,1.8]);b.box(0,206.2,17.9,30,.4,.4);b.pop()}b.c('#ff3a22').t(7,8).cyl(0,250,0,.3,.3,.8,8);b.wall(o8(21.5,4),0,40);b.done()}
-// ── 台北捷運玻璃挑簷出入口（信義區沿線：紅線信義線、藍線板南線）
-function lmMrtEntry(b,x,z,ry,lineCol='#d62828'){
+// ── 台北捷運現代鋼構玻璃挑簷出入口（信義區沿線：紅線信義線、藍線板南線）
+function lmMrtEntry(b,x,z,ry,lineCol='#d62828',signKey='ex_101'){
+  nhEnsureTex();
   b.push(x,.14,z,ry);
-  // 花崗石圍牆與下沉樓梯黑洞
-  b.c('#7c8082',.75).t(2,.9).box(-2.9,0,0,.45,1.25,7.2).box(2.9,0,0,.45,1.25,7.2).box(0,0,-3.4,6.2,1.25,.45);
-  b.c('#181d20',.85).t(0).box(0,.02,-.4,5.3,.12,6.0);
-  // 傾斜鋼構玻璃遮雨棚（台北捷運標誌性造型）
-  b.c('#353c42',.38).t(8,.8);
-  for(const s of[-1,1])for(const q of[-2.6,0,2.6])b.tube([[s*2.85,1.2,q],[s*2.85,3.6+q*.14,q]],.11,8);
-  b.c('#6a8b94',.09).t(1,2.4).quad([-3.4,3.15,-3.8],[3.4,3.15,-3.8],[3.4,4.25,3.8],[-3.4,4.25,3.8]);
-  b.c('#d8dde0',.32).t(8).box(0,4.18,3.7,6.9,.22,.28).box(0,3.12,-3.7,6.9,.22,.28);
-  b.c('#fff2d4').t(7,2.2).box(0,3.62,0,5.2,.10,5.8);
-  // 站口識別立柱（捷運藍白綠/紅識別色帶）
-  b.c('#242a2e',.45).t(8).box(3.7,0,2.8,.62,4.4,.32);
-  b.c(lineCol,.35).t(7,1.4).box(3.7,3.35,2.8,.66,.52,.36);
-  b.c('#1e78c8',.35).t(7,1.2).box(3.7,2.65,2.8,.66,.48,.36);
-  b.wall(b.rect(0,0,7.8,7.8),0,4.4);
+  // 花崗石基座平台、三面石材低牆與頂蓋收邊
+  b.c('#6a6e72',.78).t(2,.85).box(0,0,.1,6.5,.12,7.6);
+  b.c('#767b80',.72).t(2,.8).box(-2.95,.12,0,.44,1.15,7.3).box(2.95,.12,0,.44,1.15,7.3).box(0,.12,-3.48,6.34,1.15,.44);
+  b.c('#a8adb2',.52).t(0).box(-2.95,1.27,0,.52,.10,7.42).box(2.95,1.27,0,.52,.10,7.42).box(0,1.27,-3.48,6.44,.10,.52);
+  // 下沉入口深通道、入口平齊地坪、右側逐級下沉石梯＋斜降扶手、左側電扶梯金屬護板與黑扶手帶
+  b.c('#101417',.92).t(0).box(0,.04,-.45,5.3,.06,6.1).box(0,.08,-3.18,5.2,2.4,.14);
+  b.c('#9a9e9e',.72).t(2,.6).box(0,.06,3.15,5.3,.08,.72);
+  const stC=['#8b8e90','#787b7e','#66696c','#54575a','#44474a','#35383b','#272a2d'];
+  for(let i=0;i<7;i++){
+    const zz=2.55-i*.58;
+    b.c(stC[i],.78).t(0).box(1.24,.08,zz,2.52,.08-.006*i,.52);
+    b.c('#cfd4d8',.42).box(1.24,.16-.006*i,zz+.24,2.52,.015,.04);
+  }
+  b.c('#cfd4d8',.28).t(8).tube([[.02,1.06,3.1],[.02,.62,-2.2]],.045,6).tube([[2.54,1.06,3.1],[2.54,.62,-2.2]],.045,6);
+  for(const zz of[2.9,1.1,-.7,-2.1]){b.cyl(.02,.10,zz,.035,.035,.78,6);b.cyl(2.54,.10,zz,.035,.035,.78,6)}
+  b.c('#4d545a',.55).t(8).box(-1.35,.09,.45,2.2,.06,5.0);
+  for(const ex of[-2.35,-.32]){
+    b.c('#9aa2a8',.32).t(8).box(ex,.10,.55,.13,.82,4.9);
+    b.c('#1c2024',.45).t(0).box(ex,.92,.55,.16,.10,4.95);
+  }
+  // 三面強化玻璃帷幕牆＋深灰鋁框立柱與橫檔
+  b.c('#688a96',.08).t(1,1.6);
+  for(const s of[-1,1])b.box(s*2.94,1.35,-.15,.10,2.15,6.8);
+  b.box(0,1.35,-3.46,5.88,2.15,.10);
+  b.c('#2f363c',.38).t(8,.8);
+  for(const s of[-1,1]){
+    for(const q of[-3.4,-1.7,0,1.7,3.35]){
+      const topY=3.48+(q+3.4)/6.75*.88;
+      b.box(s*2.94,1.32,q,.18,topY-1.32,.18);
+    }
+    b.box(s*2.94,2.42,-.1,.16,.10,6.85);
+  }
+  for(const qx of[-1.5,0,1.5])b.box(qx,1.32,-3.46,.14,2.16,.16);
+  b.box(0,2.42,-3.46,5.9,.10,.14);
+  // 懸臂斜挑鋼構玻璃屋頂（主斜梁、橫肋、半反光玻璃蓋板、白色收邊框、雙道嵌燈）
+  const ry0=3.42,ry1=4.42;
+  for(const s of[-1,1]){
+    b.c('#2b3136',.36).t(8,.8).tube([[s*2.94,ry0,-3.55],[s*2.94,ry1,3.75]],.13,8);
+    b.c('#2b3136',.36).tube([[s*2.94,2.55,1.9],[s*2.94,ry1-.1,3.55]],.07,6);
+  }
+  for(let i=0;i<=5;i++){
+    const t=i/5,zq=lerp(-3.55,3.75,t),yq=lerp(ry0,ry1,t);
+    b.c('#384046',.38).t(8).box(0,yq-.06,zq,6.55,.14,.14);
+  }
+  b.c('#6a8f9a',.07).t(1,1.8).quad([-3.45,ry0+.08,-3.75],[3.45,ry0+.08,-3.75],[3.45,ry1+.08,3.95],[-3.45,ry1+.08,3.95]);
+  b.c('#dce1e4',.32).t(8).quad([-3.45,ry0+.02,-3.75],[-3.45,ry1+.02,3.95],[3.45,ry1+.02,3.95],[3.45,ry0+.02,-3.75]);
+  b.c('#e4e8ea',.32).t(8).box(0,ry1-.06,3.88,7.0,.24,.22).box(0,ry0-.04,-3.68,7.0,.22,.22);
+  for(const s of[-1,1])b.c('#e4e8ea',.32).tube([[s*3.45,ry0+.06,-3.68],[s*3.45,ry1+.06,3.88]],.10,6);
+  // 門楣招牌箱（線路色飾條＋高清雙語站名與出口號）
+  b.c('#1f252a',.42).t(8).box(0,3.62,3.42,5.9,.76,.24);
+  b.c(lineCol,.38).t(0).box(0,3.56,3.44,5.94,.12,.26);
+  nhText(b,signKey,0,4.02,3.56,5.55,0,1.25,.70);
+  // 內頂雙道嵌入式暖白條燈
+  b.c('#fff2d4').t(7,2.4);
+  for(const lx of[-1.65,1.65])b.tube([[lx,ry0-.06,-2.9],[lx,ry1-.12,3.1]],.07,6);
+  // 經典臺北捷運獨立識別立柱（Pylon：炭灰柱身、北捷標誌、線路發光色帶、雙語站名）
+  b.c('#242a30',.42).t(8).box(3.72,0,2.85,.66,4.55,.36);
+  b.c('#6a6e72',.7).t(2,.7).box(3.72,0,2.85,.78,.22,.48);
+  b.c('#dfe4e6',.35).t(0).box(3.72,4.52,2.85,.70,.08,.40);
+  nhText(b,'mrt_logo',3.72,4.08,3.05,.58,0,1.1,.52);
+  b.c(lineCol,.32).t(7,1.4).box(3.72,3.38,2.85,.70,.36,.39);
+  b.c('#0070bd',.32).t(7,1.1).box(3.72,2.92,2.85,.70,.24,.39);
+  b.c('#1ca370',.32).t(7,1.0).box(3.72,2.62,2.85,.70,.16,.39);
+  b.wall(b.rect(0,0,7.8,7.8),0,4.5);
   b.pop();
 }
 // ── 信義計畫區核心：臺北市政府與市民廣場、新光三越信義新天地／香堤大道／威秀影城、信義空橋系統
@@ -468,7 +519,7 @@ function lmXinyiSkyline(){
       b.wall(b.rect(x,z,38,50),0,32);
     }
     // 捷運市政府站入口（面對忠孝東路，板南線藍色識別）
-    lmMrtEntry(b,-12,-34,PI,'#0070bd');
+    lmMrtEntry(b,-12,-34,PI,'#0070bd','ex_cityhall');
     b.zone(b.rect(2,2,140,80),0,240);
     b.done();
   }
@@ -612,7 +663,7 @@ function lmXinyiSkyline(){
       b.wall(b.rect(x,z,35,35),0,40);
     }
     // 捷運象山站玻璃挑簷入口（南側面對信義路五段）
-    lmMrtEntry(b,-38,14,0,'#d62828');
+    lmMrtEntry(b,-38,14,0,'#d62828','ex_xiangshan');
     b.zone(b.rect(0,0,100,48),0,220);
     b.done();
   }
@@ -831,26 +882,304 @@ function lmRedLine(){const L=redPts();if(!L)return;const LEN=L.at(-1)[5],atS=s=>
       if(s-last<36||p[1]<7)continue;
       for(const o of[8.4,10,12,14.5]){const Q=[-1,1].map(d=>[p[0]+p[3]*o*d,p[2]+p[4]*o*d]);if(!Q.every(c=>ok(c[0],c[1],.85,h-1.5)))continue;for(const c of Q)col(c[0],c[1],h-1.4,.85);b.push(p[0],h-1.5,p[2],Math.atan2(p[4],-p[3])+PI/2);b.c('#cdc8bb',.82).t(0).box(0,0,0,o*2+2.2,1.5,2);b.pop();if(last>0&&s-last>40)gaps.push([Math.round(last),Math.round(s)]);last=s;break}}
     b.done(900);LMK.redGap=gaps}
-  // 3. 車站：島式月台，紅色邊梁與棕褐色長屋頂；地面層為站務空間（避開橫越的道路）
-  for(const[k,s0]of M.red.st){const p=atS(s0),pa=atS(s0-30),pb=atS(s0+30),y=p[1],ry=Math.atan2(pb[0]-pa[0],pb[2]-pa[2]),b=new LB(p[0],p[2],ry,y),jt=k==='rd_jian',yu=k==='rd_yuan',gd=y<3;OCC.put(OCC.rect(p[0],p[2],ry,-9.3,9.3,-HL-1.5,HL+1.5),gd?-1:y-2,y+(jt?15:10.5),'r');
-    b.c('#b9b5aa',.8).t(2,1.2).box(0,-.4,0,7.7,1.62,HL*2);b.c('#8e8b86',.7).t(0).box(0,1.22,0,6.2,.03,HL*2-.4);for(const s of[-1,1]){b.c('#d9b21c',.6).box(s*3.3,1.225,0,.3,.03,HL*2-.4);b.c('#c9ced0',.35);for(let i=0;i<34;i++){const z=-HL+1.8+i*(HL*2-3.6)/33;b.box(s*3.72,1.22,z,.12,1.25,.5)}b.c('#7f9aa3',.12).t(1,1.2).box(s*3.72,1.3,0,.05,1.05,HL*2-3);b.c('#b3302a',.4).t(0).box(s*3.72,2.44,0,.2,.16,HL*2-2)}
-    // 月台柱與紅色邊梁
-    b.c('#c8ccca',.4);for(let i=0;i<12;i++){const z=-HL+4+i*(HL*2-8)/11;for(const s of[-1,1])b.box(s*2.1,1.22,z,.3,4.6,.3);b.c('#c9ccc8',.45).box(0,5.8,z,16.2,.34,.34).c('#c8ccca',.4)}
-    for(const s of[-1,1]){b.c('#b3302a',.42).box(s*8.05,5.35,0,.36,.85,HL*2+1);b.c('#b3302a',.42).box(s*2.1,5.45,0,.4,.4,HL*2-6);b.c('#fff2d6').t(7,1.8).box(s*3.3,5.5,0,.2,.08,HL*2-8).t(0)}
-    // 屋頂
-    const N=14,Z=HL+1.6,NZ=jt?18:1,rf=(t,z)=>{const u=t*2-1,c=1-u*u;if(jt){const e=Math.pow(Math.abs(z)/Z,2.2);return[u*lerp(8.9,7.4,e),6.2+2.9*c+e*5.2*(.35+.65*c)]}if(yu)return[u*9,6.1+3.4*Math.sqrt(Math.max(0,1-u*u*.97))];return[u*8.9,6.15+(Math.abs(u)<.34?2.5:2.5*(1-(Math.abs(u)-.34)/.66))]};
-    for(let j=0;j<NZ;j++){const z0=lerp(-Z,Z,j/NZ),z1=lerp(-Z,Z,(j+1)/NZ);for(let i=0;i<N;i++){const a=rf(i/N,z0),c=rf((i+1)/N,z0),d=rf((i+1)/N,z1),e=rf(i/N,z1);b.c(jt||yu?'#e6e6e0':'#b58a62',.5).t(8,.55).quad([a[0],a[1],z0],[e[0],e[1],z1],[d[0],d[1],z1],[c[0],c[1],z0]);b.c('#d8d8d2',.7).t(8,.5).quad([a[0],a[1]-.16,z0],[c[0],c[1]-.16,z0],[d[0],d[1]-.16,z1],[e[0],e[1]-.16,z1])}}
-    b.t(0);if(yu||jt){b.c('#eceeec',.35);for(let j=0;j<=8;j++){const z=lerp(-Z+1,Z-1,j/8),R=[];for(let i=0;i<=N;i++){const q=rf(i/N,z);R.push([q[0]*1.02,q[1]+.22,z])}b.tube(R,.17,8)}}
-    if(jt)for(const z of[-HL*.62,HL*.62]){b.c('#eceeec',.35);for(const s of[-1,1])b.cyl(s*2.1,8.5,z,.22,.14,6,12);b.box(0,13.4,z,4.4,.25,.3);for(const s of[-1,1])for(const d of[-24,-12,12,24]){const q=rf(s>0?.84:.16,z+d);if(Math.abs(z+d)<Z)b.tube([[s*2.1,14.2,z],[q[0],q[1]+.1,z+d]],.05,6)}}
-    for(const s of[-1,1])for(const z of[-30,0,30])nhText(b,k,s*8.27,5.78,z,6,s*PI/2,1.1);
-    for(const z of[-24,12])for(const d of[0,PI])nhText(b,k,0,4.4,z+(d?-.09:.09),3.6,d,1.2);
-    // 地面層
-    if(!gd){const hh=y-2.02,RR=RM[k];
-      for(const[a,c]of RR){if(c-a<12)continue;const m=(a+c)/2,l=c-a;b.push(0,-y,m,0);b.c('#b99a78',.75).t(2,.9).box(0,0,0,13.2,hh,l);b.c('#8e7258',.7).t(0).box(0,hh-.34,0,13.9,.34,l+.7);b.c('#2b3a40',.12).t(1,2.4);for(const s of[-1,1])b.box(s*6.62,1,0,.1,2.9,l-3);for(const s of[-1,1])b.box(s*6.62,5.2,0,.1,Math.max(.4,hh-6),l-3);b.c('#b3302a',.42).t(0);for(const s of[-1,1])b.box(s*6.75,4.1,0,.12,.5,l-1);b.wall(b.rect(0,0,13.4,l),0,hh);OCC.put(OCC.rect(...[p[0]+Math.sin(ry)*m,p[2]+Math.cos(ry)*m],ry,-6.95,6.95,-l/2-.4,l/2+.4),-1,hh,'r');for(const s of[-1,1])nhText(b,k,s*6.86,4.35,0,4.6,s*PI/2,1.15);b.pop()}}
-    b.done(1000)}
-  // 4. 列車：不鏽鋼車身、藍帶紅線，4 節
-  const tc=new LB(),sec=[[-1.5,.32],[1.5,.32],[1.56,1.0],[1.56,2.5],[1.36,3.45],[.85,3.72],[-.85,3.72],[-1.36,3.45],[-1.56,2.5],[-1.56,1.0]],PZ=[[0,0,-11.5,-1,0],[0,0,11.5,-1,0]];tc.c('#d5d9da',.28).t(0).sweep(PZ,sec,{cap:1});tc.c('#24282b',.7).box(0,-.02,0,2.3,.4,21);tc.c('#1d4f9c',.35);for(const s of[-1,1]){tc.c('#1d4f9c',.35).box(s*1.575,1.12,0,.04,.34,22.6);tc.c('#c9322c',.35).box(s*1.575,1.0,0,.04,.1,22.6);tc.c('#1a2126',.12).t(14,1.2);for(let i=0;i<4;i++)tc.box(s*1.57,1.65,-8.1+i*5.4,.05,.95,2.6);tc.c('#b9bec0',.3).t(0);for(let i=0;i<4;i++)for(const d of[-.72,.72])tc.box(s*1.572,.62,-10.6+i*5.4+2.9+d,.05,2.15,1.3)}
-  tc.c('#14181b',.12).t(14,.8);for(const s of[-1,1])tc.box(0,1.7,s*11.5,2.3,1.35,.06);tc.t(0);const NT=6,NC=4,im=new T.InstancedMesh(tc.g.build(),lkMat(),NT*NC);im.frustumCulled=false;im.castShadow=im.receiveShadow=true;GL.scene.add(im);
+  // 3. 車站：依各站實地建築語彙分型（劍潭龍舟斜張頂、圓山雙弦鋼拱、北投雙波浪大棚、士林～奇岩歇山重簷採光氣樓、復興崗跨軌天橋穿堂）
+  nhEnsureTex();
+  for(const[k,s0]of M.red.st){
+    const p=atS(s0),pa=atS(s0-30),pb=atS(s0+30),y=p[1],ry=Math.atan2(pb[0]-pa[0],pb[2]-pa[2]),b=new LB(p[0],p[2],ry,y);
+    const jt=k==='rd_jian',yu=k==='rd_yuan',bt=k==='rd_beit',gd=y<3;
+    OCC.put(OCC.rect(p[0],p[2],ry,-9.6,9.6,-HL-2.2,HL+2.2),gd?-1:y-2,y+(jt?23:12.5),'r');
+    // ── 月台層：石材鋪面、中央深灰步道帶、黃色安全線與精細半高式月台門
+    b.c('#b8b4aa',.8).t(2,1.2).box(0,-.42,0,7.8,1.64,HL*2);
+    b.c('#94908a',.72).t(2,1.0).box(0,1.22,0,6.6,.03,HL*2-.4);
+    b.c('#6f6e6b',.75).t(2,.8).box(0,1.24,0,2.8,.02,HL*2-4);
+    for(const s of[-1,1]){
+      b.c('#dfb418',.55).t(0).box(s*3.32,1.235,0,.32,.025,HL*2-.6);
+      b.c('#d2d6d8',.32).t(8);
+      for(let i=0;i<36;i++){const z=-HL+1.8+i*(HL*2-3.6)/35;b.box(s*3.74,1.22,z,.12,1.32,.46)}
+      b.c('#6f8f9b',.09).t(1,1.1).box(s*3.74,1.34,0,.05,1.08,HL*2-3.2);
+      b.c('#b8302a',.38).t(0).box(s*3.74,2.46,0,.20,.16,HL*2-2.2);
+      b.c('#cfd4d6',.35).t(8).box(s*3.74,1.22,0,.18,.14,HL*2-2.4);
+      // 月台門門頂微發光列車開門指示燈
+      b.c('#ff5a4a').t(7,1.4);for(let i=0;i<16;i++)b.box(s*3.74,2.62,-HL+6+i*(HL*2-12)/15,.08,.07,.24);
+    }
+    // ── 月台內裝：雙面候車長椅、中央電扶梯／樓梯井、玻璃無障礙電梯塔、懸吊 PIDS 與站名牌
+    for(const z of[-34,-14,14,34]){
+      b.c('#4a4e52',.45).t(8).box(0,1.25,z,1.1,.42,3.4);
+      b.c('#8d6546',.62).t(0).box(0,1.67,z,1.25,.08,3.6).box(0,1.74,z,.14,.42,3.4);
+    }
+    // 中央下通穿堂層的電扶梯／樓梯井（平面站由上方天橋下達，高架站往下連通）
+    if(!gd){
+      for(const ez of[-22,22]){
+        b.c('#1a1f22',.88).t(0).box(0,1.23,ez,2.6,.06,9.2);
+        b.c('#6a8b94',.1).t(1,1.2);for(const s of[-1,1])b.box(s*1.32,1.25,ez,.08,1.05,9.2);
+        b.c('#cfd4d6',.32).t(8);for(const s of[-1,1])b.box(s*1.32,2.28,ez,.12,.08,9.4);
+        b.box(0,1.25,ez+(ez>0?4.6:-4.6),2.72,1.08,.12);
+      }
+      // 透明玻璃無障礙電梯塔（貫穿地面層與月台層）
+      const elH=Math.min(y+4.6,15.5);
+      b.c('#628490',.09).t(1,1.8).box(0,1.25,0,2.4,3.8,2.4);
+      b.c('#d0d5d8',.35).t(8);
+      for(const sx of[-1.2,1.2])for(const sz of[-1.2,1.2])b.box(sx,1.25,sz,.16,3.95,.16);
+      b.box(0,5.15,0,2.6,.18,2.6);
+    }
+    // 懸吊式雙面 PIDS 列車到站資訊顯示器與站名牌
+    for(const pz of[-26,0,26]){
+      b.c('#242a2e',.45).t(8).box(0,4.35,pz,2.7,.68,.24);
+      for(const sx of[-1.0,1.0])b.cyl(sx,5.0,pz,.04,.04,1.0,6);
+      for(const d of[0,PI])nhText(b,'pids_rd',0,4.69,pz+(d?-.13:.13),2.5,d,1.4,.58);
+    }
+    for(const sz of[-38,-12,12,38]){
+      b.c('#2b3034',.45).t(8).box(0,4.55,sz,3.8,.84,.22);
+      for(const sx of[-1.4,1.4])b.cyl(sx,5.35,sz,.04,.04,.8,6);
+      for(const d of[0,PI])nhText(b,k,0,4.97,sz+(d?-.12:.12),3.6,d,1.2,.76);
+    }
+    // ── 月台結構柱、紅色主梁與照明燈帶
+    if(!jt){
+      b.c('#cfd3d2',.38).t(8);
+      for(let i=0;i<13;i++){
+        const z=-HL+4+i*(HL*2-8)/12;
+        for(const s of[-1,1])b.cyl(s*2.15,1.22,z,.22,.22,4.7,10);
+        b.c('#c9cecc',.42).box(0,5.82,z,16.4,.36,.36);
+        if(!yu&&!bt&&!gd){
+          // 淡水線經典外露紅色 V 形鋼構斜撐托架
+          b.c('#b8302a',.4).t(0);
+          for(const s of[-1,1]){
+            b.tube([[s*2.15,4.2,z],[s*7.6,6.1,z]],.13,6);
+            b.tube([[s*2.15,4.4,z],[s*4.5,6.0,z]],.10,6);
+          }
+        }
+        b.c('#cfd3d2',.38).t(8);
+      }
+    }else{
+      // 劍潭站：無柱大跨度空間，僅在中央留纖細吊點與弧形懸吊橫梁
+      for(let i=0;i<13;i++){
+        const z=-HL+4+i*(HL*2-8)/12;
+        const e=Math.pow(Math.abs(z)/(HL+2),2.0),yh=6.2+e*4.6;
+        b.c('#dfe3e4',.35).t(8).box(0,yh-.25,z,16.6,.28,.28);
+      }
+    }
+    for(const s of[-1,1]){
+      b.c('#b8302a',.4).t(0).box(s*8.2,5.38,0,.38,.92,HL*2+1.2);
+      b.c('#8d221e',.45).box(s*8.2,5.28,0,.44,.12,HL*2+1.3).box(s*8.2,6.24,0,.44,.12,HL*2+1.3);
+      b.c('#b8302a',.4).box(s*2.15,5.50,0,.36,.36,HL*2-6);
+      b.c('#fff2d4').t(7,2.0).box(s*3.25,5.60,0,.24,.09,HL*2-8).t(0);
+    }
+    // ── 各站專屬屋頂建築造型
+    const N=16,Z=HL+2.0;
+    if(jt){
+      // R15 劍潭站：標誌性龍舟吊橋斜張懸吊無柱屋頂＋雙高聳白色斜張塔架＋48 條放射狀拉索
+      const NZ=20,rf=(t,z)=>{const u=t*2-1,c=1-u*u,e=Math.pow(Math.abs(z)/Z,2.05);return[u*lerp(9.5,7.8,e),6.25+3.1*c+e*5.6*(.38+.62*c)]};
+      for(let j=0;j<NZ;j++){
+        const z0=lerp(-Z,Z,j/NZ),z1=lerp(-Z,Z,(j+1)/NZ);
+        for(let i=0;i<N;i++){
+          const a=rf(i/N,z0),c=rf((i+1)/N,z0),d=rf((i+1)/N,z1),e=rf(i/N,z1);
+          const sky=i>=6&&i<=9;
+          b.c(sky?'#7ea3b0':'#eceee9',sky?.08:.36).t(sky?1:8,sky?1.4:.65).quad([a[0],a[1],z0],[e[0],e[1],z1],[d[0],d[1],z1],[c[0],c[1],z0]);
+          b.c('#d8dcd9',.6).t(8,.5).quad([a[0],a[1]-.18,z0],[c[0],c[1]-.18,z0],[d[0],d[1]-.18,z1],[e[0],e[1]-.18,z1]);
+        }
+      }
+      // 白色弧形外露鋼拱肋＋縱向懸吊鋼管＋端部斜撐吊桿（將紅色邊梁與上揚龍舟屋檐緊密拉結）
+      b.c('#f0f2f0',.32).t(8);
+      for(let j=0;j<=10;j++){
+        const z=lerp(-Z+1.2,Z-1.2,j/10),R=[];
+        for(let i=0;i<=N;i++){const q=rf(i/N,z);R.push([q[0]*1.015,q[1]+.20,z])}
+        b.tube(R,.18,8);
+        for(const s of[-1,1]){
+          const ePt=rf(s>0?.95:.05,z);
+          if(ePt[1]>6.5)b.tube([[s*8.2,6.2,z],[ePt[0],ePt[1]-.1,z]],.11,6);
+        }
+      }
+      for(const t of[.12,.88]){const Lr=[];for(let j=0;j<=NZ;j++){const z=lerp(-Z,Z,j/NZ),q=rf(t,z);Lr.push([q[0],q[1]+.24,z])}b.c('#b8302a',.38).t(0).tube(Lr,.16,8)}
+      // 兩座高聳白色斜張鋼塔（高至軌面上 22.2 m，雙傾柱＋三道橫聯梁＋頂部錨頭＋航空紅燈）
+      for(const tz of[-HL*.56,HL*.56]){
+        b.c('#f0f3f2',.32).t(8);
+        for(const s of[-1,1]){
+          b.tube([[s*3.4,1.25,tz],[s*2.75,11.5,tz],[s*2.0,21.8,tz]],[.42,.34,.24],12);
+          b.c('#b8302a',.4).t(0).cyl(s*3.4,1.25,tz,.52,.48,1.8,12);
+          b.c('#f0f3f2',.32).t(8);
+        }
+        b.box(0,14.5,tz,5.4,.36,.42).box(0,18.2,tz,4.7,.34,.40).box(0,21.3,tz,4.3,.55,.55);
+        b.tube([[-2.7,14.6,tz],[2.3,18.2,tz]],.11,6).tube([[2.7,14.6,tz],[-2.3,18.2,tz]],.11,6);
+        b.c('#ff3b28').t(7,6).cyl(0,21.9,tz,.14,.14,.36,8);
+        // 放射狀斜張鋼索（每塔向南北各拉出 6 對，共 48 條）
+        b.c('#e4e8ea',.35).t(0);
+        for(const s of[-1,1]){
+          for(const d of[-28,-22,-16,-10,-5,5,10,16,22,28]){
+            const za=tz+d;if(Math.abs(za)>Z-1.5)continue;
+            const q=rf(s>0?.88:.12,za);
+            const hA=21.2-Math.abs(d)*.07;
+            b.tube([[s*2.05,hA,tz],[q[0],q[1]+.24,za]],.065,6);
+          }
+        }
+      }
+      // 劍潭站夜間弧形暖白光帶
+      b.c('#fff2d4').t(7,2.2);
+      for(const s of[-1,1]){const Lg=[];for(let j=0;j<=12;j++){const z=lerp(-Z+2,Z-2,j/12),q=rf(s>0?.86:.14,z);Lg.push([q[0],q[1]-.24,z])}b.tube(Lg,.09,6)}
+    }else if(yu){
+      // R14 圓山站：大跨距白色雙弦鋼管圓拱桁架＋中央玻璃採光天窗＋兩端半圓玻璃拱端牆
+      const rf=t=>{const u=t*2-1;return[u*9.5,6.15+3.95*Math.sqrt(Math.max(0,1-u*u*.95))]};
+      for(let i=0;i<N;i++){
+        const a=rf(i/N),c=rf((i+1)/N),sky=i>=6&&i<=9;
+        b.c(sky?'#6c94a2':'#eaece8',sky?.08:.38).t(sky?1:8,sky?1.4:.6).quad([a[0],a[1],-Z],[a[0],a[1],Z],[c[0],c[1],Z],[c[0],c[1],-Z]);
+        b.c('#d4d8d6',.65).t(8,.5).quad([a[0],a[1]-.20,-Z],[c[0],c[1]-.20,-Z],[c[0],c[1]-.20,Z],[a[0],a[1]-.20,Z]);
+      }
+      // 雙弦白色空間桁架拱肋（外拱＋內拱＋斜腹桿）
+      b.c('#eff2f0',.32).t(8);
+      for(let j=0;j<=9;j++){
+        const z=lerp(-Z+1.2,Z-1.2,j/9),Ro=[],Ri=[];
+        for(let i=0;i<=N;i++){const q=rf(i/N);Ro.push([q[0]*1.03,q[1]+.36,z]);Ri.push([q[0]*.99,q[1]-.30,z])}
+        b.tube(Ro,.17,8);b.tube(Ri,.13,8);
+        for(let i=1;i<N;i+=2)b.tube([Ri[i],Ro[i]],.07,5).tube([Ri[i],Ro[i+1]],.06,5);
+      }
+      // 南北兩端半圓拱形玻璃端牆與白色鋁框立柱
+      for(const sz of[-1,1]){
+        const zE=sz*(Z-.4);
+        for(let i=1;i<N-1;i++){
+          const a=rf(i/N),c=rf((i+1)/N);
+          b.c('#628896',.09).t(1,1.6).quad(sz>0?[a[0],6.15,zE]:[c[0],6.15,zE],sz>0?[c[0],6.15,zE]:[a[0],6.15,zE],sz>0?[c[0],c[1],zE]:[a[0],a[1],zE],sz>0?[a[0],a[1],zE]:[c[0],c[1],zE]);
+          b.c('#e4e7e6',.35).t(8).box(a[0],6.15,zE,.14,a[1]-6.15,.16);
+        }
+      }
+    }else if(bt){
+      // R22 北投站：雙波浪寬拱現代金屬大棚（淡水線＋新北投支線轉乘站）＋雙採光天窗＋管拱肋
+      const rf=t=>{const u=t*2-1;const w1=Math.sin(t*PI),w2=.55*Math.cos(u*PI*1.5);return[u*9.8,6.2+3.1*w1+Math.max(0,w2)*.8]};
+      for(let i=0;i<N;i++){
+        const a=rf(i/N),c=rf((i+1)/N),sky=(i===4||i===5||i===10||i===11);
+        b.c(sky?'#6d92a0':'#e2e5e2',sky?.08:.38).t(sky?1:8,sky?1.3:.6).quad([a[0],a[1],-Z],[a[0],a[1],Z],[c[0],c[1],Z],[c[0],c[1],-Z]);
+        b.c('#cfd4d2',.65).t(8,.5).quad([a[0],a[1]-.20,-Z],[c[0],c[1]-.20,-Z],[c[0],c[1]-.20,Z],[a[0],a[1]-.20,Z]);
+      }
+      b.c('#eff2f0',.32).t(8);
+      for(let j=0;j<=9;j++){
+        const z=lerp(-Z+1.2,Z-1.2,j/9),R=[];
+        for(let i=0;i<=N;i++){const q=rf(i/N);R.push([q[0]*1.02,q[1]+.22,z])}
+        b.tube(R,.16,8);
+      }
+    }else{
+      // R16–R21 士林/芝山/明德/石牌/唭哩岸/奇岩 & R23 復興崗：正統淡水線重簷歇山氣樓屋頂
+      // 下層深出挑赭棕瓦楞大屋坡＋白色封檐板
+      const eX=9.6,mX=2.8,eY=6.1,mY=8.35;
+      for(const s of[-1,1]){
+        b.c('#a86c46',.45).t(8,.52).quad(s>0?[mX,mY,-Z]:[-eX,eY,-Z],s>0?[mX,mY,Z]:[-eX,eY,Z],s>0?[eX,eY,Z]:[-mX,mY,Z],s>0?[eX,eY,-Z]:[-mX,mY,-Z]);
+        b.c('#d8d4ca',.62).t(0).quad(s>0?[eX,eY-.20,-Z]:[-mX,mY-.20,-Z],s>0?[eX,eY-.20,Z]:[-mX,mY-.20,Z],s>0?[mX,mY-.20,Z]:[-eX,eY-.20,Z],s>0?[mX,mY-.20,-Z]:[-eX,eY-.20,-Z]);
+        // 白色深封檐板與挑簷收口
+        b.c('#e6e3da',.45).t(0).box(s*eX,eY-.26,0,.22,.42,Z*2+.2);
+      }
+      // 屋脊中央抬高通風採光氣樓（Clerestory Monitor）：兩側高窗帶＋夜間暖透光＋上層重簷小雙坡頂
+      const cX=2.95,cY0=mY-.05,cY1=mY+1.45,cTop=mY+2.45;
+      for(const s of[-1,1]){
+        b.c('#5c7c88',.10).t(1,1.2).box(s*cX,cY0,0,.12,cY1-cY0,Z*2-3);
+        b.c('#ffe7bc').t(7,.85).box(s*(cX-.08),cY0+.25,0,.06,cY1-cY0-.5,Z*2-4).t(0);
+        b.c('#dcd9d0',.45).t(0);for(let i=0;i<15;i++)b.box(s*cX,cY0,-Z+2+i*(Z*2-4)/14,.18,cY1-cY0,.18);
+        b.c('#9a5f3c',.45).t(8,.45).quad(s>0?[0,cTop,-Z+1]:[-cX-.6,cY1,-Z+1],s>0?[0,cTop,Z-1]:[-cX-.6,cY1,Z-1],s>0?[cX+.6,cY1,Z-1]:[0,cTop,Z-1],s>0?[cX+.6,cY1,-Z+1]:[0,cTop,-Z+1]);
+        b.c('#e6e3da',.45).t(0).box(s*(cX+.55),cY1-.12,0,.18,.24,Z*2-1.8);
+      }
+      b.c('#dcd8ce',.45).t(0).box(0,cTop-.08,0,.44,.26,Z*2-1.6);
+      // 兩端歇山封板
+      for(const sz of[-1,1]){
+        b.c('#d8d3c6',.6).t(0).box(0,eY,sz*(Z-.15),eX*2,.26,.3);
+        b.c('#9a5f3c',.55).t(8,.5).box(0,mY,sz*(Z-1.4),cX*2+.2,1.5,.24);
+      }
+    }
+    // ── 外部醒目大尺寸站名燈箱（寬 7.8 m，含真實站號徽章如 R15 劍潭）
+    for(const s of[-1,1])for(const z of[-32,0,32]){
+      b.c('#24292e',.45).t(8).box(s*8.40,5.32,z,.20,1.06,7.9);
+      nhText(b,k,s*8.52,5.85,z,7.7,s*PI/2,1.25,.98);
+    }
+    // ── 地面層大廳（高架站）或跨軌高架穿堂天橋（復興崗平面站）
+    if(gd){
+      // R23 復興崗站：全新跨軌高架穿堂天橋（橫跨雙軌與月台上方）＋雙向玻璃電扶梯下達月台
+      const by0=5.55,bh=4.4,bw=18.8,bd=18.0;
+      b.c('#cfc9bc',.7).t(2,1.2).box(0,by0,0,bw,bh,bd);
+      b.c('#557480',.1).t(1,2.0).box(0,by0+1.1,0,bw+.18,2.2,bd-3.2);
+      for(const sz of[-1,1])b.c('#557480',.1).t(1,2.0).box(0,by0+1.1,sz*(bd/2+.06),bw-3.4,2.2,.12);
+      b.c('#b8302a',.4).t(0).box(0,by0+.35,0,bw+.32,.56,bd+.32).box(0,by0+bh-.38,0,bw+.36,.42,bd+.36);
+      // 天橋雙坡屋頂＋兩端落柱（立於軌道外緣 ±8.8 m，完全閃開列車與道路）
+      for(const s of[-1,1]){
+        b.c('#a86c46',.45).t(8,.5).quad(s>0?[0,by0+bh+1.7,-bd/2-.9]:[-bw/2-1.1,by0+bh,-bd/2-.9],s>0?[0,by0+bh+1.7,bd/2+.9]:[-bw/2-1.1,by0+bh,bd/2+.9],s>0?[bw/2+1.1,by0+bh,bd/2+.9]:[0,by0+bh+1.7,bd/2+.9],s>0?[bw/2+1.1,by0+bh,-bd/2-.9]:[0,by0+bh+1.7,-bd/2-.9]);
+        b.c('#c4beb0',.75).t(2,1.0).box(s*8.85,0,0,1.2,by0+.1,bd-2);
+        b.c('#557480',.1).t(1,1.6).box(s*8.85,1.2,0,1.32,3.4,bd-6);
+        b.c('#b8302a',.4).t(0).box(s*8.85,4.6,0,1.45,.45,bd-3);
+        nhText(b,k,s*(bw/2+.22),by0+3.55,0,6.6,s*PI/2,1.25,.88);
+        nhText(b,'mrt_logo',s*9.52,3.6,bd/2-2.2,1.1,s*PI/2,1.1,1.0);
+        // 下達島式月台的封閉玻璃斜向電扶梯通道
+        for(let q=0;q<5;q++){
+          const zz=s*(bd/2+1.2+q*2.1),yy=lerp(by0-.2,1.45,q/4);
+          b.c('#cfd4d6',.45).t(8).box(0,yy,zz,3.2,.4,2.3);
+          b.c('#688a96',.1).t(1,1.4).box(0,yy+.4,zz,3.0,2.3,2.2);
+          b.c('#d8dcd9',.45).t(0).box(0,yy+2.7,zz,3.3,.22,2.3);
+        }
+      }
+      b.c('#fff0d0').t(7,1.4).box(0,by0-.08,0,bw-2,.08,bd-2);
+    }else{
+      const hh=y-2.02,RR=RM[k];
+      for(const[a,c]of RR){
+        if(c-a<12)continue;const m=(a+c)/2,l=c-a;
+        b.push(0,-y,m,0);
+        // 基座花崗石＋暖米石材外牆（圓山／劍潭／北投採較淺現代石材，士林～奇岩採溫潤暖磚石）
+        const wallC=(jt||yu||bt)?'#cbc6ba':'#b99a78';
+        b.c('#76726a',.8).t(2,.8).box(0,0,0,13.4,1.1,l+.2);
+        b.c(wallC,.72).t(2,.95).box(0,1.1,0,13.1,hh-1.1,l);
+        b.c('#8d867a',.65).t(0).box(0,hh-.42,0,13.8,.42,l+.6);
+        // 挑高落地鋁框玻璃大廳＋垂直建築壁柱節奏＋內部暖光
+        b.c('#243840',.09).t(1,2.2);
+        for(const s of[-1,1]){
+          b.box(s*6.58,1.05,0,.12,3.1,l-2.6);
+          if(hh>6.2)b.box(s*6.58,5.15,0,.12,Math.max(.6,hh-5.9),l-2.6);
+        }
+        b.c(wallC,.65).t(2,.8);
+        const np=Math.max(2,Math.round(l/6.5));
+        for(let i=0;i<=np;i++){const pz=-l/2+.6+i*(l-1.2)/np;for(const s of[-1,1])b.box(s*6.62,0,pz,.62,hh-.2,.72)}
+        // 紅色水平識別帶＋現代玻璃出入口雨庇（位於 y=4.65 以上，完全高於 4.5 m 淨空）
+        b.c('#b8302a',.4).t(0);
+        for(const s of[-1,1])b.box(s*6.72,4.18,0,.16,.58,l-.6);
+        if(hh>5.4){
+          const cw=Math.min(l-4,11.5);
+          for(const s of[-1,1]){
+            b.c('#30363c',.4).t(8).box(s*7.22,4.68,0,1.15,.16,cw);
+            b.c('#6a8e9a',.08).t(1,1.6).box(s*7.24,4.82,0,1.12,.08,cw-.4);
+            b.c('#fff0d2').t(7,1.6).box(s*7.15,4.62,0,.45,.06,cw-1.4).t(0);
+            nhText(b,k,s*7.82,4.78,0,Math.min(6.4,cw-.6),s*PI/2,1.25,.84);
+            if(l>=18)nhText(b,'mrt_logo',s*6.82,3.05,l/2-2.2,1.05,s*PI/2,1.1,.95);
+          }
+        }else{
+          for(const s of[-1,1])nhText(b,k,s*6.84,4.45,0,5.2,s*PI/2,1.2,.78);
+        }
+        b.wall(b.rect(0,0,13.4,l),0,hh);
+        OCC.put(OCC.rect(...[p[0]+Math.sin(ry)*m,p[2]+Math.cos(ry)*m],ry,-6.95,6.95,-l/2-.4,l/2+.4),-1,hh,'r');
+        b.pop();
+      }
+    }
+    b.done(1100);
+  }
+  // 4. 列車：高運量 301/381 型不鏽鋼列車（藍帶紅細線、車頂空調、貫通風擋、頭尾燈與齊平車窗，4 節）
+  const tc=new LB(),sec=[[-1.5,.32],[1.5,.32],[1.56,1.0],[1.56,2.5],[1.38,3.45],[.85,3.72],[-.85,3.72],[-1.38,3.45],[-1.56,2.5],[-1.56,1.0]],PZ=[[0,0,-11.5,-1,0],[0,0,11.5,-1,0]];
+  tc.c('#d8dcde',.26).t(8,1.2).sweep(PZ,sec,{cap:1});
+  tc.c('#23272a',.72).t(0).box(0,-.02,0,2.35,.40,21.2);
+  // 車頂兩組空調機組與貫通橡膠風擋
+  tc.c('#c2c7ca',.45).t(8).box(0,3.70,-5.2,1.75,.28,4.6).box(0,3.70,5.2,1.75,.28,4.6);
+  tc.c('#1c2023',.8).t(0).box(0,.52,-11.58,2.1,2.75,.26).box(0,.52,11.58,2.1,2.75,.26);
+  for(const s of[-1,1]){
+    tc.c('#1a4e9c',.32).t(0).box(s*1.575,1.12,0,.04,.34,22.6);
+    tc.c('#c9322c',.35).box(s*1.575,.98,0,.04,.10,22.6);
+    // 齊平側窗帶（嚴格落在垂直側牆 y=1.52..2.42 內）與 4 組不鏽鋼對開滑門
+    tc.c('#171e24',.09).t(14,1.3);
+    for(let i=0;i<4;i++)tc.box(s*1.568,1.56,-8.1+i*5.4,.04,.86,2.55);
+    tc.c('#c2c7ca',.28).t(8);
+    for(let i=0;i<4;i++){
+      const dz=-10.6+i*5.4+2.9;
+      for(const d of[-.72,.72])tc.box(s*1.570,.60,dz+d,.04,1.98,1.34);
+      tc.c('#171e24',.09).t(14,1.2).box(s*1.576,1.58,dz-.72,.04,.78,.92).box(s*1.576,1.58,dz+.72,.04,.78,.92);
+      tc.c('#c2c7ca',.28).t(8);
+    }
+  }
+  // 駕駛室前後擋風玻璃、路線 LED 顯示條、暖白頭燈與紅尾燈
+  for(const s of[-1,1]){
+    tc.c('#14191d',.09).t(14,.9).box(0,1.62,s*11.52,2.45,1.22,.06);
+    tc.c('#ffae2b').t(7,1.4).box(0,2.92,s*11.54,1.35,.22,.05);
+    tc.c('#fff4d8').t(7,2.2).box(-.92,1.18,s*11.55,.32,.20,.05).box(.92,1.18,s*11.55,.32,.20,.05);
+    tc.c('#ff3224').t(7,1.8).box(-1.22,1.18,s*11.55,.16,.18,.05).box(1.22,1.18,s*11.55,.16,.18,.05);
+  }
+  tc.t(0);const NT=6,NC=4,im=new T.InstancedMesh(tc.g.build(),lkMat(),NT*NC);im.frustumCulled=false;im.castShadow=im.receiveShadow=true;GL.scene.add(im);
   const TR=Array.from({length:NT},(_,i)=>({s:lerp(SS[0],SS.at(-1),(i+.5)/NT),d:i%2?1:-1,v:0,w:0})),_m=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(0,0,0,'YXZ'),one=V3(1,1,1),bx=[Math.min(...L.map(p=>p[0])),Math.max(...L.map(p=>p[0])),Math.min(...L.map(p=>p[2])),Math.max(...L.map(p=>p[2]))];
   LMK.st.push((dt,c)=>{if(c&&(c.x<bx[0]-900||c.x>bx[1]+900||c.z<bx[2]-900||c.z>bx[3]+900)){im.visible=false;return}im.visible=true;TR.forEach((t,k)=>{if(t.w>0)t.w-=dt;else{let nx=null;for(const s of SS)if((s-t.s)*t.d>1.5&&(nx===null||Math.abs(s-t.s)<Math.abs(nx-t.s)))nx=s;if(nx===null){t.d*=-1;t.w=6;return}const ds=Math.abs(nx-t.s),vm=Math.min(21,Math.sqrt(2*Math.max(0,ds-.4))+.5);t.v+=clamp(vm-t.v,-1.6*dt,1.05*dt);t.s+=t.v*t.d*dt;if(ds<1.6&&t.v<1.2){t.s=nx;t.v=0;t.w=8}}
     for(let j=0;j<NC;j++){const s=t.s+(j-1.5)*23.6,a=atS(s-8),b=atS(s+8),o=(a[6]+b[6])/2*t.d,x=(a[0]+a[3]*a[6]*t.d+b[0]+b[3]*b[6]*t.d)/2,z=(a[2]+a[4]*a[6]*t.d+b[2]+b[4]*b[6]*t.d)/2,dx=b[0]+b[3]*b[6]*t.d-a[0]-a[3]*a[6]*t.d,dz=b[2]+b[4]*b[6]*t.d-a[2]-a[4]*a[6]*t.d;_q.setFromEuler(_e.set(-Math.atan2(b[1]-a[1],Math.hypot(dx,dz)),Math.atan2(dx,dz),0));_m.compose(V3(x,(a[1]+b[1])/2+.30,z),_q,one);im.setMatrixAt(k*NC+j,_m)}});im.instanceMatrix.needsUpdate=true});
@@ -1089,30 +1418,264 @@ function lmMrt(){const E=NAV.E.filter(e=>'D'===e.t&&/^復興[南北]路$/.test(e
   // 墩柱：避開路口，間距 ≤ 28 m
   const b=new LB();let last=-1e9;const ps=[];for(const e of [...E].sort((a,b)=>{NAV.at(a,0,q);const u=q.z;NAV.at(b,0,q);return u-q.z})){NAV.at(e,0,q);const z0=q.z;NAV.at(e,e.L,q);const z1=q.z,f=z1>z0,lo=Math.min(z0,z1)+(f?e.ta:e.tb)+6.5,hi=Math.max(z0,z1)-(f?e.tb:e.ta)-6.5;for(let z=lo;z<=hi;z+=1)if(z-last>=24||(z===lo&&z-last>=16)){const p=at(z);if(z>L.at(-1)[2]-3||!medPad(p[0],p[2],1.35)||OCC.hit(OCC.circ(p[0],p[2],1.2),0,p[1]-2.2,'r'))continue;ps.push(z);last=z}}for(let i=0;i<L.length-1;i+=2){const a=L[i],c=L[Math.min(L.length-1,i+2)],w=4.7;OCC.put([[a[0]-a[3]*w,a[2]-a[4]*w],[c[0]-c[3]*w,c[2]-c[4]*w],[c[0]+c[3]*w,c[2]+c[4]*w],[a[0]+a[3]*w,a[2]+a[4]*w]],Math.min(a[1],c[1])-2.4,Math.max(a[1],c[1])+4.4,'r')}
   for(const z of ps){const p=at(z);b.push(p[0],0,p[2],Math.atan2(p[4],-p[3])+PI/2);const h=p[1]-2.1;b.c(CC,.85).t(0).lathe(0,.1,0,[[1.05,0],[1.05,h-2.4]],20);b.hex([[-1.05,h-2.4,.95],[1.05,h-2.4,.95],[1.05,h-2.4,-.95],[-1.05,h-2.4,-.95]],[[-2.5,h,1.15],[2.5,h,1.15],[2.5,h,-1.15],[-2.5,h,-1.15]]);for(let i=0;i<4;i++){b.c(i%2?'#17181a':'#e0ab12',.6).cyl(0,.18+i*.32,0,1.08,1.08,.32,20,0)}b.wall(ngon(8,1.15),0,h);b.pop()}b.done();
-  // 車站
-  const ST=[['s2',742.6],['s3',336.7],['s4',-572.5],['s5',-1305.9]];for(const[k,z]of ST){const p=at(z),y=p[1],b=new LB(p[0],p[2],Math.atan2(at(z+20)[0]-at(z-20)[0],at(z+20)[2]-at(z-20)[2]),y),LL=58;OCC.put(OCC.rect(p[0],p[2],Math.atan2(at(z+20)[0]-at(z-20)[0],at(z+20)[2]-at(z-20)[2]),-11.8,11.8,-31,31),y-6,y+10,'r');b.c('#a8a297',.8).t(2,1.6).box(0,-5.7,0,20.6,3.7,LL-8);b.c('#6b7f84',.12).t(1,3).box(0,-4.9,0,20.75,2,LL-14);for(const s of[-1,1]){b.c('#b4b0a6',.8).t(2,1.2).box(s*7.3,-.1,0,5.7,1.15,LL);b.c('#d9b21c',.6).t(0).box(s*4.75,1.05,0,.35,.03,LL);b.c('#c9ccca',.5).t(8,1.2).box(s*10.2,-2,0,.3,4.6,LL);b.c('#5e767c',.1).t(1,1.6).box(s*10.2,2.6,0,.16,1.6,LL);b.c('#7d5327',.5).t(0).box(s*10.38,1.4,0,.1,.7,LL);b.c('#d3d7d5',.4);for(let i=0;i<8;i++){const Z=-LL/2+3+i*(LL-6)/7;b.box(s*9.9,1.05,Z,.35,5.4,.35);b.box(s*6.1,1.05,Z,.28,5.6,.28)}b.text(k,s*10.46,3.4,0,8.4,s*PI/2,1.2);b.text(k,s*10.46,-3.8,-14,8.4,s*PI/2,1.2);b.c('#8f9698',.4).t(8,1);for(let i=0;i<4;i++)b.box(s*4.95,1.05,-20.7+i*13.8,.12,1.35,11.4)}
-    const N=14,f=t=>[lerp(-11.6,11.6,t),6.6+2.6*Math.sin(t*PI)];for(let i=0;i<N;i++){const a=f(i/N),c=f((i+1)/N),Z=LL/2+2;b.c('#c6cac8',.35).t(8,1.1).quad([a[0],a[1],Z],[c[0],c[1],Z],[c[0],c[1],-Z],[a[0],a[1],-Z]);b.c('#e9ebe9',.6).t(0).quad([c[0],c[1]-.3,Z],[a[0],a[1]-.3,Z],[a[0],a[1]-.3,-Z],[c[0],c[1]-.3,-Z]);for(const s of[1,-1])b.quad(...(s>0?[a,c,c,a]:[c,a,a,c]).map((v,j)=>[v[0],v[1]-(j<2?.3:0),s*Z]))}b.c('#fff4dc').t(7,2.2);for(const s of[-1,1])b.box(s*7.2,6.7,0,.24,.1,LL-6);b.c('#fff0d4').t(7,.9).box(0,-5.78,0,14,.06,LL-16);b.done()}
-  // 列車：4 節編組，兩向各兩列
-  const c=new LB(),sec=[[-1.25,.55],[1.25,.55],[1.28,2.4],[1.12,3.35],[.8,3.62],[-.8,3.62],[-1.12,3.35],[-1.28,2.4]],PZ=[[0,0,-6.8,-1,0],[0,0,6.8,-1,0]];c.c('#e8ebec',.3).t(0).sweep(PZ,sec,{cap:1});c.c('#2a2e31',.7).box(0,.2,0,2.1,.4,12.6);c.c('#1f5fa6',.35);for(const s of[-1,1]){c.box(s*1.27,1.15,0,.05,.32,13.5);c.t(14,1.3);for(let i=0;i<4;i++)c.box(s*1.262,1.75,-4.8+i*3.2,.05,1.05,2.3);c.t(0)}for(const s of[-1,1])c.t(14,.8).box(0,1.7,s*6.8,1.9,1.2,.06).t(0);const g=c.g.build(),NT=4,NC=4,im=new T.InstancedMesh(g,lkMat(),NT*NC);im.frustumCulled=false;im.castShadow=im.receiveShadow=true;GL.scene.add(im);const LEN=L.at(-1)[5],zs=z=>at(z)[5],SS=ST.map(q=>zs(q[1])).sort((a,b)=>a-b);
+  // 車站（復興南北路段：大安、忠孝復興超高轉乘站、南京復興、中山國中）
+  nhEnsureTex();
+  const ST=[['br_daan',742.6,0],['br_zxfx',336.7,1],['br_njfx',-572.5,0],['br_zsgz',-1305.9,0]];
+  for(const[k,z,hub]of ST){
+    const p=at(z),y=p[1],ry=Math.atan2(at(z+20)[0]-at(z-20)[0],at(z+20)[2]-at(z-20)[2]),LL=hub?62:58;
+    OCC.put(OCC.rect(p[0],p[2],ry,-11.8,11.8,-LL/2-2,LL/2+2),y-6,y+(hub?13:10.5),'r');
+    const st=new LB(p[0],p[2],ry,y);
+    mrtBrStation(st,k,{LL,hub,modern:0,sail:0,stCol:hub?'#cfd4d7':'#bfb9ae',conBot:-5.5});
+    st.done(1100);
+  }
+  // 列車：4 節文湖線自動駕駛列車，兩向各兩列
+  const g=mrtBrTrain(),NT=4,NC=4,im=new T.InstancedMesh(g,lkMat(),NT*NC);im.frustumCulled=false;im.castShadow=im.receiveShadow=true;GL.scene.add(im);const LEN=L.at(-1)[5],zs=z=>at(z)[5],SS=ST.map(q=>zs(q[1])).sort((a,b)=>a-b);
   const TR=Array.from({length:NT},(_,i)=>({s:lerp(SS[0],SS.at(-1),(i+.5)/NT),d:i%2?1:-1,v:0,w:0}));const _m=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(0,0,0,'YXZ'),one=V3(1,1,1);const ps2=(s,o)=>{const S0=clamp(s,0,LEN-.1);let i=clamp(S0/LEN*(L.length-1)|0,0,L.length-2);while(i>0&&L[i][5]>S0)i--;while(i<L.length-2&&L[i+1][5]<S0)i++;const a=L[i],b=L[i+1],t=(S0-a[5])/(b[5]-a[5]);const v=a.map((q,k)=>lerp(q,b[k],t));return[v[0]+v[3]*o,v[1]+.28,v[2]+v[4]*o,Math.atan2(b[0]-a[0],b[2]-a[2]),-Math.atan2(b[1]-a[1],b[5]-a[5])]};
   LMK.st.push(dt=>{TR.forEach((t,k)=>{if(t.w>0){t.w-=dt}else{let nx=null;for(const s of SS)if((s-t.s)*t.d>1.5&&(nx===null||Math.abs(s-t.s)<Math.abs(nx-t.s)))nx=s;if(nx===null){t.d*=-1;t.w=6;return}const ds=Math.abs(nx-t.s),vm=Math.min(17,Math.sqrt(2*1.05*Math.max(0,ds-.4))+.5);t.v+=clamp(vm-t.v,-1.6*dt,1.1*dt);t.s+=t.v*t.d*dt;if(ds<1.6&&t.v<1.2){t.s=nx-t.d*0;t.v=0;t.w=9}}for(let j=0;j<NC;j++){const p=ps2(t.s+(j-1.5)*13.9,t.d*2.05);_q.setFromEuler(_e.set(p[4],p[3],0));_m.compose(V3(p[0],p[1],p[2]),_q,one);im.setMatrixAt(k*NC+j,_m)}});im.instanceMatrix.needsUpdate=true});
   // 分隔島樹木、雙臂燈讓位
   const dist=(x,z)=>{if(z<L[0][2]-6||z>L.at(-1)[2]+6)return 1e9;const p=at(z);return Math.abs((x-p[0])*p[3]+(z-p[2])*p[4])};LMK.near=dist;let side=1;for(let i=0;i<M.lamps.length;i+=4)if(M.lamps[i+3]===0){const x=M.lamps[i]/10,z=M.lamps[i+1]/10;if(dist(x,z)<4){const p=at(z);side=-side;const o=side*13.1;M.lamps[i]=Math.round((x+p[3]*o)*10);M.lamps[i+1]=Math.round((z+p[4]*o)*10);M.lamps[i+2]=Math.round(Math.atan2(-p[4]*side,-p[3]*side)*1000);M.lamps[i+3]=1}}}
-// ── 內湖動態雙語看板圖集（文湖線內湖各站、大湖/碧湖公園、內科、舊宗賣場、CITYLINK）
+// ── 文湖線共用列車（修正車窗齊平側牆，加流線前窗、藍棕雙色帶、車頂空調與頭尾燈）
+function mrtBrTrain(){
+  const c=new LB(),sec=[[-1.25,.55],[1.25,.55],[1.28,2.4],[1.14,3.32],[.82,3.62],[-.82,3.62],[-1.14,3.32],[-1.28,2.4]],PZ=[[0,0,-6.78,-1,0],[0,0,6.78,-1,0]];
+  c.c('#eaecef',.28).t(8,1.2).sweep(PZ,sec,{cap:1});
+  c.c('#24282c',.72).t(0).box(0,.20,0,2.14,.38,12.5);
+  // 車頂空調機組與車端黑色連結風擋
+  c.c('#cfd4d7',.42).t(8).box(0,3.60,-2.6,1.5,.24,3.2).box(0,3.60,2.6,1.5,.24,3.2);
+  c.c('#1b1f23',.82).t(0).box(0,.68,-6.82,1.9,2.55,.16).box(0,.68,6.82,1.9,2.55,.16);
+  for(const s of[-1,1]){
+    // 經典北捷藍帶＋文湖棕橘細帶
+    c.c('#1b5ca6',.32).t(0).box(s*1.285,1.12,0,.035,.26,13.45);
+    c.c('#b86d2a',.36).box(s*1.285,.98,0,.035,.10,13.45);
+    // 齊平連續深色車窗帶（嚴格落在 y=1.48..2.32 垂直側牆內，不再穿出車頂！）
+    c.c('#161d23',.09).t(14,1.35);
+    for(const wz of[-4.9,-1.65,1.65,4.9])c.box(s*1.282,1.48,wz,.035,.84,2.35);
+    // 2 組銀灰對開滑門框線
+    c.c('#cfd4d8',.32).t(8);
+    for(const dz of[-3.25,3.25])c.box(s*1.284,.66,dz,.03,1.72,1.38);
+    c.c('#161d23',.09).t(14,1.25);
+    for(const dz of[-3.25,3.25])c.box(s*1.289,1.50,dz,.03,.78,1.02);
+  }
+  // 車頭尾全景擋風窗、橘色 LED 目的地顯示器、暖白頭燈與紅尾燈
+  for(const s of[-1,1]){
+    c.c('#14191e',.09).t(14,.9).box(0,1.55,s*6.79,2.08,1.12,.05);
+    c.c('#ffaa28').t(7,1.4).box(0,2.78,s*6.80,1.25,.20,.04);
+    c.c('#fff4d8').t(7,2.2).box(-.74,1.08,s*6.81,.28,.18,.04).box(.74,1.08,s*6.81,.28,.18,.04);
+    c.c('#ff3224').t(7,1.8).box(-1.0,1.08,s*6.81,.14,.16,.04).box(1.0,1.08,s*6.81,.14,.16,.04);
+  }
+  return c.g.build();
+}
+// ── 文湖線共用精緻高架車站（4 種實地建築語彙：忠孝復興轉乘大站、木柵／復興初代圓拱站、內湖現代流線玻璃站、大湖公園白帆展翼地標站）
+function mrtBrStation(b,k,o={}){
+  const{LL=56,hub=0,modern=0,sail=0,stCol='#c2bdb3',conBot=-5.4}=o;
+  const conTop=-1.95,conH=conTop-conBot,conL=LL-8;
+  // 1. 船腹倒角懸空穿堂層（倒梯形斜收底部＋立面石材／金屬板＋鋁框連續帶狀窗＋底部結構橫梁與嵌燈）
+  const pC=b.rect(0,0,19.4,conL),pBot=b.rect(0,0,15.6,conL-4);
+  b.c('#8d8980',.78).t(2,1.2).prism(pBot,conBot,conBot+1.1,{top:pC,bot:1,cap:0});
+  b.c(stCol,.62).t(modern||sail||hub?8:2,modern||sail?1.1:1.4).prism(pC,conBot+1.1,conTop,{});
+  b.c('#7e7a72',.55).t(0).prism(b.rect(0,0,19.9,conL+.6),conTop-.28,conTop+.02,{bot:1});
+  // 穿堂層底部結構橫梁與嵌入式暖白底燈
+  b.c('#9e9a90',.72).t(0);
+  for(let i=0;i<7;i++){const bz=lerp(-conL/2+3,conL/2-3,i/6);b.box(0,conBot-.06,bz,15.2,.18,.48)}
+  b.c('#fff0d2').t(7,1.25);for(const lx of[-4.2,4.2])b.box(lx,conBot-.04,0,.26,.06,conL-10);
+  // 穿堂層連續鋁框採光帶狀窗＋細密垂直鋁柱分割＋兩端斜切收口
+  const winY=conBot+1.25,winH=Math.max(1.3,conH-1.75);
+  b.c('#35505c',.09).t(1,2.0).box(0,winY,0,19.56,winH,conL-6);
+  b.c('#d6dad9',.38).t(8);
+  const ncw=Math.max(6,Math.round((conL-6)/4.2));
+  for(let i=0;i<=ncw;i++){const wz=lerp(-(conL-6)/2,(conL-6)/2,i/ncw);for(const s of[-1,1])b.box(s*9.78,winY,wz,.16,winH+.08,.18)}
+  for(const s of[-1,1])b.box(s*9.78,winY-.06,0,.22,.10,conL-5.6).box(s*9.78,winY+winH,0,.22,.10,conL-5.6);
+  // 忠孝復興轉乘站：下掛雙層通透玻璃轉乘量體強化大站氣勢
+  if(hub){
+    b.c('#4a6e7c',.08).t(1,1.8).box(0,conBot+.5,0,20.1,conH-.6,conL-14);
+    b.c('#e2e6e8',.34).t(8);
+    for(let i=0;i<=8;i++){const wz=lerp(-(conL-14)/2,(conL-14)/2,i/8);for(const s of[-1,1])b.box(s*10.08,conBot+.4,wz,.22,conH-.4,.22)}
+  }
+  // 2. 側式雙月台、全高式透明玻璃月台門（文湖線特色！）、候車椅、懸吊 PIDS 與電扶梯口
+  for(const s of[-1,1]){
+    // 月台石材地板＋深灰走道帶＋黃色警示線
+    b.c('#b8b4aa',.78).t(2,1.2).box(s*7.25,-.12,0,5.6,1.18,LL);
+    b.c('#8d8b86',.72).t(2,.9).box(s*7.4,1.06,0,3.2,.025,LL-2);
+    b.c('#dfb418',.55).t(0).box(s*4.76,1.07,0,.32,.025,LL-.6);
+    // 全高式透明玻璃安全月台門（不鏽鋼直框＋玻璃門扇＋文湖棕頂條＋指示燈）
+    b.c('#cfd4d6',.32).t(8).box(s*4.98,1.06,0,.14,.14,LL-4).box(s*4.98,3.62,0,.18,.34,LL-4);
+    b.c('#8a5828',.42).t(0).box(s*4.98,3.72,0,.22,.14,LL-4);
+    b.c('#6a8b96',.09).t(1,1.3).box(s*4.98,1.20,0,.06,2.42,LL-5);
+    b.c('#cfd4d6',.32).t(8);
+    for(let i=0;i<=12;i++){const pz=lerp(-LL/2+2.5,LL/2-2.5,i/12);b.box(s*4.98,1.15,pz,.14,2.55,.22)}
+    b.c('#72ff9a').t(7,1.4);for(let i=0;i<4;i++)b.box(s*4.98,3.96,-19.5+i*13,.08,.07,.35);
+    // 月台候車長椅＋下通穿堂層之電扶梯玻璃護欄口
+    for(const bz of[-20,0,20]){
+      b.c('#464a4e',.45).t(8).box(s*8.2,1.08,bz,.72,.40,3.0);
+      b.c('#8c6648',.62).t(0).box(s*8.2,1.48,bz,.82,.07,3.15);
+    }
+    for(const ez of[-11,11]){
+      b.c('#161b1e',.9).t(0).box(s*7.6,1.07,ez,1.9,.05,6.2);
+      b.c('#688a96',.1).t(1,1.2).box(s*6.62,1.08,ez,.07,.98,6.2);
+      b.c('#d4d8da',.32).t(8).box(s*6.62,2.06,ez,.10,.07,6.4);
+    }
+    // 懸吊式雙面 PIDS 到站螢幕＋站名小燈箱
+    for(const pz of[-14,14]){
+      b.c('#24292e',.45).t(8).box(s*6.8,4.35,pz,2.2,.60,.20);
+      for(const d of[0,PI])nhText(b,'pids_br',s*6.8,4.65,pz+(d?-.11:.11),2.05,d,1.35,.50);
+    }
+    // 外牆立面：下段金屬腰板＋文湖棕色寬識別帶＋通透玻璃防風牆＋立體水平百葉＋結構立柱
+    if(!sail){
+      const panelCol=modern||hub?'#dfe4e6':'#ccd0ce';
+      b.c(panelCol,.38).t(8,1.1).box(s*10.12,-1.85,0,.32,3.95,LL);
+      b.c('#855427',.42).t(0).box(s*10.30,1.15,0,.12,.76,LL+.2);
+      b.c('#5c391a',.48).box(s*10.32,1.08,0,.14,.08,LL+.25).box(s*10.32,1.90,0,.14,.08,LL+.25);
+      // 上段玻璃幕牆與立體水平金屬百葉遮陽鰭
+      b.c('#4f7380',.08).t(1,1.6).box(s*10.12,2.10,0,.14,hub?3.8:2.8,LL-2);
+      b.c('#d8dcde',.34).t(8);
+      for(const ly of[2.75,3.55,4.35])b.box(s*10.28,ly,0,.22,.08,LL-3);
+      for(let i=0;i<9;i++){
+        const Z=-LL/2+2.5+i*(LL-5)/8;
+        b.box(s*10.0,1.05,Z,.36,hub?6.0:5.5,.36);
+        b.box(s*6.15,1.05,Z,.26,hub?6.2:5.7,.26);
+        if(modern||hub)b.tube([[s*10.0,4.8,Z],[s*11.4,6.4,Z]],.11,6);
+      }
+      // 外部醒目大型雙語站名燈箱（月台層正中＋兩側，穿堂層兩側）
+      b.c('#23282d',.42).t(8).box(s*10.36,3.10,0,.18,1.18,8.8);
+      nhText(b,k,s*10.48,3.69,0,8.6,s*PI/2,1.3,1.10);
+      for(const sz of[-15,15]){
+        b.c('#23282d',.42).t(8).box(s*9.88,conBot+2.45,sz,.18,.98,7.4);
+        nhText(b,k,s*10.00,conBot+2.94,sz,7.2,s*PI/2,1.25,.90);
+      }
+    }
+  }
+  // 3. 屋頂造型（大湖公園白帆展翼 vs 內湖現代海鷗微翼 vs 復興／木柵圓拱空間桁架天窗）
+  if(sail){
+    // BR20 大湖公園站：世界知名白帆／海鷗展翼挑高玻璃鋼構站
+    const N=20,NZ=16,Z=LL/2+4.5;
+    // 雙曲展翼帆頂函數：中央宏偉高拱（高達 15.6 m），兩端優雅前伸展翼收束
+    const wing=(t,z)=>{
+      const u=t*2-1,au=Math.abs(u),arch=Math.sin(t*PI);
+      const zn=z/Z,swell=Math.cos(zn*PI*.5),flare=Math.pow(Math.abs(zn),2.1);
+      const hw=lerp(14.0,11.8,flare*.65);
+      const y=6.3+6.2*arch*(.52+.48*swell)+3.1*Math.pow(1-au,1.8)*swell+flare*2.6*(1-.4*au);
+      return[u*hw,y];
+    };
+    for(let j=0;j<NZ;j++){
+      const z0=lerp(-Z,Z,j/NZ),z1=lerp(-Z,Z,(j+1)/NZ);
+      for(let i=0;i<N;i++){
+        const a0=wing(i/N,z0),c0=wing((i+1)/N,z0),a1=wing(i/N,z1),c1=wing((i+1)/N,z1);
+        const sky=i>=8&&i<=11;
+        b.c(sky?'#6c9eb0':'#f0f4f5',sky?.07:.30).t(sky?1:8,sky?1.4:1.1).quad([a0[0],a0[1],z0],[c0[0],c0[1],z0],[c1[0],c1[1],z1],[a1[0],a1[1],z1]);
+        b.c('#dde4e6',.52).t(8,.9).quad([c0[0],c0[1]-.30,z0],[a0[0],a0[1]-.30,z0],[a1[0],a1[1]-.30,z1],[c1[0],c1[1]-.30,z1]);
+      }
+    }
+    // 9 道外露白色流線鋼管主拱肋＋5 條縱向白色鋼管檩條＋兩側斜傾透明玻璃帷幕與 V 形斜交鋼柱（Diagrid）
+    b.c('#e6ecee',.30).t(8);
+    for(let j=0;j<=8;j++){
+      const z=lerp(-Z+2.2,Z-2.2,j/8),rib=[];
+      for(let i=0;i<=N;i++){const q=wing(i/N,z);rib.push([q[0]*1.008,q[1]+.20,z])}
+      b.tube(rib,.24,8);
+      // 兩側 V 形斜交鋼柱從月台外緣斜展支撐帆翼屋簷
+      if(Math.abs(z)<=LL/2+1){
+        for(const s of[-1,1]){
+          const ePt=wing(s>0?.94:.06,z),mPt=wing(s>0?.80:.20,z);
+          b.tube([[s*9.9,1.05,z],[ePt[0],ePt[1]-.1,z]],.22,8);
+          b.tube([[s*9.9,1.05,z],[mPt[0],mPt[1]-.15,z]],.16,8);
+        }
+      }
+    }
+    for(const t of[.12,.30,.50,.70,.88]){
+      const pur=[];for(let j=0;j<=NZ;j++){const z=lerp(-Z,Z,j/NZ),q=wing(t,z);pur.push([q[0],q[1]+.22,z])}
+      b.tube(pur,.14,6);
+    }
+    // 大片通透斜傾藍灰玻璃帷幕立面（由月台外緣一路斜伸至帆翼檐口）＋鋁框橫檔＋文湖棕腰帶與大招牌
+    for(const s of[-1,1]){
+      const gz=LL/2+1;
+      for(let j=0;j<10;j++){
+        const z0=lerp(-gz,gz,j/10),z1=lerp(-gz,gz,(j+1)/10);
+        const t0=wing(s>0?.94:.06,z0),t1=wing(s>0?.94:.06,z1);
+        b.c('#5c8a9a',.07).t(1,1.8).quad(s>0?[s*10.0,1.05,z1]:[s*10.0,1.05,z0],s>0?[s*10.0,1.05,z0]:[s*10.0,1.05,z1],s>0?[t0[0],t0[1]-.15,z0]:[t1[0],t1[1]-.15,z1],s>0?[t1[0],t1[1]-.15,z1]:[t0[0],t0[1]-.15,z0]);
+        // 斜交交叉鋼撐（Diagrid）
+        b.c('#e6ecee',.32).t(8).tube([[s*10.0,1.05,z0],[t1[0],t1[1]-.15,z1]],.10,6).tube([[s*10.0,1.05,z1],[t0[0],t0[1]-.15,z0]],.10,6);
+      }
+      b.c('#e4eaec',.38).t(8,1.1).box(s*10.05,-1.85,0,.32,2.95,LL);
+      b.c('#855427',.42).t(0).box(s*10.24,.58,0,.14,.56,LL+.2);
+      // 招牌箱裝在斜玻璃下方的垂直立面與穿堂帶上，確保 100% 清晰不被斜玻璃遮擋
+      b.c('#23282d',.42).t(8).box(s*10.30,-.42,0,.20,1.24,9.8);
+      nhText(b,k,s*10.42,.20,0,9.6,s*PI/2,1.35,1.16);
+      nhText(b,k,s*9.96,conBot+2.95,0,8.2,s*PI/2,1.3,.98);
+    }
+    // 大湖公園站夜間璀璨建築光帶（暖白洗牆＋冰藍帆脊光帶）
+    b.c('#fff2d4').t(7,2.4);for(const s of[-1,1])b.box(s*7.4,7.2,0,.28,.12,LL-4);
+    b.c('#bce8ff').t(7,2.2);
+    const rGlow=[];for(let j=0;j<=12;j++){const z=lerp(-Z+4,Z-4,j/12),q=wing(.5,z);rGlow.push([0,q[1]-.35,z])}
+    b.tube(rGlow,.18,6);
+  }else{
+    // 復興南北路／木柵／內湖標準站：外露白色空間桁架圓拱大屋頂＋中央藍灰玻璃採光天窗＋端牆拱框＋夜間槽燈
+    const N=16,Z=LL/2+2.4,hw=modern?12.2:11.6,rh=hub?4.1:modern?3.3:2.85,baseY=hub?6.8:6.55;
+    const f=t=>{
+      const u=t*2-1;
+      if(modern){
+        // 內湖線現代海鷗微展翼流線拱頂（兩側輕巧上揚挑檐＋中央隆起天窗拱）
+        const a=Math.sin(t*PI),tip=Math.pow(Math.abs(u),3.2)*.55;
+        return[u*hw,baseY+rh*a+tip];
+      }
+      return[u*hw,baseY+rh*Math.sin(t*PI)];
+    };
+    for(let i=0;i<N;i++){
+      const a=f(i/N),c=f((i+1)/N),sky=i>=6&&i<=9;
+      b.c(sky?'#6b92a0':(modern||hub?'#e2e6e7':'#ced2d0'),sky?.08:.34).t(sky?1:8,sky?1.3:1.0).quad([a[0],a[1],Z],[c[0],c[1],Z],[c[0],c[1],-Z],[a[0],a[1],-Z]);
+      b.c('#eaedea',.55).t(0).quad([c[0],c[1]-.26,Z],[a[0],a[1]-.26,Z],[a[0],a[1]-.26,-Z],[c[0],c[1]-.26,-Z]);
+      for(const s of[1,-1])b.c('#cfd4d6',.4).t(8).quad(...(s>0?[a,c,c,a]:[c,a,a,c]).map((v,j)=>[v[0],v[1]-(j<2?.26:0),s*Z]));
+    }
+    // 外露白色管狀空間拱肋＋底部鋼拉桿＋中央天窗收邊框
+    b.c('#eef2f2',.32).t(8);
+    const nr=Math.round(LL/7.2);
+    for(let j=0;j<=nr;j++){
+      const z=lerp(-Z+1.2,Z-1.2,j/nr),R=[];
+      for(let i=0;i<=N;i++){const q=f(i/N);R.push([q[0]*1.01,q[1]+.20,z])}
+      b.tube(R,.16,8);
+      // 內側水平鋼拉桿與中央豎桿
+      if(j>0&&j<nr)b.tube([[-9.6,baseY+.35,z],[9.6,baseY+.35,z]],.07,6).tube([[0,baseY+.35,z],[0,baseY+rh-.3,z]],.07,6);
+    }
+    // 兩端弧形山牆玻璃遮雨楣與封檐邊梁
+    for(const s of[-1,1])b.c('#dce0e2',.35).t(8).box(s*hw,baseY-.18,0,.22,.34,Z*2+.2);
+    // 夜間暖白洗頂槽燈＋天窗柔和光帶
+    b.c('#fff4dc').t(7,2.3);for(const s of[-1,1])b.box(s*7.2,baseY+.15,0,.26,.10,LL-6);
+    if(hub){b.c('#d4eeff').t(7,1.6).box(0,baseY+rh-.35,0,.32,.12,LL-8)}
+  }
+}
+// ── 臺北捷運全線雙語看板、站號徽章、PIDS 與內湖商圈圖集（2048×1280，4×10 格）
 const NHTX={R:{},g:null};
+function nhEnsureTex(){if(!NHTX.g)nhInitTex();return TX.nhT}
 function nhInitTex(){
-  const items=[
-    ['nh_jiannan','劍南路','Jiannan Rd.','#5c3a17','#ffffff','#8f6132'],
-    ['nh_xihu','西湖','Xihu','#5c3a17','#ffffff','#8f6132'],
-    ['nh_gangqian','港墘','Gangqian','#5c3a17','#ffffff','#8f6132'],
-    ['nh_wende','文德','Wende','#5c3a17','#ffffff','#8f6132'],
-    ['nh_neihu','內湖','Neihu','#5c3a17','#ffffff','#8f6132'],
-    ['nh_dahu','大湖公園','Dahu Park','#5c3a17','#ffffff','#8f6132'],
-    ['nh_huzhou','葫洲','Huzhou','#5c3a17','#ffffff','#8f6132'],
-    ['rd_yuan','圓山','Yuanshan','#a32a26','#ffffff','#d9655c'],['rd_jian','劍潭','Jiantan','#a32a26','#ffffff','#d9655c'],['rd_shil','士林','Shilin','#a32a26','#ffffff','#d9655c'],['rd_zhi','芝山','Zhishan','#a32a26','#ffffff','#d9655c'],['rd_ming','明德','Mingde','#a32a26','#ffffff','#d9655c'],['rd_ship','石牌','Shipai','#a32a26','#ffffff','#d9655c'],['rd_qili','唭哩岸','Qilian','#a32a26','#ffffff','#d9655c'],['rd_qiyan','奇岩','Qiyan','#a32a26','#ffffff','#d9655c'],['rd_beit','北投','Beitou','#a32a26','#ffffff','#d9655c'],['rd_fux','復興崗','Fuxinggang','#a32a26','#ffffff','#d9655c'],
-    ['nh_kj','科技大樓','Technology Building','#5c3a17','#ffffff','#8f6132'],
-    ['nh_lzl','六張犁','Liuzhangli','#5c3a17','#ffffff','#8f6132'],
-    ['nh_lg','麟光','Linguang','#5c3a17','#ffffff','#8f6132'],
+  // 站點資料：[key, 中文, 英文, 類型/主色, 次色/副標色, 站號1, 站號2, 轉乘色2, 出口號]
+  const BR='#8b572a',BR2='#b8824c',RD='#c62d28',RD2='#e36862',BL='#0070bd',GR='#008659';
+  const mrtItems=[
+    ['nh_jiannan','劍南路','Jiannan Rd.',BR,BR2,'BR15'],
+    ['nh_xihu','西湖','Xihu',BR,BR2,'BR16'],
+    ['nh_gangqian','港墘','Gangqian',BR,BR2,'BR17'],
+    ['nh_wende','文德','Wende',BR,BR2,'BR18'],
+    ['nh_neihu','內湖','Neihu',BR,BR2,'BR19'],
+    ['nh_dahu','大湖公園','Dahu Park',BR,BR2,'BR20'],
+    ['nh_huzhou','葫洲','Huzhou',BR,BR2,'BR21'],
+    ['br_daan','大安','Daan',BR,BR2,'BR09','R05',RD],
+    ['br_zxfx','忠孝復興','Zhongxiao Fuxing',BR,BR2,'BR10','BL15',BL],
+    ['br_njfx','南京復興','Nanjing Fuxing',BR,BR2,'BR11','G16',GR],
+    ['br_zsgz','中山國中','Zhongshan Jr. High',BR,BR2,'BR12'],
+    ['nh_kj','科技大樓','Technology Bldg.',BR,BR2,'BR08'],
+    ['nh_lzl','六張犁','Liuzhangli',BR,BR2,'BR07'],
+    ['nh_lg','麟光','Linguang',BR,BR2,'BR06'],
+    ['rd_yuan','圓山','Yuanshan',RD,RD2,'R14'],
+    ['rd_jian','劍潭','Jiantan',RD,RD2,'R15'],
+    ['rd_shil','士林','Shilin',RD,RD2,'R16'],
+    ['rd_zhi','芝山','Zhishan',RD,RD2,'R17'],
+    ['rd_ming','明德','Mingde',RD,RD2,'R18'],
+    ['rd_ship','石牌','Shipai',RD,RD2,'R19'],
+    ['rd_qili','唭哩岸','Qilian',RD,RD2,'R20'],
+    ['rd_qiyan','奇岩','Qiyan',RD,RD2,'R21'],
+    ['rd_beit','北投','Beitou',RD,RD2,'R22'],
+    ['rd_fux','復興崗','Fuxinggang',RD,RD2,'R23'],
+    ['ex_101','台北101/世貿','Taipei 101 / WTC',RD,RD2,'R03',null,null,'4'],
+    ['ex_cityhall','市政府','Taipei City Hall',BL,'#4da6e8','BL18',null,null,'2'],
+    ['ex_xiangshan','象山','Xiangshan',RD,RD2,'R02',null,null,'2'],
+  ];
+  const otherItems=[
     ['nh_tech','內湖科技園區','NEIHU TECHNOLOGY PARK','#162836','#eef8fc','#3ec6d8'],
     ['nh_bihu','碧湖公園','BIHU PARK','#224b39','#fff0cc','#c8a962'],
     ['nh_dahupk','大湖公園','DAHU PARK','#224b39','#fff0cc','#c8a962'],
@@ -1122,19 +1685,85 @@ function nhInitTex(){
     ['nh_citylink','CITYLINK 內湖店','NEIHU STATION','#262320','#ebd197','#c8a45c'],
     ['nh_media','內科媒體總部','BROADCAST CENTER','#152236','#ffffff','#49b6ff'],
   ];
-  const W=1024,H=1920,CW=512,CH=128,cv=mkC(W,H),g=cv.getContext('2d');
-  g.fillStyle='#333';g.fillRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';
+  const W=2048,H=1280,CW=512,CH=128,COLS=4,cv=mkC(W,H),g=cv.getContext('2d');
+  g.fillStyle='#24282c';g.fillRect(0,0,W,H);g.textBaseline='middle';
   NHTX.R={};NHTX.g=new GB({position:3,normal:3,aU:3});
-  items.forEach(([k,t,sub,bg,fg,ac],idx)=>{
-    const x=(idx%2)*CW,y=(idx>>1)*CH;
+  let idx=0;
+  const reg=(k,ar=4)=>{const c=idx%COLS,r=idx/COLS|0,x=c*CW,y=r*CH;NHTX.R[k]=[(x+4)/W,(y+4)/H,(x+CW-4)/W,(y+CH-4)/H,ar];idx++;return[x,y]};
+  // 1. 臺北捷運高解析站名招牌（含圓角站號徽章、轉乘雙徽章、出口黃牌）
+  for(const[k,zh,en,col,ac,c1,c2,col2,ex]of mrtItems){
+    const[x,y]=reg(k,4);
+    g.fillStyle='#1f2429';g.fillRect(x+2,y+2,CW-4,CH-4);
+    g.fillStyle=col;g.fillRect(x+2,y+CH-14,CW-4,12);
+    g.fillStyle=ac;g.fillRect(x+2,y+2,CW-4,6);
+    g.strokeStyle='rgba(255,255,255,0.18)';g.lineWidth=3;g.strokeRect(x+6,y+6,CW-12,CH-12);
+    // 左側車站編號徽章
+    let tx0=x+22;
+    const badge=(code,bg,bx)=>{
+      g.fillStyle=bg;g.fillRect(bx,y+22,74,72);
+      g.strokeStyle='#ffffff';g.lineWidth=4;g.strokeRect(bx+2,y+24,70,68);
+      g.fillStyle='#ffffff';g.textAlign='center';g.font=`800 26px ${F_B}`;
+      g.fillText(code,bx+37,y+58);
+    };
+    badge(c1,col,tx0);tx0+=86;
+    if(c2){badge(c2,col2,tx0);tx0+=86}
+    // 右側出口黃色大標示（地下站用）
+    let tx1=x+CW-20;
+    if(ex){
+      g.fillStyle='#f2c41a';g.fillRect(x+CW-102,y+18,86,84);
+      g.fillStyle='#191c20';g.textAlign='center';g.font=`900 58px ${F_B}`;
+      g.fillText(ex,x+CW-59,y+64);
+      tx1=x+CW-114;
+    }
+    const cx=(tx0+tx1)/2,maxW=tx1-tx0-12;
+    g.textAlign='center';g.fillStyle='#ffffff';
+    let f=50;g.font=`800 ${f}px ${F_B}`;
+    while(g.measureText(zh).width>maxW&&f>24){f-=2;g.font=`800 ${f}px ${F_B}`}
+    g.fillText(zh,cx,y+48);
+    g.fillStyle='#d8e0e6';let fe=22;g.font=`700 ${fe}px ${F_B}`;
+    while(g.measureText(en).width>maxW&&fe>14){fe-=1;g.font=`700 ${fe}px ${F_B}`}
+    g.fillText(en,cx,y+90);
+  }
+  // 2. 臺北捷運標誌（入口立柱與大廳用）
+  {
+    const[x,y]=reg('mrt_logo',1.15);
+    g.fillStyle='#163a70';g.fillRect(x+2,y+2,CW-4,CH-4);
+    g.fillStyle='#1ea57a';g.fillRect(x+2,y+CH-16,CW-4,14);
+    g.strokeStyle='#ffffff';g.lineWidth=6;g.strokeRect(x+14,y+12,CW-28,CH-34);
+    g.fillStyle='#36c2f0';g.fillRect(x+44,y+28,74,26);
+    g.fillStyle='#2ad192';g.fillRect(x+70,y+58,74,26);
+    g.fillStyle='#ffffff';g.textAlign='center';g.font=`900 44px ${F_B}`;
+    g.fillText('台北捷運',x+318,y+48);
+    g.font=`700 22px ${F_B}`;g.fillStyle='#cde6ff';
+    g.fillText('METRO TAIPEI',x+318,y+86);
+  }
+  // 3. 列車到站資訊顯示器（PIDS：淡水信義線／文湖線）
+  for(const[k,t1,m1,t2,m2,lc]of[
+    ['pids_rd','往 淡水  Tamsui','2分','往 象山  Xiangshan','4分',RD],
+    ['pids_br','往 南港展覽館','1分','往 動物園  Taipei Zoo','3分',BR],
+  ]){
+    const[x,y]=reg(k,4);
+    g.fillStyle='#101418';g.fillRect(x+2,y+2,CW-4,CH-4);
+    g.fillStyle=lc;g.fillRect(x+2,y+2,16,CH-4);
+    g.strokeStyle='#3a424a';g.lineWidth=4;g.strokeRect(x+4,y+4,CW-8,CH-8);
+    g.fillStyle='#242c33';g.fillRect(x+26,y+63,CW-42,2);
+    g.textAlign='left';g.font=`800 32px ${F_B}`;
+    g.fillStyle='#72f296';g.fillText(t1,x+34,y+36);
+    g.fillStyle='#ffbe42';g.fillText(t2,x+34,y+94);
+    g.textAlign='right';g.font=`900 34px ${F_B}`;
+    g.fillStyle='#ffda58';g.fillText(m1,x+CW-24,y+36);
+    g.fillStyle='#ffda58';g.fillText(m2,x+CW-24,y+94);
+  }
+  // 4. 內湖商圈與公園雙語看板（維持原有外觀）
+  for(const[k,t,sub,bg,fg,ac]of otherItems){
+    const[x,y]=reg(k,4);
     g.fillStyle=bg;g.fillRect(x+2,y+2,CW-4,CH-4);
     if(ac){g.fillStyle=ac;g.fillRect(x+2,y+CH-14,CW-4,10);g.strokeStyle=ac;g.lineWidth=4;g.strokeRect(x+6,y+6,CW-12,CH-12)}
-    g.fillStyle=fg;let f=52;g.font=`800 ${f}px ${F_B}`;
+    g.textAlign='center';g.fillStyle=fg;let f=52;g.font=`800 ${f}px ${F_B}`;
     while(g.measureText(t).width>CW-44&&f>22){f-=2;g.font=`800 ${f}px ${F_B}`}
     g.fillText(t,x+CW/2,y+CH*(sub?.42:.5));
     if(sub){g.font=`700 22px ${F_B}`;g.fillStyle=k==='nh_costco'?'#005daa':k==='nh_carrefour'?'#e31837':fg;g.fillText(sub,x+CW/2,y+CH*.78)}
-    NHTX.R[k]=[(x+4)/W,(y+4)/H,(x+CW-4)/W,(y+CH-4)/H,4];
-  });
+  }
   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=GL.aniso;tex.needsUpdate=true;TX.nhT=tex;return tex;
 }
 function nhText(b,k,x,y,z,w,ry=0,em=0,h){
@@ -1154,8 +1783,8 @@ const NHA={sts:[
     ['nh_neihu',2721.7,-2641.1,0],
     ['nh_dahu',3167.1,-2638.1,1],
     ['nh_huzhou',3575.6,-1987,0],
-],raw:[[238.0, -2618.0], [239.0, -2630.0], [240.0, -2641.9], [241.2, -2653.8], [242.7, -2665.7], [244.7, -2677.4], [247.4, -2689.0], [250.6, -2700.5], [254.4, -2711.8], [258.6, -2723.0], [263.3, -2734.0], [268.4, -2744.8], [273.9, -2755.4], [279.8, -2765.8], [286.1, -2775.9], [292.9, -2785.6], [300.4, -2794.9], [308.4, -2803.6], [317.0, -2811.7], [326.1, -2819.1], [335.8, -2825.5], [346.2, -2830.7], [357.1, -2834.7], [368.4, -2837.3], [380.0, -2838.6], [391.7, -2838.7], [403.4, -2837.7], [415.2, -2836.1], [427.0, -2834.2], [438.8, -2832.1], [450.6, -2830.0], [462.5, -2827.9], [474.3, -2825.8], [486.1, -2823.7], [497.9, -2821.6], [509.7, -2819.5], [521.5, -2817.4], [533.3, -2815.3], [545.1, -2813.2], [557.0, -2811.1], [568.8, -2809.0], [580.6, -2806.9], [592.4, -2804.8], [604.2, -2802.7], [616.0, -2800.6], [627.8, -2798.5], [639.7, -2796.4], [651.5, -2794.3], [663.3, -2792.1], [675.1, -2790.0], [686.9, -2787.7], [698.6, -2785.2], [710.3, -2782.5], [721.9, -2779.4], [733.4, -2776.1], [744.8, -2772.5], [756.2, -2768.8], [767.6, -2765.0], [779.0, -2761.2], [790.3, -2757.3], [801.7, -2753.4], [813.0, -2749.5], [824.4, -2745.6], [835.7, -2741.8], [847.1, -2737.9], [858.5, -2734.0], [869.8, -2730.1], [881.2, -2726.3], [892.5, -2722.4], [903.9, -2718.5], [915.3, -2714.7], [926.6, -2710.8], [938.0, -2706.9], [949.3, -2703.0], [960.7, -2699.1], [972.0, -2695.3], [983.4, -2691.4], [994.8, -2687.6], [1006.2, -2683.9], [1017.6, -2680.3], [1029.2, -2677.1], [1040.8, -2674.1], [1052.5, -2671.5], [1064.2, -2669.2], [1076.1, -2667.3], [1087.9, -2665.6], [1099.8, -2664.2], [1111.8, -2662.8], [1123.7, -2661.6], [1135.6, -2660.4], [1147.6, -2659.2], [1159.5, -2658.0], [1171.5, -2656.8], [1183.4, -2655.6], [1195.3, -2654.4], [1207.3, -2653.2], [1219.2, -2652.0], [1231.1, -2650.6], [1243.0, -2649.1], [1254.9, -2647.4], [1266.7, -2645.4], [1278.4, -2643.0], [1290.1, -2640.4], [1301.8, -2637.4], [1313.3, -2634.3], [1324.9, -2631.0], [1336.4, -2627.7], [1347.9, -2624.4], [1359.5, -2621.0], [1371.0, -2617.7], [1382.5, -2614.3], [1394.0, -2611.0], [1405.5, -2607.6], [1417.1, -2604.3], [1428.6, -2600.9], [1440.1, -2597.6], [1451.6, -2594.2], [1463.2, -2590.9], [1474.7, -2587.5], [1486.2, -2584.2], [1497.7, -2580.8], [1509.3, -2577.5], [1520.8, -2574.2], [1532.3, -2570.8], [1543.8, -2567.4], [1555.4, -2564.1], [1566.9, -2560.7], [1578.4, -2557.3], [1589.8, -2553.7], [1601.2, -2550.1], [1612.6, -2546.1], [1623.8, -2541.9], [1634.9, -2537.4], [1645.9, -2532.6], [1656.8, -2527.6], [1667.6, -2522.5], [1678.5, -2517.4], [1689.3, -2512.2], [1700.1, -2507.0], [1710.9, -2501.8], [1721.7, -2496.6], [1732.6, -2491.4], [1743.4, -2486.2], [1754.3, -2481.2], [1765.2, -2476.2], [1776.2, -2471.4], [1787.3, -2466.9], [1798.5, -2462.6], [1809.8, -2458.7], [1821.2, -2455.1], [1832.8, -2452.0], [1844.4, -2449.2], [1856.2, -2446.9], [1868.0, -2444.9], [1879.8, -2443.3], [1891.5, -2441.9], [1903.1, -2440.1], [1914.5, -2437.7], [1925.6, -2434.3], [1936.5, -2430.1], [1947.3, -2425.4], [1958.2, -2420.9], [1969.4, -2417.1], [1980.9, -2414.2], [1992.6, -2412.0], [2004.4, -2410.3], [2016.3, -2408.8], [2028.2, -2407.3], [2040.1, -2405.9], [2052.0, -2404.5], [2064.0, -2403.1], [2075.9, -2401.7], [2087.8, -2400.3], [2099.7, -2398.9], [2111.6, -2397.5], [2123.5, -2396.1], [2135.5, -2394.6], [2147.4, -2393.2], [2159.3, -2391.8], [2171.2, -2390.4], [2183.1, -2389.0], [2195.0, -2387.6], [2207.0, -2386.2], [2218.9, -2384.7], [2230.8, -2383.3], [2242.7, -2381.9], [2254.6, -2380.5], [2266.5, -2379.1], [2278.5, -2377.7], [2290.4, -2376.4], [2302.3, -2375.1], [2314.3, -2373.9], [2326.2, -2372.9], [2338.2, -2372.1], [2350.2, -2371.5], [2362.1, -2371.1], [2374.1, -2371.0], [2386.1, -2371.0], [2398.1, -2371.2], [2410.1, -2371.6], [2422.1, -2372.2], [2434.1, -2372.9], [2446.0, -2373.9], [2458.0, -2375.0], [2469.9, -2376.2], [2481.8, -2377.3], [2493.5, -2378.7], [2504.8, -2380.5], [2515.1, -2383.3], [2523.7, -2387.9], [2530.3, -2394.7], [2535.3, -2403.5], [2539.6, -2413.6], [2544.0, -2424.3], [2549.0, -2434.9], [2554.9, -2445.2], [2561.5, -2455.1], [2568.7, -2464.5], [2576.5, -2473.6], [2584.6, -2482.4], [2592.9, -2491.0], [2601.5, -2499.4], [2610.1, -2507.7], [2618.9, -2516.0], [2627.6, -2524.2], [2636.4, -2532.4], [2645.2, -2540.6], [2653.9, -2548.8], [2662.7, -2556.9], [2671.5, -2565.1], [2680.4, -2573.1], [2689.4, -2581.0], [2698.6, -2588.8], [2707.9, -2596.3], [2717.4, -2603.6], [2727.2, -2610.5], [2737.2, -2617.1], [2747.4, -2623.3], [2757.9, -2629.1], [2768.6, -2634.6], [2779.4, -2639.7], [2790.4, -2644.5], [2801.5, -2648.9], [2812.8, -2652.8], [2824.2, -2656.3], [2835.8, -2659.3], [2847.5, -2661.9], [2859.2, -2664.1], [2871.1, -2665.8], [2883.0, -2667.2], [2894.9, -2668.1], [2906.9, -2668.7], [2918.9, -2668.9], [2930.9, -2668.8], [2942.9, -2668.5], [2954.8, -2668.0], [2966.8, -2667.3], [2978.8, -2666.7], [2990.8, -2665.9], [3002.8, -2665.2], [3014.7, -2664.5], [3026.7, -2663.7], [3038.7, -2662.9], [3050.6, -2662.0], [3062.6, -2660.9], [3074.5, -2659.5], [3086.4, -2657.9], [3098.2, -2655.8], [3109.9, -2653.4], [3121.5, -2650.6], [3133.1, -2647.4], [3144.5, -2643.8], [3155.8, -2639.8], [3167.0, -2635.6], [3178.1, -2631.0], [3189.1, -2626.2], [3200.0, -2621.2], [3210.9, -2616.2], [3221.7, -2611.1], [3232.6, -2606.0], [3243.5, -2600.9], [3254.3, -2595.8], [3265.2, -2590.7], [3276.1, -2585.6], [3286.9, -2580.5], [3297.8, -2575.4], [3308.6, -2570.3], [3319.5, -2565.2], [3330.3, -2560.1], [3341.2, -2555.0], [3352.0, -2549.8], [3362.9, -2544.6], [3373.6, -2539.3], [3384.3, -2533.8], [3394.7, -2528.0], [3404.9, -2521.8], [3414.8, -2515.0], [3424.3, -2507.8], [3433.4, -2500.1], [3442.2, -2492.0], [3450.5, -2483.4], [3458.5, -2474.5], [3466.1, -2465.3], [3473.3, -2455.7], [3480.1, -2445.8], [3486.3, -2435.7], [3492.1, -2425.2], [3497.5, -2414.5], [3502.4, -2403.6], [3507.0, -2392.5], [3511.3, -2381.4], [3515.5, -2370.1], [3519.7, -2358.9], [3523.7, -2347.6], [3527.7, -2336.3], [3531.5, -2324.9], [3535.1, -2313.4], [3538.3, -2301.9], [3541.2, -2290.3], [3543.8, -2278.6], [3545.9, -2266.8], [3547.8, -2255.0], [3549.3, -2243.1], [3550.7, -2231.2], [3551.9, -2219.2], [3552.8, -2207.3], [3553.3, -2195.3], [3553.4, -2183.4], [3552.7, -2171.5], [3551.3, -2159.7], [3549.0, -2148.0], [3545.8, -2136.6], [3541.7, -2125.4], [3536.9, -2114.6], [3531.3, -2104.0], [3525.2, -2093.8], [3518.6, -2083.8], [3511.8, -2073.9], [3505.1, -2064.3], [3499.0, -2054.8], [3494.4, -2045.6], [3492.5, -2037.2], [3494.3, -2029.6], [3499.7, -2023.0], [3507.9, -2017.0], [3517.7, -2011.3], [3528.1, -2005.8], [3538.7, -2000.3], [3549.3, -1994.7], [3559.9, -1989.2], [3570.6, -1983.5], [3581.2, -1977.9], [3591.8, -1972.3], [3602.4, -1966.7], [3613.0, -1961.1], [3623.6, -1955.4], [3634.2, -1949.8], [3644.7, -1944.2], [3655.3, -1938.4], [3665.8, -1932.6], [3676.1, -1926.6], [3686.3, -1920.3], [3696.3, -1913.7], [3706.1, -1906.8], [3715.7, -1899.6], [3725.1, -1892.2], [3734.4, -1884.6], [3743.5, -1876.8], [3752.6, -1868.9], [3761.6, -1861.0], [3770.6, -1853.1], [3779.5, -1845.1], [3788.3, -1836.9], [3796.9, -1828.5], [3805.1, -1819.9], [3813.1, -1810.9], [3820.6, -1801.6], [3827.8, -1792.1], [3834.6, -1782.2], [3840.9, -1772.1], [3846.8, -1761.7], [3852.2, -1751.0], [3857.1, -1740.1], [3861.8, -1729.1]],y:[[0,.4],[14,.4],[215,11.2]],p0:1,st:"#a8a297",nt:6,cam:c=>c.x<65.5||c.z>-1049.1};
-const NHB={sts:[["nh_kj", -76.1, 985.0, 0], ["nh_lzl", 504.6, 1241.2, 0], ["nh_lg", 649.1, 1407.1, 0]],raw:[[-73.4, 905.0], [-73.8, 917.0], [-74.2, 929.0], [-74.6, 941.0], [-75.0, 953.0], [-75.4, 965.0], [-75.8, 977.0], [-76.2, 989.0], [-76.6, 1000.9], [-77.1, 1012.9], [-77.5, 1024.9], [-77.8, 1036.9], [-78.1, 1048.8], [-78.1, 1060.4], [-77.3, 1071.4], [-74.9, 1080.8], [-70.2, 1088.1], [-62.9, 1093.0], [-53.3, 1095.9], [-42.4, 1097.5], [-30.7, 1098.6], [-18.9, 1099.5], [-6.9, 1100.4], [5.1, 1101.3], [17.0, 1102.1], [29.0, 1103.0], [41.0, 1103.9], [52.9, 1104.8], [64.9, 1105.7], [76.9, 1106.5], [88.8, 1107.4], [100.8, 1108.3], [112.8, 1109.2], [124.7, 1110.1], [136.7, 1110.9], [148.7, 1111.8], [160.6, 1112.7], [172.6, 1113.6], [184.6, 1114.4], [196.5, 1115.3], [208.5, 1116.2], [220.5, 1117.1], [232.4, 1118.0], [244.4, 1118.9], [256.4, 1119.8], [268.3, 1121.0], [280.2, 1122.4], [292.1, 1124.1], [303.9, 1126.1], [315.7, 1128.4], [327.4, 1131.0], [339.0, 1134.2], [350.4, 1137.8], [361.8, 1141.6], [372.9, 1146.2], [383.7, 1151.2], [394.6, 1156.3], [405.4, 1161.6], [415.9, 1167.3], [426.2, 1173.5], [436.1, 1180.2], [445.9, 1187.2], [455.5, 1194.4], [464.7, 1202.1], [473.7, 1210.0], [482.5, 1218.2], [490.9, 1226.7], [499.2, 1235.4], [507.3, 1244.2], [515.3, 1253.2], [523.2, 1262.2], [531.0, 1271.3], [538.9, 1280.4], [546.8, 1289.4], [554.6, 1298.5], [562.5, 1307.5], [570.4, 1316.6], [578.3, 1325.6], [586.2, 1334.7], [594.0, 1343.7], [601.9, 1352.8], [609.8, 1361.8], [617.7, 1370.9], [625.5, 1379.9], [633.4, 1389.0], [641.3, 1398.0], [649.1, 1407.1], [656.8, 1416.3], [664.4, 1425.6], [671.7, 1435.1], [678.5, 1444.9], [684.8, 1455.0], [690.3, 1465.5], [694.9, 1476.3], [698.7, 1487.6], [701.7, 1499.1], [703.8, 1510.7], [705.3, 1522.6], [706.2, 1534.5], [706.6, 1546.4], [706.4, 1558.4], [705.8, 1570.3], [704.6, 1582.2], [703.0, 1594.0], [701.0, 1605.8], [698.5, 1617.5], [695.7, 1629.2], [692.9, 1640.8]],y:[[0,10.6],[70,11.2]],p1:1,st:"#8dbfc6",nt:3,cam:c=>c.x<-900||c.x>1700||c.z<100||c.z>2600};
+],raw:[[238.0, -2618.0], [239.0, -2630.0], [240.0, -2641.9], [241.2, -2653.8], [242.7, -2665.7], [244.7, -2677.4], [247.4, -2689.0], [250.6, -2700.5], [254.4, -2711.8], [258.6, -2723.0], [263.3, -2734.0], [268.4, -2744.8], [273.9, -2755.4], [279.8, -2765.8], [286.1, -2775.9], [292.9, -2785.6], [300.4, -2794.9], [308.4, -2803.6], [317.0, -2811.7], [326.1, -2819.1], [335.8, -2825.5], [346.2, -2830.7], [357.1, -2834.7], [368.4, -2837.3], [380.0, -2838.6], [391.7, -2838.7], [403.4, -2837.7], [415.2, -2836.1], [427.0, -2834.2], [438.8, -2832.1], [450.6, -2830.0], [462.5, -2827.9], [474.3, -2825.8], [486.1, -2823.7], [497.9, -2821.6], [509.7, -2819.5], [521.5, -2817.4], [533.3, -2815.3], [545.1, -2813.2], [557.0, -2811.1], [568.8, -2809.0], [580.6, -2806.9], [592.4, -2804.8], [604.2, -2802.7], [616.0, -2800.6], [627.8, -2798.5], [639.7, -2796.4], [651.5, -2794.3], [663.3, -2792.1], [675.1, -2790.0], [686.9, -2787.7], [698.6, -2785.2], [710.3, -2782.5], [721.9, -2779.4], [733.4, -2776.1], [744.8, -2772.5], [756.2, -2768.8], [767.6, -2765.0], [779.0, -2761.2], [790.3, -2757.3], [801.7, -2753.4], [813.0, -2749.5], [824.4, -2745.6], [835.7, -2741.8], [847.1, -2737.9], [858.5, -2734.0], [869.8, -2730.1], [881.2, -2726.3], [892.5, -2722.4], [903.9, -2718.5], [915.3, -2714.7], [926.6, -2710.8], [938.0, -2706.9], [949.3, -2703.0], [960.7, -2699.1], [972.0, -2695.3], [983.4, -2691.4], [994.8, -2687.6], [1006.2, -2683.9], [1017.6, -2680.3], [1029.2, -2677.1], [1040.8, -2674.1], [1052.5, -2671.5], [1064.2, -2669.2], [1076.1, -2667.3], [1087.9, -2665.6], [1099.8, -2664.2], [1111.8, -2662.8], [1123.7, -2661.6], [1135.6, -2660.4], [1147.6, -2659.2], [1159.5, -2658.0], [1171.5, -2656.8], [1183.4, -2655.6], [1195.3, -2654.4], [1207.3, -2653.2], [1219.2, -2652.0], [1231.1, -2650.6], [1243.0, -2649.1], [1254.9, -2647.4], [1266.7, -2645.4], [1278.4, -2643.0], [1290.1, -2640.4], [1301.8, -2637.4], [1313.3, -2634.3], [1324.9, -2631.0], [1336.4, -2627.7], [1347.9, -2624.4], [1359.5, -2621.0], [1371.0, -2617.7], [1382.5, -2614.3], [1394.0, -2611.0], [1405.5, -2607.6], [1417.1, -2604.3], [1428.6, -2600.9], [1440.1, -2597.6], [1451.6, -2594.2], [1463.2, -2590.9], [1474.7, -2587.5], [1486.2, -2584.2], [1497.7, -2580.8], [1509.3, -2577.5], [1520.8, -2574.2], [1532.3, -2570.8], [1543.8, -2567.4], [1555.4, -2564.1], [1566.9, -2560.7], [1578.4, -2557.3], [1589.8, -2553.7], [1601.2, -2550.1], [1612.6, -2546.1], [1623.8, -2541.9], [1634.9, -2537.4], [1645.9, -2532.6], [1656.8, -2527.6], [1667.6, -2522.5], [1678.5, -2517.4], [1689.3, -2512.2], [1700.1, -2507.0], [1710.9, -2501.8], [1721.7, -2496.6], [1732.6, -2491.4], [1743.4, -2486.2], [1754.3, -2481.2], [1765.2, -2476.2], [1776.2, -2471.4], [1787.3, -2466.9], [1798.5, -2462.6], [1809.8, -2458.7], [1821.2, -2455.1], [1832.8, -2452.0], [1844.4, -2449.2], [1856.2, -2446.9], [1868.0, -2444.9], [1879.8, -2443.3], [1891.5, -2441.9], [1903.1, -2440.1], [1914.5, -2437.7], [1925.6, -2434.3], [1936.5, -2430.1], [1947.3, -2425.4], [1958.2, -2420.9], [1969.4, -2417.1], [1980.9, -2414.2], [1992.6, -2412.0], [2004.4, -2410.3], [2016.3, -2408.8], [2028.2, -2407.3], [2040.1, -2405.9], [2052.0, -2404.5], [2064.0, -2403.1], [2075.9, -2401.7], [2087.8, -2400.3], [2099.7, -2398.9], [2111.6, -2397.5], [2123.5, -2396.1], [2135.5, -2394.6], [2147.4, -2393.2], [2159.3, -2391.8], [2171.2, -2390.4], [2183.1, -2389.0], [2195.0, -2387.6], [2207.0, -2386.2], [2218.9, -2384.7], [2230.8, -2383.3], [2242.7, -2381.9], [2254.6, -2380.5], [2266.5, -2379.1], [2278.5, -2377.7], [2290.4, -2376.4], [2302.3, -2375.1], [2314.3, -2373.9], [2326.2, -2372.9], [2338.2, -2372.1], [2350.2, -2371.5], [2362.1, -2371.1], [2374.1, -2371.0], [2386.1, -2371.0], [2398.1, -2371.2], [2410.1, -2371.6], [2422.1, -2372.2], [2434.1, -2372.9], [2446.0, -2373.9], [2458.0, -2375.0], [2469.9, -2376.2], [2481.8, -2377.3], [2493.5, -2378.7], [2504.8, -2380.5], [2515.1, -2383.3], [2523.7, -2387.9], [2530.3, -2394.7], [2535.3, -2403.5], [2539.6, -2413.6], [2544.0, -2424.3], [2549.0, -2434.9], [2554.9, -2445.2], [2561.5, -2455.1], [2568.7, -2464.5], [2576.5, -2473.6], [2584.6, -2482.4], [2592.9, -2491.0], [2601.5, -2499.4], [2610.1, -2507.7], [2618.9, -2516.0], [2627.6, -2524.2], [2636.4, -2532.4], [2645.2, -2540.6], [2653.9, -2548.8], [2662.7, -2556.9], [2671.5, -2565.1], [2680.4, -2573.1], [2689.4, -2581.0], [2698.6, -2588.8], [2707.9, -2596.3], [2717.4, -2603.6], [2727.2, -2610.5], [2737.2, -2617.1], [2747.4, -2623.3], [2757.9, -2629.1], [2768.6, -2634.6], [2779.4, -2639.7], [2790.4, -2644.5], [2801.5, -2648.9], [2812.8, -2652.8], [2824.2, -2656.3], [2835.8, -2659.3], [2847.5, -2661.9], [2859.2, -2664.1], [2871.1, -2665.8], [2883.0, -2667.2], [2894.9, -2668.1], [2906.9, -2668.7], [2918.9, -2668.9], [2930.9, -2668.8], [2942.9, -2668.5], [2954.8, -2668.0], [2966.8, -2667.3], [2978.8, -2666.7], [2990.8, -2665.9], [3002.8, -2665.2], [3014.7, -2664.5], [3026.7, -2663.7], [3038.7, -2662.9], [3050.6, -2662.0], [3062.6, -2660.9], [3074.5, -2659.5], [3086.4, -2657.9], [3098.2, -2655.8], [3109.9, -2653.4], [3121.5, -2650.6], [3133.1, -2647.4], [3144.5, -2643.8], [3155.8, -2639.8], [3167.0, -2635.6], [3178.1, -2631.0], [3189.1, -2626.2], [3200.0, -2621.2], [3210.9, -2616.2], [3221.7, -2611.1], [3232.6, -2606.0], [3243.5, -2600.9], [3254.3, -2595.8], [3265.2, -2590.7], [3276.1, -2585.6], [3286.9, -2580.5], [3297.8, -2575.4], [3308.6, -2570.3], [3319.5, -2565.2], [3330.3, -2560.1], [3341.2, -2555.0], [3352.0, -2549.8], [3362.9, -2544.6], [3373.6, -2539.3], [3384.3, -2533.8], [3394.7, -2528.0], [3404.9, -2521.8], [3414.8, -2515.0], [3424.3, -2507.8], [3433.4, -2500.1], [3442.2, -2492.0], [3450.5, -2483.4], [3458.5, -2474.5], [3466.1, -2465.3], [3473.3, -2455.7], [3480.1, -2445.8], [3486.3, -2435.7], [3492.1, -2425.2], [3497.5, -2414.5], [3502.4, -2403.6], [3507.0, -2392.5], [3511.3, -2381.4], [3515.5, -2370.1], [3519.7, -2358.9], [3523.7, -2347.6], [3527.7, -2336.3], [3531.5, -2324.9], [3535.1, -2313.4], [3538.3, -2301.9], [3541.2, -2290.3], [3543.8, -2278.6], [3545.9, -2266.8], [3547.8, -2255.0], [3549.3, -2243.1], [3550.7, -2231.2], [3551.9, -2219.2], [3552.8, -2207.3], [3553.3, -2195.3], [3553.4, -2183.4], [3552.7, -2171.5], [3551.3, -2159.7], [3549.0, -2148.0], [3545.8, -2136.6], [3541.7, -2125.4], [3536.9, -2114.6], [3531.3, -2104.0], [3525.2, -2093.8], [3518.6, -2083.8], [3511.8, -2073.9], [3505.1, -2064.3], [3499.0, -2054.8], [3494.4, -2045.6], [3492.5, -2037.2], [3494.3, -2029.6], [3499.7, -2023.0], [3507.9, -2017.0], [3517.7, -2011.3], [3528.1, -2005.8], [3538.7, -2000.3], [3549.3, -1994.7], [3559.9, -1989.2], [3570.6, -1983.5], [3581.2, -1977.9], [3591.8, -1972.3], [3602.4, -1966.7], [3613.0, -1961.1], [3623.6, -1955.4], [3634.2, -1949.8], [3644.7, -1944.2], [3655.3, -1938.4], [3665.8, -1932.6], [3676.1, -1926.6], [3686.3, -1920.3], [3696.3, -1913.7], [3706.1, -1906.8], [3715.7, -1899.6], [3725.1, -1892.2], [3734.4, -1884.6], [3743.5, -1876.8], [3752.6, -1868.9], [3761.6, -1861.0], [3770.6, -1853.1], [3779.5, -1845.1], [3788.3, -1836.9], [3796.9, -1828.5], [3805.1, -1819.9], [3813.1, -1810.9], [3820.6, -1801.6], [3827.8, -1792.1], [3834.6, -1782.2], [3840.9, -1772.1], [3846.8, -1761.7], [3852.2, -1751.0], [3857.1, -1740.1], [3861.8, -1729.1]],y:[[0,.4],[14,.4],[215,11.2]],p0:1,st:"#d4d9dc",modern:1,nt:6,cam:c=>c.x<65.5||c.z>-1049.1};
+const NHB={sts:[["nh_kj", -76.1, 985.0, 0], ["nh_lzl", 504.6, 1241.2, 0], ["nh_lg", 649.1, 1407.1, 0]],raw:[[-73.4, 905.0], [-73.8, 917.0], [-74.2, 929.0], [-74.6, 941.0], [-75.0, 953.0], [-75.4, 965.0], [-75.8, 977.0], [-76.2, 989.0], [-76.6, 1000.9], [-77.1, 1012.9], [-77.5, 1024.9], [-77.8, 1036.9], [-78.1, 1048.8], [-78.1, 1060.4], [-77.3, 1071.4], [-74.9, 1080.8], [-70.2, 1088.1], [-62.9, 1093.0], [-53.3, 1095.9], [-42.4, 1097.5], [-30.7, 1098.6], [-18.9, 1099.5], [-6.9, 1100.4], [5.1, 1101.3], [17.0, 1102.1], [29.0, 1103.0], [41.0, 1103.9], [52.9, 1104.8], [64.9, 1105.7], [76.9, 1106.5], [88.8, 1107.4], [100.8, 1108.3], [112.8, 1109.2], [124.7, 1110.1], [136.7, 1110.9], [148.7, 1111.8], [160.6, 1112.7], [172.6, 1113.6], [184.6, 1114.4], [196.5, 1115.3], [208.5, 1116.2], [220.5, 1117.1], [232.4, 1118.0], [244.4, 1118.9], [256.4, 1119.8], [268.3, 1121.0], [280.2, 1122.4], [292.1, 1124.1], [303.9, 1126.1], [315.7, 1128.4], [327.4, 1131.0], [339.0, 1134.2], [350.4, 1137.8], [361.8, 1141.6], [372.9, 1146.2], [383.7, 1151.2], [394.6, 1156.3], [405.4, 1161.6], [415.9, 1167.3], [426.2, 1173.5], [436.1, 1180.2], [445.9, 1187.2], [455.5, 1194.4], [464.7, 1202.1], [473.7, 1210.0], [482.5, 1218.2], [490.9, 1226.7], [499.2, 1235.4], [507.3, 1244.2], [515.3, 1253.2], [523.2, 1262.2], [531.0, 1271.3], [538.9, 1280.4], [546.8, 1289.4], [554.6, 1298.5], [562.5, 1307.5], [570.4, 1316.6], [578.3, 1325.6], [586.2, 1334.7], [594.0, 1343.7], [601.9, 1352.8], [609.8, 1361.8], [617.7, 1370.9], [625.5, 1379.9], [633.4, 1389.0], [641.3, 1398.0], [649.1, 1407.1], [656.8, 1416.3], [664.4, 1425.6], [671.7, 1435.1], [678.5, 1444.9], [684.8, 1455.0], [690.3, 1465.5], [694.9, 1476.3], [698.7, 1487.6], [701.7, 1499.1], [703.8, 1510.7], [705.3, 1522.6], [706.2, 1534.5], [706.6, 1546.4], [706.4, 1558.4], [705.8, 1570.3], [704.6, 1582.2], [703.0, 1594.0], [701.0, 1605.8], [698.5, 1617.5], [695.7, 1629.2], [692.9, 1640.8]],y:[[0,10.6],[70,11.2]],p1:1,st:"#c2bdb3",modern:0,nt:3,cam:c=>c.x<-900||c.x>1700||c.z<100||c.z>2600};
 function lmNeihuMrt(){nhLine(NHA)}
 function lmMuzhaMrt(){nhLine(NHB)}
 function nhLine(C_){
@@ -1246,76 +1875,21 @@ function nhLine(C_){
     }
     b.done();
   }
-  // 3. 七座文湖線內湖高架車站（含大湖公園站標誌性白帆造型棚頂！）
+  // 3. 文湖線內湖／木柵高架車站（含大湖公園站標誌性白帆展翼玻璃鋼構頂）
+  nhEnsureTex();
   const STS=C_.sts;
   const SS=[];
   for(const[k,tx,tz,sail]of STS){
     const s0=nearS(tx,tz);SS.push(s0);
     const p=atS(s0),pa=atS(s0-18),pb=atS(s0+18),y=p[1],ry=Math.atan2(pb[0]-pa[0],pb[2]-pa[2]);
-    const LL=sail?64:54,b=new LB(p[0],p[2],ry,y);
-    OCC.put(OCC.rect(p[0],p[2],ry,-12.2,12.2,-LL/2-2,LL/2+2),y-6,y+(sail?15:10),'r');
-    // 穿堂層與月台層結構
-    b.c(C_.st,.8).t(2,1.6).box(0,-5.4,0,19.8,3.4,LL-8);
-    b.c('#6b7f84',.12).t(1,3).box(0,-4.6,0,20.0,1.8,LL-14);
-    for(const s of[-1,1]){
-      b.c('#b4b0a6',.8).t(2,1.2).box(s*7.2,-.1,0,5.5,1.15,LL);
-      b.c('#d9b21c',.6).t(0).box(s*4.75,1.05,0,.35,.03,LL);
-      b.c(sail?'#e6eaeb':'#c9ccca',.45).t(8,1.2).box(s*10.1,-1.8,0,.3,4.2,LL);
-      b.c('#5b7c86',.09).t(1,1.8).box(s*10.1,2.4,0,.16,sail?3.0:1.7,LL);
-      b.c('#7d5327',.5).t(0).box(s*10.28,1.3,0,.1,.72,LL);
-      b.c('#d3d7d5',.4);
-      for(let i=0;i<8;i++){const Z=-LL/2+3+i*(LL-6)/7;b.box(s*9.8,1.05,Z,.32,5.4,.32);b.box(s*6.0,1.05,Z,.26,5.5,.26)}
-      nhText(b,k,s*10.42,3.4,0,8.2,s*PI/2,1.25);
-      nhText(b,k,s*10.42,-3.6,-12,8.2,s*PI/2,1.25);
-      b.c('#8f9698',.4).t(8,1);
-      for(let i=0;i<4;i++)b.box(s*4.95,1.05,-19.5+i*13.0,.12,1.35,10.8);
-    }
-    if(sail){
-      // 大湖公園站：世界知名的潔白流線帆船／海鷗展翼挑高屋頂
-      const N=18,Z=LL/2+3;
-      const wing=(t,z)=>{
-        const u=Math.abs(t*2-1),arch=Math.sin(t*PI);
-        const swell=Math.cos(z/Z*PI*.5);
-        return[lerp(-13.8,13.8,t),6.2+5.8*arch*(.55+.45*swell)+2.8*(1-u)*(1-u)*swell];
-      };
-      const NZ=12;
-      for(let j=0;j<NZ;j++){
-        const z0=lerp(-Z,Z,j/NZ),z1=lerp(-Z,Z,(j+1)/NZ);
-        for(let i=0;i<N;i++){
-          const a0=wing(i/N,z0),c0=wing((i+1)/N,z0),a1=wing(i/N,z1),c1=wing((i+1)/N,z1);
-          b.c('#eef2f2',.35).t(8,1.4).quad([a0[0],a0[1],z0],[c0[0],c0[1],z0],[c1[0],c1[1],z1],[a1[0],a1[1],z1]);
-          b.c('#dfe5e6',.55).t(0).quad([c0[0],c0[1]-.32,z0],[a0[0],a0[1]-.32,z0],[a1[0],a1[1]-.32,z1],[c1[0],c1[1]-.32,z1]);
-        }
-      }
-      // 帆翼白色拱肋鋼架與夜間暖白光帶
-      b.c('#d8dfe0',.32).t(8);
-      for(let j=0;j<=6;j++){
-        const z=lerp(-Z+4,Z-4,j/6),rib=[];
-        for(let i=0;i<=N;i++){const q=wing(i/N,z);rib.push([q[0],q[1]+.18,z])}
-        b.tube(rib,.24,8);
-      }
-      b.c('#fff3d4').t(7,2.4);
-      for(const s of[-1,1])b.box(s*7.2,7.4,0,.28,.12,LL-4);
-      b.c('#d6f0ff').t(7,1.8).box(0,13.6,0,.35,.16,LL*.55);
-    }else{
-      const N=12,f=t=>[lerp(-11.4,11.4,t),6.5+2.5*Math.sin(t*PI)],Z=LL/2+2;
-      for(let i=0;i<N;i++){
-        const a=f(i/N),c=f((i+1)/N);
-        b.c('#c6cac8',.35).t(8,1.1).quad([a[0],a[1],Z],[c[0],c[1],Z],[c[0],c[1],-Z],[a[0],a[1],-Z]);
-        b.c('#e9ebe9',.6).t(0).quad([c[0],c[1]-.3,Z],[a[0],a[1]-.3,Z],[a[0],a[1]-.3,-Z],[c[0],c[1]-.3,-Z]);
-      }
-      b.c('#fff4dc').t(7,2.2);for(const s of[-1,1])b.box(s*7.2,6.6,0,.24,.1,LL-6);
-    }
-    b.c('#fff0d4').t(7,.9).box(0,-5.48,0,14,.06,LL-16);
-    b.done();
+    const LL=sail?68:56,b=new LB(p[0],p[2],ry,y);
+    OCC.put(OCC.rect(p[0],p[2],ry,-12.2,12.2,-LL/2-2,LL/2+2),y-6,y+(sail?16.5:10.5),'r');
+    mrtBrStation(b,k,{LL,hub:0,modern:!!C_.modern,sail:!!sail,stCol:C_.st,conBot:-5.4});
+    b.done(1100);
   }
   SS.sort((a,b)=>a-b);
-  // 4. 內湖段文湖線動態列車（6 列 4 節編組往返行駛）
-  const tc=new LB(),sec=[[-1.25,.55],[1.25,.55],[1.28,2.4],[1.12,3.35],[.8,3.62],[-.8,3.62],[-1.12,3.35],[-1.28,2.4]],PZ=[[0,0,-6.8,-1,0],[0,0,6.8,-1,0]];
-  tc.c('#e8ebec',.3).t(0).sweep(PZ,sec,{cap:1});tc.c('#2a2e31',.7).box(0,.2,0,2.1,.4,12.6);tc.c('#1f5fa6',.35);
-  for(const s of[-1,1]){tc.box(s*1.27,1.15,0,.05,.32,13.5);tc.t(14,1.3);for(let i=0;i<4;i++)tc.box(s*1.262,1.75,-4.8+i*3.2,.05,1.05,2.3);tc.t(0)}
-  for(const s of[-1,1])tc.t(14,.8).box(0,1.7,s*6.8,1.9,1.2,.06).t(0);
-  const tg=tc.g.build(),NT=C_.nt,NC=4,im=new T.InstancedMesh(tg,lkMat(),NT*NC);
+  // 4. 內湖／木柵段文湖線動態列車（4 節編組往返行駛）
+  const tg=mrtBrTrain(),NT=C_.nt,NC=4,im=new T.InstancedMesh(tg,lkMat(),NT*NC);
   im.frustumCulled=false;im.castShadow=im.receiveShadow=true;GL.scene.add(im);
   const TR=Array.from({length:NT},(_,i)=>({s:lerp(SS[0],SS.at(-1),(i+.5)/NT),d:i%2?1:-1,v:0,w:0}));
   const _m=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(0,0,0,'YXZ'),one=V3(1,1,1);
@@ -1628,7 +2202,7 @@ function lmNeihuBridges(){
   }
 }
 function lmNeihu(){
-  const tex=nhInitTex();
+  const tex=nhEnsureTex();
   for(const f of[lmNeihuMrt,lmMuzhaMrt,lmRedLine,lmDahuPark,lmBihuPark,lmNeihuTech,lmNeihuRetail,lmNeihuBridges]){
     LMK.fn_=f.name;try{f()}catch(e){console.error('LMK '+f.name+' '+(e.stack||e))}
   }

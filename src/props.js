@@ -266,19 +266,161 @@ function buildProps(){clearStreet();
   const LH=[];for(const r of WD.rib){if(DECK2(r.t))for(let s=17;s<r.s.at(-1)-6;s+=36){let i=0;while(r.s[i+1]<s)i++;const p=r.p[i],n=r.nr[i];if(r.tn&&(r.tn[i]||r.tn[i+1])||p[1]-GND.terr(p[0],p[2])<2)continue;for(const sd of r.n==='建國高架道路'?[1]:[1,-1]){let o=sd*(Math.max(ribW(r,s),ribW(r,r.s[i]),ribW(r,r.s[i+1]))+.24);for(let t=0;t<4&&GND.rib(p[0]+n[0]*(o-sd*.18),p[2]+n[1]*(o-sd*.18),p[1]+1,1);t++)o+=sd*.1;const x=p[0]+n[0]*o,z=p[2]+n[1]*o,q=GND.rib(x,z,p[1]+2,1.6,r);if([q,GND.rib(x+n[0]*.36,z+n[1]*.36,p[1]+2,1.6,r),GND.rib(x-n[0]*.36,z-n[1]*.36,p[1]+2,1.6,r)].some(u=>u&&Math.abs(u.y-p[1])<3.5))continue;const up=GND.rib(p[0]+n[0]*sd*r.w*.5,p[2]+n[1]*sd*r.w*.5,p[1]+11,0,r);if(up&&up.y>p[1]+2)continue;const c=OCC.circ(x,z,.16);if(OCC.hit(c,p[1]+1.1,p[1]+8.4,'blpa')||p[1]<4.8&&onLane(x,z,.4))continue;let bad=0;for(const k of[-.55,0,.8,1.6,2.4,3.2]){const h=GND.rib(p[0]+n[0]*(o-sd*k),p[2]+n[1]*(o-sd*k),p[1]+10.5,.55,r);if(h&&h.y>p[1]+(k<=0?-4.2:.6)){bad=1;break}}{const h=GND.rib(p[0]+n[0]*(o-sd*.4),p[2]+n[1]*(o-sd*.4),p[1]+2,1,r);if(h&&Math.abs(h.y-p[1])<2)bad=1}for(const d of[-.7,.7]){const h=GND.rib(x+n[1]*d,z-n[0]*d,p[1]+10.5,.55,r);if(h&&h.y>p[1]+.6)bad=1}if(bad)continue;OCC.put(c,p[1]+1,p[1]+8.4,'p');(LH.m??=[]).push({x,y:p[1]+.93,z,a:-Math.atan2(-n[1]*sd,-n[0]*sd)});WD.lampL.push([p[0],p[2],4,p[1]]);break}}
     else if(r.t==='M')for(let s=20,k=0;s<r.s.at(-1);s+=38,k++){let i=0;while(r.s[i+1]<s)i++;const p=r.p[i],sd=k%2?1:-1,o=sd*(r.w+.7);const n=r.nr[i];L1.push({});L1.pop();LH.m??=[];const ml=mtLamp(r,s,sd),mo=ml?sd*(r.w+ml[0]):o;const lx=p[0]+n[0]*mo,lz=p[2]+n[1]*mo;if((M.nox||[]).some(q=>Math.hypot(q[0]-lx,q[1]-lz)<.8))continue;const ly=ml?ml[1]:p[1]-.1,lc=OCC.circ(lx,lz,.34);if(mcSpan(r,s)||GND.rib(lx,lz,p[1],3,r)||OCC.hit(lc,ly+.1,ly+7.5,'blrp')||onLane(lx,lz,.1))continue;OCC.put(lc,ly,ly+7.5,'p');LH.m.push({x:p[0]+n[0]*mo,y:ml?p[1]-p[1]+ml[1]:p[1]-.1,z:p[2]+n[1]*mo,a:-Math.atan2(-n[1]*sd,-n[0]*sd)});WD.lampL.push([p[0]+n[0]*(o-sd*2),p[2]+n[1]*(o-sd*2),4,p[1]])}}
   new Inst(lampG,propMat(),LH,{dist:Q.det*2.2,max:120,cast:1});new Inst(lamp1,propMat(),LH.m,{dist:Q.det*1.4,max:120,cast:1});
-  // 號誌
-  const S=[],names=M.names,nR=names.length>64?Math.ceil(names.length/4/16)*16:16,nm=mkC(1024,nR*64),ng=nm.getContext('2d');ng.textAlign='center';ng.textBaseline='middle';names.forEach((n,i)=>{const x=(i%4)*256,y=(i/4|0)*64;ng.fillStyle='#0c5b38';ng.fillRect(x,y,256,64);ng.strokeStyle='#fff';ng.lineWidth=3;ng.strokeRect(x+4,y+4,248,56);ng.fillStyle='#fff';let f=36;ng.font=`700 ${f}px ${F_B}`;while(ng.measureText(n).width>230){f-=2;ng.font=`700 ${f}px ${F_B}`}ng.fillText(n,x+128,y+34)});TX.names=new T.CanvasTexture(nm);TX.names.colorSpace=T.SRGBColorSpace;TX.names.anisotropy=GL.aniso;
+  // 號誌：升級中英雙語懸掛路名牌（含方位／編號大道副標）＋四燈／五燈箭頭號誌＋大型行車倒數顯示器＋懸臂附掛禁制／指示圓牌（8 款）
+  const names=M.names,nC=12,nR=Math.max(1,Math.ceil(names.length/nC)),cwN=340,chN=92,nm=mkC(nC*cwN,nR*chN),ng=nm.getContext('2d');
+  ng.textAlign='center';ng.textBaseline='middle';
+  names.forEach((n,i)=>{
+    const x=(i%nC)*cwN,y=(i/nC|0)*chN,en=romOf(n),av=typeof AVE!=='undefined'&&AVE[n]?AVE[n]:'';
+    ng.fillStyle='#0b5f3a';ng.fillRect(x,y,cwN,chN);
+    ng.strokeStyle='#f2f5f1';ng.lineWidth=4;ng.strokeRect(x+5,y+5,cwN-10,chN-10);
+    // 雙向方位箭頭（依路名判斷東西／南北向）
+    const isEW=/[東西]路|市民大道|仁愛路|信義路|南京|民生|民權|忠孝|和平|長安|長春|八德|愛國|辛亥|民族|桂林|西藏|永吉/.test(n);
+    const isNS=/[南北]路|松江|松仁|松智|建國|復興|敦化|光復|新生|承德|重慶|延平|中華|中山|基隆|羅斯福|堤頂|舊宗|成功|瑞光|文林/.test(n);
+    ng.fillStyle='#dceee3';ng.font=`700 13px ${F_B}`;
+    if(isEW){ng.fillText('◀ W',x+26,y+30);ng.fillText('E ▶',x+cwN-26,y+30)}
+    else if(isNS){ng.fillText('◀ N',x+26,y+30);ng.fillText('S ▶',x+cwN-26,y+30)}
+    // 上排中文路名
+    ng.fillStyle='#f6f8f5';let f=en?36:40;const maxW=(isEW||isNS)?cwN-92:cwN-28;
+    ng.font=`700 ${f}px ${F_B}`;while(ng.measureText(n).width>maxW&&f>18){f-=2;ng.font=`700 ${f}px ${F_B}`}
+    ng.fillText(n,x+cwN/2,y+(en?32:47));
+    // 下排英文譯名（若有編號大道則併列）
+    if(en){
+      const sub=av?en+'  ('+av.replace(/^.*◀ | ▶.*$/g,'')+')':en;
+      let ef=18;ng.font=`600 ${ef}px ${F_B}`;while(ng.measureText(sub).width>cwN-28&&ef>11){ef-=1;ng.font=`600 ${ef}px ${F_B}`}
+      ng.fillStyle='#e5efe8';ng.fillText(sub,x+cwN/2,y+68);
+    }
+  });
+  TX.names=new T.CanvasTexture(nm);TX.names.colorSpace=T.SRGBColorSpace;TX.names.anisotropy=GL.aniso;
+  // 懸臂附掛禁制／指示圓牌 8 款（2048×256，各 256×256；依台北街景實景繪製）：
+  // 1 禁止左轉、2 單行道(向右)、3 單行道(向左)、4 禁止進入、5 速限50、6 速限40、7 禁止迴轉、8 機慢車兩段左轉
+  const rgC=mkC(2048,256),rg=rgC.getContext('2d');rg.clearRect(0,0,2048,256);
+  const drawReg=(idx,fn)=>{rg.save();rg.translate(idx*256+128,128);fn(rg);rg.restore()};
+  const redRing=c=>{c.fillStyle='#f4f6f2';c.beginPath();c.arc(0,0,122,0,TAU);c.fill();c.strokeStyle='#c91e1a';c.lineWidth=22;c.beginPath();c.arc(0,0,104,0,TAU);c.stroke()};
+  const redSlash=c=>{c.strokeStyle='#c91e1a';c.lineWidth=19;c.beginPath();c.moveTo(-72,-72);c.lineTo(72,72);c.stroke()};
+  const blueDisc=c=>{c.fillStyle='#f4f6f2';c.beginPath();c.arc(0,0,122,0,TAU);c.fill();c.fillStyle='#0d54a8';c.beginPath();c.arc(0,0,113,0,TAU);c.fill()};
+  // 1 禁止左轉
+  drawReg(0,c=>{redRing(c);c.strokeStyle='#15171a';c.fillStyle='#15171a';c.lineWidth=20;c.lineCap='butt';c.lineJoin='round';
+    c.beginPath();c.moveTo(26,68);c.lineTo(26,-8);c.quadraticCurveTo(26,-34,0,-34);c.lineTo(-34,-34);c.stroke();
+    c.beginPath();c.moveTo(-64,-34);c.lineTo(-26,-62);c.lineTo(-26,-6);c.closePath();c.fill();redSlash(c)});
+  // 2 單行道（向右單行／遵行右轉）
+  drawReg(1,c=>{blueDisc(c);c.fillStyle='#f5f7f4';c.strokeStyle='#f5f7f4';c.lineWidth=24;c.lineCap='butt';
+    c.beginPath();c.moveTo(-76,-14);c.lineTo(30,-14);c.stroke();
+    c.beginPath();c.moveTo(82,-14);c.lineTo(22,-54);c.lineTo(22,26);c.closePath();c.fill();
+    c.textAlign='center';c.textBaseline='middle';c.font=`900 42px ${F_B}`;c.fillText('單行道',0,56)});
+  // 3 單行道（向左單行／遵行左轉）
+  drawReg(2,c=>{blueDisc(c);c.fillStyle='#f5f7f4';c.strokeStyle='#f5f7f4';c.lineWidth=24;c.lineCap='butt';
+    c.beginPath();c.moveTo(76,-14);c.lineTo(-30,-14);c.stroke();
+    c.beginPath();c.moveTo(-82,-14);c.lineTo(-22,-54);c.lineTo(-22,26);c.closePath();c.fill();
+    c.textAlign='center';c.textBaseline='middle';c.font=`900 42px ${F_B}`;c.fillText('單行道',0,56)});
+  // 4 禁止進入（單行道逆向禁入，紅底白橫槓）
+  drawReg(3,c=>{c.fillStyle='#f4f6f2';c.beginPath();c.arc(0,0,122,0,TAU);c.fill();c.fillStyle='#c91e1a';c.beginPath();c.arc(0,0,113,0,TAU);c.fill();
+    c.fillStyle='#f4f6f2';c.fillRect(-78,-22,156,44)});
+  // 5 速限 50 / 6 速限 40
+  drawReg(4,c=>{redRing(c);c.fillStyle='#15171a';c.textAlign='center';c.textBaseline='middle';c.font=`900 118px ${F_B}`;c.fillText('50',0,6)});
+  drawReg(5,c=>{redRing(c);c.fillStyle='#15171a';c.textAlign='center';c.textBaseline='middle';c.font=`900 118px ${F_B}`;c.fillText('40',0,6)});
+  // 7 禁止迴轉
+  drawReg(6,c=>{redRing(c);c.strokeStyle='#15171a';c.fillStyle='#15171a';c.lineWidth=18;c.lineCap='butt';
+    c.beginPath();c.moveTo(32,64);c.lineTo(32,-18);c.arc(0,-18,32,0,PI,true);c.lineTo(-32,20);c.stroke();
+    c.beginPath();c.moveTo(-32,54);c.lineTo(-56,16);c.lineTo(-8,16);c.closePath();c.fill();redSlash(c)});
+  // 8 機慢車兩段左轉（對照街景 J018 繪製：右側直上再左折大箭頭＋左下機車騎士剪影）
+  drawReg(7,c=>{blueDisc(c);c.strokeStyle='#f5f7f4';c.fillStyle='#f5f7f4';
+    // 右側上行折左兩段箭頭
+    c.lineWidth=18;c.lineCap='butt';c.lineJoin='round';
+    c.beginPath();c.moveTo(46,78);c.lineTo(46,-26);c.stroke();
+    c.beginPath();c.moveTo(46,-68);c.lineTo(22,-22);c.lineTo(70,-22);c.closePath();c.fill();
+    c.beginPath();c.moveTo(22,-54);c.lineTo(-32,-54);c.stroke();
+    c.beginPath();c.moveTo(-74,-54);c.lineTo(-28,-78);c.lineTo(-28,-30);c.closePath();c.fill();
+    // 左下機車＋騎士簡潔剪影
+    c.lineWidth=8;c.beginPath();c.arc(-52,48,16,0,TAU);c.arc(0,48,16,0,TAU);c.stroke();
+    c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(-52,48);c.lineTo(-36,16);c.lineTo(-6,18);c.lineTo(0,48);c.moveTo(-36,16);c.lineTo(-42,-4);c.stroke();
+    c.beginPath();c.arc(-14,-12,13,0,TAU);c.fill();
+    c.lineWidth=12;c.beginPath();c.moveTo(-14,2);c.lineTo(-8,26);c.lineTo(-24,38);c.moveTo(-14,6);c.lineTo(-34,10);c.stroke()});
+  TX.regSign=new T.CanvasTexture(rgC);TX.regSign.colorSpace=T.SRGBColorSpace;TX.regSign.anisotropy=GL.aniso;
+  // 依路口等級分為三燈(S3)、四燈附倒數(S4)、五燈附倒數(S5)
+  const S3=[],S4=[],S5=[];
   WD.sig=new Map();for(const[node,ei,side]of M.sig){const e=NAV.E.find(q=>q.i===ei);if(!e)continue;const atB=side!==0&&e.b===node?1:e.a===node?0:1;const q={},tr=(atB?e.tb:e.ta);NAV.at(e,atB?e.L-tr-1.2:tr+1.2,q);const d=atB?1:-1;const fx=q.tx*d,fz=q.tz*d;const ax=Math.abs(fx)>Math.abs(fz)?0:1;const rx=-fz,rz=fx;const o=e.w+.9;
-    const oth=NAV.adj[node].filter(k=>k.e!==e&&'ABCD'.includes(k.e.t)).sort((a,b)=>b.e.w-a.e.w)[0]||NAV.adj[node].find(k=>k.e!==e);const ni=Math.max(0,names.indexOf(oth?.e.n));WD.sig.set(node*2+ax,1);
+    const adjC=NAV.adj[node].filter(k=>k.e!==e&&'ABCD'.includes(k.e.t));
+    const oth=adjC.sort((a,b)=>b.e.w-a.e.w)[0]||NAV.adj[node].find(k=>k.e!==e);const ni=Math.max(0,names.indexOf(oth?.e.n));WD.sig.set(node*2+ax,1);
+    // 判讀橫向道路單行方向與路口車道轉向限制（避免「禁止左轉」與「左轉綠箭頭」矛盾）
+    const ndP=NAV.N[node];let canL=0,canR=0,owL=0,owR=0;
+    for(const k of adjC){const p=NAV.at(k.e,k.d>0?Math.min(k.e.L,6):Math.max(0,k.e.L-6),{});let ux=p.x-(ndP.x??ndP[0]),uz=p.z-(ndP.z??ndP[1]);const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;if(ux*fx+uz*fz>.72)continue;const sd=fx*uz-fz*ux;if(sd>0){canR=1;if(k.e.ow||k.e.one)owR=1}else{canL=1;if(k.e.ow||k.e.one)owL=1}}
+    const trnStr=M.trn&&M.trn[e.i+'_'+(atB?1:0)];
+    const trnHasL=!!(trnStr&&/[lac]/.test(trnStr)),trnNoL=!!(trnStr&&!/[lac]/.test(trnStr));
+    // 選配懸臂附掛禁制／指示圓牌（0 無牌、1 禁左、2 單行道→、3 單行道←、4 禁止進入、5 速限50、6 速限40、7 禁迴轉、8 機慢車兩段左轉）
+    let sc=0;const hs=hash2(node*1.3+ei,ax*7+3);
+    if(owR&&!canL)sc=hs<.52?2:hs<.84?1:4;
+    else if(owL&&!canR)sc=hs<.58?3:hs<.82?8:5;
+    else if(trnNoL)sc=hs<.62?1:hs<.84?8:5;
+    else if('ABD'.includes(e.t)&&!e.ow){sc=hs<.26?1:hs<.50?8:hs<.68?5:hs<.82?7:hs<.90?2:0}
+    else if(e.ow){sc=hs<.34?5:hs<.58?8:hs<.78?1:hs<.90?2:0}
+    else if(e.t==='C'){sc=hs<.36?6:hs<.58?1:hs<.72?8:0}
+    const noLeft=(sc===1||sc===2||sc===4||trnNoL||(!canL&&owR))?1:0;
+    // 選配號誌型式：5 燈（主幹道大路口雙向皆可轉）、4 燈（幹道／有左轉箭頭）、3 燈（次要街口）
+    let mode=3;
+    const isMaj='AB'.includes(e.t)||('CD'.includes(e.t)&&e.w>=7.2);
+    const othMaj=oth&&'ABD'.includes(oth.e.t)&&oth.e.w>=5.8;
+    if(isMaj&&othMaj&&canR&&!noLeft&&hash2(node*2.1+ei,ax*5+1)<.52)mode=5;
+    else if('ABD'.includes(e.t)||(e.t==='C'&&(e.w>=5.2||trnHasL||othMaj)))mode=4;
+    const leadL=hash2(node*3.7+ei,ax*11+2)<.5?1:0;
     // 桿位：對向遠端人行道上，逐步往外找到不在任何車道內的點；找不到就退回近端路口
     let X=null;const free=(x,z)=>{if(GND.walk(x,z)<.1)return false;if(OCC.hit(OCC.circ(x,z,.28),0,6.6,'blrps')||OCC.hit(OCC.rect(x,z,Math.atan2(fx,fz)+PI,-.3,5.85,-.35,.55),4.8,6.8,'blrpa'))return false;const l=NAV.sh.at(x,z);if(l)for(const s of l){const dx=x-s.x,dz=z-s.z,t=clamp(dx*s.tx+dz*s.tz,0,s.l);if(Math.hypot(dx-s.tx*t,dz-s.tz*t)<s.w+.25)return false}return true};
     for(const [f0,f1] of [[tr+4,tr*2+22],[-1,-9]]){const st=Math.sign(f1-f0);for(let f=f0;(f1-f)*st>=0&&!X;f+=st)for(const oo of[o,o+.8,o+1.8,o+3]){const x=q.x+rx*oo+fx*f,z=q.z+rz*oo+fz*f;if(free(x,z)){X=[x,z];break}}if(X)break}
-    if(!X)continue;OCC.put(OCC.circ(X[0],X[1],.44),0,6.4,'p');OCC.put(OCC.rect(X[0],X[1],Math.atan2(fx,fz)+PI,-.2,5.75,-.1,.4),5.2,6.6,'a');S.push({x:X[0],z:X[1],y:.12,a:Math.atan2(fx,fz)+PI,e:[node,ax,ni,0]})}
+    if(!X)continue;OCC.put(OCC.circ(X[0],X[1],.44),0,6.4,'p');OCC.put(OCC.rect(X[0],X[1],Math.atan2(fx,fz)+PI,-.2,5.75,-.1,.4),5.2,6.6,'a');
+    const rec={x:X[0],z:X[1],y:.12,a:Math.atan2(fx,fz)+PI,e:[node,ax,ni,sc*8+leadL*4+noLeft*2]};
+    (mode===5?S5:mode===4?S4:S3).push(rec)}
   // 快速道路上的平面路口號誌（主線方向恆綠，流量不在此停等）
-  for(const[x,z,y,a,nm]of M.xs||[]){OCC.put(OCC.circ(x,z,.44),y,y+6.4,'p');OCC.put(OCC.rect(x,z,a,-.2,5.75,-.1,.4),y+5.2,y+6.6,'a');S.push({x,z,y,a,e:[0,0,Math.max(0,names.indexOf(nm)),1]})}
-  // 局部座標：+Z 面向來車、懸臂朝 +X；三燈依台灣法規（左紅、中黃、右綠）配防眩白框背板、模組鋁箱、斜切鴨舌遮陽罩、球冠 LED 透鏡與動態小綠人／倒數行人燈
-  const armG=(()=>{
-    const PO='#636b6e',PO2='#4e5558',HS='#181b1e',HS2='#24282c',VS='#111315',CB='#949b98',CB2='#7b827f',CBD='#5f6664';
+  for(const[x,z,y,a,nm]of M.xs||[]){OCC.put(OCC.circ(x,z,.44),y,y+6.4,'p');OCC.put(OCC.rect(x,z,a,-.2,5.75,-.1,.4),y+5.2,y+6.6,'a');S3.push({x,z,y,a,e:[0,0,Math.max(0,names.indexOf(nm)),5*8+1]})}
+  // 局部座標：+Z 面向來車、懸臂朝 +X；支援台北實景三燈／四燈（含左轉保護綠箭頭）／五燈（左、直、右綠箭頭）＋大型行車倒數顯示器＋懸臂圓牌（全懸臂元件下緣皆 >= 5.25m）
+  const mkArm=mode=>{
+    const PO='#636b6e',PO2='#4e5558',HS='#1a2c24',HS2='#243a30',VS='#111416',CB='#949b98',CB2='#7b827f',CBD='#5f6664';
+    const armY=x=>x<1.45?lerp(5.92,6.24,clamp((x-.08)/1.37)):lerp(6.24,6.30,clamp((x-1.45)/4.17));
+    const headParts=(cx,lenses,sp=.38)=>{
+      const n=lenses.length,bw=n*sp+.20,hw=bw/2,modW=sp-.014;
+      const hangXs=n<=3?[-.40,.40]:n===4?[-.54,.54]:[-.72,.72];
+      return[
+        ...hangXs.flatMap(o=>{const ay=armY(cx+o);return[
+          [PG.cyl(.085,.085,.055,0,0,0,14).rotateZ(PI/2).translate(cx+o+.0275,ay,0),PO2,.44],
+          [PG.cyl(.026,.026,Math.max(.14,ay-6.08),cx+o,6.08,.04,10),PO,.44],
+          [PG.box(.09,.028,.12,cx+o,6.20,.06),PO2,.46]
+        ]}),
+        // 防眩背板（消光黑＋四邊高反光白框 emk=2）
+        [PG.box(bw,.54,.014,cx,6.02,.025),VS,.68],
+        [PG.box(bw,.034,.016,cx,6.275,.028),'#f2f4f0',.32,2],
+        [PG.box(bw,.034,.016,cx,5.765,.028),'#f2f4f0',.32,2],
+        [PG.box(.034,.54,.016,cx-hw+.017,6.02,.028),'#f2f4f0',.32,2],
+        [PG.box(.034,.54,.016,cx+hw-.017,6.02,.028),'#f2f4f0',.32,2],
+        [PG.box(bw-.20,.12,.06,cx,6.02,-.01),HS2,.58],
+        ...lenses.flatMap(([em,col],i)=>{
+          const lx=cx+(i-(n-1)/2)*sp;
+          return[
+            [PG.box(modW,.404,.195,lx,6.02,.118),HS,.56],
+            [PG.box(modW+.008,.022,.206,lx,6.224,.118),HS2,.54],
+            [PG.box(modW+.008,.022,.206,lx,5.816,.118),HS2,.54],
+            [new T.TorusGeometry(.152,.014,8,22).translate(lx,6.02,.218),VS,.52],
+            [PG.visor(.164,.23,.052,.012,16,-PI*.58,PI*.58).translate(lx,6.02,.214),VS,.62],
+            [PG.lens(.146,.028,20,5).translate(lx,6.02,.214),col,.16,em]
+          ]
+        })
+      ];
+    };
+    // 給汽機車看的大型行車倒數顯示器（emk=12：大字雙位數紅／綠 7 段 LED＋方形深遮陽罩）
+    const cdBox=cx=>{const ay=armY(cx);return[
+      [PG.cyl(.085,.085,.052,0,0,0,14).rotateZ(PI/2).translate(cx+.026,ay,0),PO2,.44],
+      [PG.cyl(.026,.026,Math.max(.14,ay-6.18),cx,6.18,.04,10),PO,.44],
+      [PG.box(.52,.56,.20,cx,6.02,.118),HS,.56],
+      [PG.box(.54,.026,.214,cx,6.302,.118),HS2,.54],
+      [PG.box(.54,.026,.214,cx,5.738,.118),HS2,.54],
+      [PG.box(.52,.024,.016,cx,6.288,.216),'#f2f4f0',.32,2],
+      [PG.box(.52,.024,.016,cx,5.752,.216),'#f2f4f0',.32,2],
+      [PG.boxVisor(.49,.53,.20,.06,.012).translate(cx,6.02,.216),VS,.62],
+      [new T.PlaneGeometry(.45,.49).translate(cx,6.02,.222),'#0c0f11',.15,12]
+    ]};
+    const L3=[[5,'#ff2c1e'],[4,'#ffb422'],[3,'#24f292']];
+    const L4=[[5,'#ff2c1e'],[4,'#ffb422'],[6,'#18f68c'],[13,'#18f68c']];
+    const L5=[[5,'#ff2c1e'],[4,'#ffb422'],[6,'#18f68c'],[13,'#18f68c'],[14,'#18f68c']];
+    // 依三／四／五燈配置懸臂各附掛件座標，確保彼此零干涉且下緣皆 >= 5.25m
+    const rx=mode===5?.68:mode===4?.70:.76,ry=mode===5?5.70:5.64;
+    const nx=mode===5?2.00:mode===4?3.04:3.30,ny=mode===5?5.70:5.50,nw=mode===5?1.74:mode===4?1.88:1.98;
     const P=[
       // 基礎法蘭盤、地腳螺栓與補強肋
       [PG.cyl(.225,.225,.042,0,0,0,16),PO2,.44],
@@ -312,34 +454,10 @@ function buildProps(){clearStreet();
       ...[1.64,1.68,1.72,1.08,1.12,1.16].map(y=>[PG.box(.26,.014,.012,-.03,y,.222),CBD,.56]),
       [PG.box(.11,.11,.008,-.11,1.46,.224),'#e6ae18',.48],
       [PG.box(.02,.055,.010,-.11,1.47,.226),'#16181a',.55],
-      // 兩組橫式三燈車行號誌箱（懸臂雙吊管、抱箍、白反光框背板、三格模組鋁箱、斜切遮陽罩、鏡頭壓框、球冠 LED 透鏡）
-      ...[4.7,1.9].flatMap(cx=>[
-        // 雙支垂直上吊管＋懸臂抱箍（依懸臂曲線高度對齊）
-        ...[-.40,.40].flatMap(o=>{const ay=cx+o<2.4?6.255:6.295;return[
-          [PG.cyl(.085,.085,.055,0,0,0,14).rotateZ(PI/2).translate(cx+o+.0275,ay,0),PO2,.44],
-          [PG.cyl(.026,.026,.20,cx+o,6.08,.04,10),PO,.44],
-          [PG.box(.09,.028,.12,cx+o,6.20,.06),PO2,.46]
-        ]}),
-        // 防眩背板（消光黑＋四邊高反光白框 emk=2）
-        [PG.box(1.38,.54,.014,cx,6.02,.025),VS,.68],
-        [PG.box(1.38,.034,.016,cx,6.275,.028),'#f2f4f0',.32,2],
-        [PG.box(1.38,.034,.016,cx,5.765,.028),'#f2f4f0',.32,2],
-        [PG.box(.034,.54,.016,cx-.673,6.02,.028),'#f2f4f0',.32,2],
-        [PG.box(.034,.54,.016,cx+.673,6.02,.028),'#f2f4f0',.32,2],
-        // 三格獨立模組箱體與後方接線匯流背肋
-        [PG.box(1.18,.12,.06,cx,6.02,-.01),HS2,.58],
-        ...[-.40,0,.40].flatMap((o,i)=>{
-          const lx=cx+o,em=[5,4,3][i],col=['#ff2c1e','#ffb422','#24f292'][i]; // 左紅、中黃、右綠
-          return[
-            [PG.box(.386,.404,.195,lx,6.02,.118),HS,.56],
-            [PG.box(.394,.022,.206,lx,6.224,.118),HS2,.54],
-            [PG.box(.394,.022,.206,lx,5.816,.118),HS2,.54],
-            [new T.TorusGeometry(.158,.014,8,24).translate(lx,6.02,.218),VS,.52],
-            [PG.visor(.170,.24,.055,.012,18,-PI*.58,PI*.58).translate(lx,6.02,.214),VS,.62],
-            [PG.lens(.152,.030,22,5).translate(lx,6.02,.214),col,.16,em]
-          ]
-        })
-      ]),
+      // 車行號誌箱（3 燈雙組／4 燈雙組＋大型行車倒數／5 燈全箭頭主燈＋大型行車倒數）
+      ...(mode===3?[...headParts(1.92,L3,.40),...headParts(4.74,L3,.40)]
+        :mode===4?[...headParts(2.02,L4,.38),...headParts(4.18,L4,.38),...cdBox(5.36)]
+        :[...headParts(4.00,L5,.38),...cdBox(5.36)]),
       // 行人號誌箱（雙橫管緊貼固定於主桿、上下兩格模組箱、四邊斜切防眩罩、上格倒數 LED emk=8、下格小綠人／小紅人 LED emk=9）
       ...[2.72,3.12].flatMap(y=>[
         [PG.cyl(.136,.136,.042,0,y,0,18),PO2,.44],
@@ -354,17 +472,23 @@ function buildProps(){clearStreet();
       [PG.boxVisor(.275,.29,.095,.030,.010).translate(-.20,2.73,.160),VS,.62],
       [new T.PlaneGeometry(.245,.255).translate(-.20,3.09,.165),'#0d1012',.15,8],
       [new T.PlaneGeometry(.245,.255).translate(-.20,2.73,.165),'#0d1012',.15,9],
-      // 路名牌：雙支吊桿＋懸臂抱箍＋鋁框背板＋貼圖正面 (emk=7)
-      ...[2.56,4.04].flatMap(x=>[
-        [PG.cyl(.086,.086,.048,0,0,0,14).rotateZ(PI/2).translate(x+.024,6.28,0),PO2,.44],
-        [PG.cyl(.018,.018,.52,x,5.76,.05,8),PO,.44]
-      ]),
-      [PG.box(1.94,.52,.042,3.3,5.52,.058),'#868d90',.42],
-      [PG.box(1.90,.48,.012,3.3,5.52,.080),'#0c5b38',.45],
-      [new T.PlaneGeometry(1.88,.46).translate(3.3,5.52,.092),'#ffffff',.38,7]
+      // 路名牌（中英雙語）：雙支吊桿＋懸臂抱箍＋鋁框背板＋貼圖正面 (emk=7)，下緣 >= 5.25m 保留車道淨空
+      ...[nx-nw*.38,nx+nw*.38].flatMap(x=>{const ay=armY(x);return[
+        [PG.cyl(.086,.086,.048,0,0,0,14).rotateZ(PI/2).translate(x+.024,ay,0),PO2,.44],
+        [PG.cyl(.018,.018,Math.max(.18,ay-(ny+.23)),x,ny+.23,.05,8),PO,.44]
+      ]}),
+      [PG.box(nw+.04,.50,.042,nx,ny,.058),'#868d90',.42],
+      [PG.box(nw,.46,.012,nx,ny,.080),'#0b5f3a',.45],
+      [new T.PlaneGeometry(nw-.02,.44).translate(nx,ny,.092),'#ffffff',.38,7],
+      // 懸臂附掛大型禁制／指示圓牌（Ø 68 cm，下緣 >= 5.29m；emk=10 貼圖正面、emk=11 吊桿背板）
+      [PG.cyl(.082,.082,.048,0,0,0,14).rotateZ(PI/2).translate(rx+.024,armY(rx),0),PO2,.44,11],
+      [PG.cyl(.018,.018,Math.max(.14,armY(rx)-(ry+.31)),rx,ry+.31,.05,8),PO,.44,11],
+      [PG.cyl(.348,.348,.018,0,0,0,28).rotateX(PI/2).translate(rx,ry,.064),'#889093',.42,11],
+      [new T.CircleGeometry(.340,28).translate(rx,ry,.088),'#ffffff',.34,10]
     ];
-    return PG.mergeUV(P)})();
-  // 共用 LED 透鏡與台灣行人小綠人／7 段倒數 GLSL 片段
+    return PG.mergeUV(P)};
+  const arm3=mkArm(3),arm4=mkArm(4),arm5=mkArm(5);
+  // 共用 LED 透鏡、方向箭頭（左／直／右）與台灣行人小綠人／7 段倒數 GLSL 片段
   const SIG_FN=`
     float sigLed(vec2 p){
       float r=length(p);
@@ -375,6 +499,17 @@ function buildProps(){clearStreet();
       return mask*(0.52+0.48*dots)*fres;
     }
     float sdSeg(vec2 p,vec2 a,vec2 b,float r){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-5),0.,1.);return length(pa-ba*h)-r;}
+    // LED 箭頭透鏡（dir: 0 左←、1 直↑、2 右→）
+    float sigArrow(vec2 p,int dir){
+      vec2 q=dir==0?vec2(p.y,-p.x):dir==2?vec2(-p.y,p.x):p;
+      float d=sdSeg(q,vec2(0.,-.58),vec2(0.,.44),.135);
+      d=min(d,sdSeg(q,vec2(0.,.58),vec2(-.46,.08),.125));
+      d=min(d,sdSeg(q,vec2(0.,.58),vec2(.46,.08),.125));
+      float shape=smoothstep(.055,-.02,d)*smoothstep(.96,.86,length(p));
+      vec2 g=fract(p*8.5)-.5;
+      float dots=.58+.42*smoothstep(.46,.20,length(g));
+      return shape*dots;
+    }
     float dig7(vec2 p,int d){
       // 7 段編號位元：a頂 b右上 c右下 d底 e左下 f左上 g中
       int m=d==0?63:d==1?6:d==2?91:d==3?79:d==4?102:d==5?109:d==6?125:d==7?7:d==8?127:111;
@@ -414,22 +549,57 @@ function buildProps(){clearStreet();
       return smoothstep(.035,-.015,d);
     }
   `;
-  const sm=propMat('sig',{side:T.DoubleSide,u:{tNm:{value:TX.names}},
-    vp:'attribute vec4 aX;attribute vec2 uv2q;varying vec2 vQ;varying vec3 vS;varying vec2 vPh;',
-    vb:`{float emv=floor(aC.a*.5);vQ=emv>6.5&&emv<7.5?(vec2(mod(aX.z,4.),${nR-1}.-floor(aX.z/4.))+uv2q)/vec2(4.,${nR}.):uv2q;float t=mod(uTime+aX.x*7.3+aX.y*${SIGT/2}.,${SIGT}.);vS=aX.w>.5||t<${SIGT/2-4}.?vec3(1.,0.,0.):t<${SIGT/2-1.5}?vec3(0.,1.,0.):vec3(0.,0.,1.);vPh=vec2(t,aX.w);}`,
-    fp:'varying vec2 vQ;varying vec3 vS;varying vec2 vPh;uniform sampler2D tNm;'+SIG_FN,
+  const sm=propMat('sig',{side:T.DoubleSide,u:{tNm:{value:TX.names},tRg:{value:TX.regSign}},
+    vp:'attribute vec4 aX;attribute vec2 uv2q;varying vec2 vQ;varying vec3 vS;varying vec4 vPh;',
+    vb:`{float emv=floor(aC.a*.5),sc=floor(aX.w/8.),leadL=mod(floor(aX.w/4.),2.),noL=mod(floor(aX.w/2.),2.),xw=mod(aX.w,2.);
+      if(emv>9.5&&emv<11.5&&sc<.5)transformed=vec3(0.,6.05,0.);
+      vQ=emv>6.5&&emv<7.5?(vec2(mod(aX.z,${nC}.),${nR-1}.-floor(aX.z/${nC}.))+uv2q)/vec2(${nC}.,${nR}.)
+        :emv>9.5&&emv<10.5?vec2((sc-1.+uv2q.x)/8.,uv2q.y):uv2q;
+      float t=mod(uTime+aX.x*7.3+aX.y*${SIGT/2}.,${SIGT}.);
+      vS=xw>.5||t<${SIGT/2-4}.?vec3(1.,0.,0.):t<${SIGT/2-1.5}?vec3(0.,1.,0.):vec3(0.,0.,1.);
+      vPh=vec4(t,xw,noL,leadL);}`,
+    fp:'varying vec2 vQ;varying vec3 vS;varying vec4 vPh;uniform sampler2D tNm,tRg;'+SIG_FN,
     map:`if(emk>6.5&&emk<7.5)diffuseColor.rgb=textureLod(tNm,vQ,0.).rgb;
-      else if(emk>7.5)diffuseColor.rgb=vec3(.022,.025,.028);
-      else if(emk>2.5&&emk<5.5){float r=length(vQ);diffuseColor.rgb=vC.rgb*(.09+.06*smoothstep(.95,.2,r))+vec3(.012);}
+      else if(emk>9.5&&emk<10.5){vec4 rs=textureLod(tRg,vQ,0.);if(rs.a<.1)discard;diffuseColor.rgb=rs.rgb;}
+      else if(emk>10.5&&emk<11.5)diffuseColor.rgb=vC.rgb;
+      else if((emk>7.5&&emk<9.5)||(emk>11.5&&emk<12.5))diffuseColor.rgb=vec3(.020,.024,.027);
+      else if((emk>2.5&&emk<6.5)||emk>12.5){float r=length(vQ);diffuseColor.rgb=vC.rgb*(.07+.05*smoothstep(.95,.2,r))+vec3(.010);}
       else if(emk>1.5&&emk<2.5)diffuseColor.rgb=vC.rgb*.96;`,
     emi:`if(emk>6.5&&emk<7.5)totalEmissiveRadiance+=diffuseColor.rgb*(.38*uNight+uHLi*smoothstep(.76,.98,dot(normalize(vWP-uHLp),uHLd))*.85/(1.+dot(vWP-uHLp,vWP-uHLp)*.0014));
+      else if(emk>9.5&&emk<10.5)totalEmissiveRadiance+=diffuseColor.rgb*(.20*uNight+uHLi*smoothstep(.74,.985,dot(normalize(vWP-uHLp),uHLd))*1.08/(1.+dot(vWP-uHLp,vWP-uHLp)*.0014));
+      else if(emk>10.5&&emk<11.5){metalnessFactor=.55;}
       else if(emk>1.5&&emk<2.5)totalEmissiveRadiance+=vC.rgb*uHLi*smoothstep(.78,.985,dot(normalize(vWP-uHLp),uHLd))*.95/(1.+dot(vWP-uHLp,vWP-uHLp)*.0015);
       else if(emk>2.5&&emk<5.5){
         float k=emk<3.5?vS.x:emk<4.5?vS.y:vS.z;
         float pat=sigLed(vQ),r=length(vQ),core=smoothstep(.88,.08,r);
         vec3 lc=mix(vC.rgb,vec3(1.,.98,.92),core*.34);
         totalEmissiveRadiance+=lc*k*pat*(.72+.62*core)*mix(5.4,9.2,uNight);
-      }else if(emk>7.5&&vPh.y<.5){
+      }else if((emk>5.5&&emk<6.5)||emk>12.5){
+        // 方向箭頭綠燈：emk=6 左轉保護綠箭頭(←)、13 直行(↑)、14 右轉(→)
+        int dir=emk<7.?0:emk<13.5?1:2;
+        float ar=sigArrow(vQ,dir);
+        float t_=vPh.x,hG=${SIGT/2-4}.;
+        float onA=dir==0?(vPh.y>.5||vPh.z>.5?0.:(vPh.w>.5?step(t_,10.5):step(9.5,t_)*step(t_,hG))):vS.x;
+        vec3 ac=mix(vec3(.08,.98,.56),vec3(.88,1.,.94),ar*.38);
+        totalEmissiveRadiance+=ac*ar*onA*mix(6.2,10.2,uNight);
+      }else if(emk>11.5&&emk<12.5&&vPh.y<.5){
+        // 給汽機車看的大型行車倒數顯示器（綠燈剩餘秒數綠字、紅燈剩餘秒數紅字、黃燈熄滅）
+        vec2 g=fract(vQ*vec2(24.,26.))-.5;float px=.60+.40*smoothstep(.45,.18,length(g));
+        float t_=vPh.x,hG=${SIGT/2-4}.,hY=${(SIGT/2-1.5).toFixed(1)};
+        bool isG=t_<hG,isR=t_>=hY;
+        vec2 p=(vQ-.5)*2.;
+        float gh=max(dig7((p-vec2(-.44,0.))/vec2(.82,1.08),8),dig7((p-vec2(.44,0.))/vec2(.82,1.08),8));
+        totalEmissiveRadiance+=vec3(.03,.04,.035)*gh;
+        if(isG||isR){
+          float rem=isG?(hG-t_):(${SIGT}.-t_);
+          int sec=int(clamp(ceil(rem),1.,99.)),d1=sec/10,d0=sec-d1*10;
+          float m=0.;
+          if(d1>0)m=max(m,dig7((p-vec2(-.44,0.))/vec2(.82,1.08),d1));
+          m=max(m,dig7((p-vec2(.44,0.))/vec2(.82,1.08),d0));
+          vec3 col=isG?vec3(.10,1.,.48):vec3(1.,.15,.09);
+          totalEmissiveRadiance+=col*m*px*mix(5.4,9.0,uNight);
+        }
+      }else if(emk>7.5&&emk<9.5&&vPh.y<.5){
         vec2 g=fract(vQ*vec2(16.,16.))-.5;float px=.55+.45*smoothstep(.45,.18,length(g));
         float t=vPh.x,hG=${SIGT/2-4}.,hR=${SIGT/2}.;
         bool isG=t<hG;float rem=isG?(hG-t):(t<hR?hR-t:(${SIGT}.-t));
@@ -448,7 +618,10 @@ function buildProps(){clearStreet();
           totalEmissiveRadiance+=col*ic*blk*px*mix(4.4,7.4,uNight);
         }
       }`});
-  new Inst(armG,sm,S,{dist:Q.det*1.8,max:160,cast:1,extra:1});for(const s of S)WD.colS.push([s,.24,null]);WD.sigP=S;
+  new Inst(arm3,sm,S3,{dist:Q.det*1.8,max:120,cast:1,extra:1});
+  new Inst(arm4,sm,S4,{dist:Q.det*1.8,max:140,cast:1,extra:1});
+  new Inst(arm5,sm,S5,{dist:Q.det*1.8,max:90,cast:1,extra:1});
+  const S=[...S3,...S4,...S5];for(const s of S)WD.colS.push([s,.24,null]);WD.sigP=S;WD.sig345=[S3.length,S4.length,S5.length];
   // 站牌候車亭
   const bs=M.stops,BS=[];for(let i=0;i<bs.length;i+=3){const x=bs[i]/10,z=bs[i+1]/10;BS.push({x,z,y:GND.walk(x,z),a:-bs[i+2]/1000})}WD.stops=BS;
   new Inst(PG.merge([[PG.box(4.2,.1,1.5,0,2.55,0),'#3f474b',.4],[PG.box(4.0,.05,1.3,0,2.48,0),'#fff2dd',.3,1],...[-1.9,1.9].map(x=>[PG.cyl(.05,.05,2.5,x,0,-.55,8),'#777f82',.4]),[PG.box(3.6,1.5,.04,0,1.35,-.6),'#7f949a',.12],[PG.box(2.6,.06,.4,-.4,.48,-.35),'#a7763f',.6],[PG.box(.08,.45,.3,-1.4,.24,-.35),'#555',.5],[PG.box(.08,.45,.3,.6,.24,-.35),'#555',.5],[PG.box(1.1,1.8,.12,1.45,1.15,-.45),'#d9e6ee',.3,1]]),propMat(),BS,{dist:Q.det*1.2,max:60,cast:1});
@@ -615,8 +788,9 @@ function buildRampSignalInst(L){
     emi:`if(emk>6.5&&emk<7.5)totalEmissiveRadiance+=diffuseColor.rgb*(.32*uNight+uHLi*smoothstep(.76,.98,dot(normalize(vWP-uHLp),uHLd))*.95/(1.+dot(vWP-uHLp,vWP-uHLp)*.0014));
       else if(emk>1.5&&emk<2.5)totalEmissiveRadiance+=vC.rgb*uHLi*smoothstep(.78,.985,dot(normalize(vWP-uHLp),uHLd))*.95/(1.+dot(vWP-uHLp,vWP-uHLp)*.0015);
       else if(emk>2.5&&emk<5.5){
-        // 入口匝道儀控：白天非尖峰恆綠通行（與不在此停等的車流一致）；綠燈 emk=3 清晰發光，紅／黃呈現深色透鏡玻璃質感
-        float on=emk<3.5?1.:0.;
+        // 入口匝道儀控：非尖峰恆綠通行；尖峰時段（7:00-9:30 / 17:00-19:30）依 8 秒週期紅綠儀控切換
+        float cy=fract((uTime+(vWP.x+vWP.z)*.023)/8.);
+        float on=uPeak<.5?(emk<3.5?1.:0.):(emk<3.5?step(cy,.56):emk<4.5?step(.56,cy)*step(cy,.68):step(.68,cy));
         float pat=rmLed(vQ),r=length(vQ),core=smoothstep(.88,.08,r);
         vec3 lc=mix(vC.rgb,vec3(1.,.98,.92),core*.34);
         totalEmissiveRadiance+=lc*on*pat*(.72+.62*core)*mix(5.4,9.2,uNight);
