@@ -12,7 +12,7 @@ class Car{
     this.gear=1;this.rpm=1000;this.shT=0;this.resetControls();this.inp={t:0,b:0,s:0,h:0};this.ng=def.ev||def.bike?1:def.gears||(def.rpm>8500?7:6);const vt=def.top/3.6,v1=def.ev?vt*1.03:Math.min(16.5+vt*.03,vt*.48);this.gv=[];for(let i=0;i<this.ng;i++)this.gv.push(this.ng===1?vt*1.05:v1*Math.pow(vt*1.05/v1,i/(this.ng-1)));this.up=0;
     // 扭力正規化
     const cv=x=>def.ev?(x<.38?1:.38/x):clamp(.46+1.72*x-1.34*x*x,.25,1.02);let pk=0;for(let x=.2;x<=1;x+=.02)pk=Math.max(pk,cv(x)*x);this.cv=cv;this.Pn=def.pw*1000/pk*.93;this.drag=def.pw*1000*.80/Math.pow(vt,3);this.hit=0;this.hitP=V3();this.air=0;this.upsd=0;this.nitro=0;this.muK=1;this.g={};this.tR=0;this.spd=0;this.latG=0;this.lonG=0;this._a=V3();this._b=V3();this._c=V3();this._f=V3();this._t=V3();this.f=V3(0,0,1);this.l=V3(1,0,0);this.u=V3(0,1,0)}
-  place(x,y,z,yaw,v=0){this.p.set(x,y+this.hcg+.02,z);this.q.setFromAxisAngle(V3(0,1,0),yaw);this.v.set(Math.sin(yaw)*v,0,Math.cos(yaw)*v);this.w.set(0,0,0);this.axes();for(const w of this.W){w.om=v/this.d.r;w.x=0;w.xv=0;w.on=false}this.gr=0;this.gear=1;if(!this.d.ev)while(this.gear<this.ng&&v>this.gv[this.gear-1]*.85)this.gear++;this.resetControls();this.spd=Math.abs(v);this.shT=0;this.upsd=0;this.latG=this.lonG=0}
+  place(x,y,z,yaw,v=0){this.p.set(x,y+this.hcg+.02,z);this.q.setFromAxisAngle(V3(0,1,0),yaw);this.v.set(Math.sin(yaw)*v,0,Math.cos(yaw)*v);this.w.set(0,0,0);this.axes();for(const w of this.W){w.om=v/this.d.r;w.x=0;w.xv=0;w.on=false;w.jn=null;w.rb=null}this.gr=0;this.gear=1;if(!this.d.ev)while(this.gear<this.ng&&v>this.gv[this.gear-1]*.85)this.gear++;this.resetControls();this.spd=Math.abs(v);this.shT=0;this.upsd=0;this.latG=this.lonG=0}
   resetControls(){
     this.thr=this.brk=this.hb=this.str=this.steer=this.reverseTime=0;
     this.slipR=this.slipF=0;
@@ -65,7 +65,7 @@ class Car{
       }
     }
     // 地面取樣
-    const c=this._c;for(let i=0;i<4;i++){const w=this.W[i];c.copy(w.c).applyQuaternion(this.q).add(this.p);const g=GND.q(c.x,c.z,c.y+.25,this.g);w.n.set(g.nx,g.ny,g.nz);w.gp.set(c.x,g.y,c.z);w.surf=g.surf;w.ro=g.ro||0;if(g.jn&&g.jn===w.jn&&w.jd*g.jd<=0&&w.jd!==g.jd)this.onJoint?.(g.jn,i);w.jn=g.jn;w.jd=g.jd}
+    const c=this._c;for(let i=0;i<4;i++){const w=this.W[i];c.copy(w.c).applyQuaternion(this.q).add(this.p);const g=GND.q(c.x,c.z,c.y+.25,this.g);w.n.set(g.nx,g.ny,g.nz);w.gp.set(c.x,g.y,c.z);w.surf=g.surf;w.ro=g.ro||0;if(g.jn&&g.jn===w.jn&&w.jd*g.jd<=0&&w.jd!==g.jd)this.onJoint?.(g.jn,i);w.jn=g.jn;w.jd=g.jd;if(g.rb&&g.rb===w.rb){const k0=Math.floor(w.rbu/g.rb.sp),k1=Math.floor(g.rbu/g.rb.sp);if(k0!==k1)this.onRumble?.(g.rb,k1>k0?k1:k0,i)}w.rb=g.rb;w.rbu=g.rbu}
     const h=dt/sub;for(let k=0;k<sub;k++)this.sub(h,Tq,brk,k===sub-1);
     // 空氣阻力、下壓力、滾阻
     const v2=this.spd*this.spd;const k=(this.drag*this.spd*(this.nitro>.1?.8:1)+(this.gr?d.mass*.012*GR/Math.max(this.spd,3):0))/d.mass*dt;this.v.multiplyScalar(1-Math.min(.5,k));

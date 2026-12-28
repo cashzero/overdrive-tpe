@@ -107,14 +107,21 @@ function apBuildings(){const ap=M.air.apron.map(a=>apV(a[1])),b=new LB(),mil=new
     if(/塔台/.test(n)){apBlock(t,c,o,3,'#dcd9cf',1);return}
     if(/雷達站/.test(n)&&ar<90){t.push(258.6,0,-1374.6);const BR='#a5552f';t.c(BR,.85).t(4).cyl(0,0,0,4.1,4.1,15.2,40);for(const y of[2.6,3.3,6.4,7.1,10.2,10.9])t.c('#9b9789',.85).t(0).lathe(0,y,0,[[4.1,0],[4.18,0],[4.18,.32],[4.1,.32]],40);t.c('#22292b',.2).t(14,.3);for(let k=0;k<8;k++){t.push(0,0,0,k*TAU/8);for(let f=0;f<4;f++)t.box(0,1.3+f*3.7,4.06,.7,2,.14);t.pop()}t.c('#a9a79c',.85).t(2,1).lathe(0,14.6,0,[[4.1,0],[4.9,.5],[4.9,1.7],[4.7,1.7]],40).lathe(0,18,0,[[4.1,0],[4.8,.5],[4.8,1.5],[0,1.5]],40);t.c('#8f8b80',.85).t(2,1).cyl(0,15.2,0,4.1,4.1,3,40);t.c(BR,.85).t(4).cyl(-4.4,0,2.2,1.9,1.9,16.5,24);t.c('#b1ada1',.85).t(0).cyl(-4.4,16.5,2.2,2,2,.4,24);const S=[];for(let k=0;k<=16;k++){const a=-.55+k/16*(PI/2+.55);S.push([Math.cos(a)*4,Math.sin(a)*4+2.1])}t.c('#e9ebea',.45).t(0).lathe(0,19.5,0,S,40,{smooth:1});t.c('#c2c6c6',.5);for(let k=0;k<6;k++){const L=[];for(let j=0;j<=12;j++){const a=-.5+j/12*(PI/2+.4),h=k*TAU/6+.35*Math.sin(j*1.05);L.push([Math.sin(h)*Math.cos(a)*4.03,Math.sin(a)*4.03+21.6,Math.cos(h)*Math.cos(a)*4.03])}t.tube(L,.05,5)}t.wall(ngon(10,4.6),0,25);t.wall(ngon(8,2).map(p=>[p[0]-4.4,p[1]+2.2]),0,17);t.pop();return}
     if(/雷達站/.test(n))return;
-    if(/民用航空局$/.test(n)&&c.length>9){let p=apArea(c)>0?[...c].reverse():c;p=p.slice(0,-1);const T_=[];t.c('#c8c0ae',.8).t(5,36.32).prism(p,0,18.6);t.c('#e2ded2',.75).t(2,1.6).prism(p,18.6,19.8);for(const q of T.ShapeUtils.triangulateShape(p.map(q=>new T.Vector2(...q)),[])){let g=q.map(k=>p[k]);if(apArea(g)>0)g.reverse();t.wall(g,0,20)}return}
+    if(/民用航空局$/.test(n)&&c.length>9){let p=apArea(c)>0?[...c].reverse():c;p=p.slice(0,-1);
+      // 交通部民用航空局（對照街景 A1/A2：3–4 層藍灰現代水平帶窗＋直向窗柱弧形大樓，高約 11.4 m）
+      t.c('#8d99a1',.76).t(2,1.6).prism(p,0,1.25).prism(p,3.35,4.45).prism(p,6.55,7.65).prism(p,9.75,11.0);
+      t.c('#293b46',.14).t(1,3.2).prism(p,1.25,3.35,{cap:0}).prism(p,4.45,6.55,{cap:0}).prism(p,7.65,9.75,{cap:0});
+      t.c('#96a2aa',.72).t(2,1.2);ktPiers(t,p,1.25,10.95,2.9,.32,.36);
+      t.c('#cfd4d6',.66).t(2,1.4).prism(p,11.0,11.65);
+      t.c('#6e787e',.7).t(0).box(316.8,11.65,-843.2,14,1.8,5.5);
+      for(const q of T.ShapeUtils.triangulateShape(p.map(q=>new T.Vector2(...q)),[])){let g=q.map(k=>p[k]);if(apArea(g)>0)g.reverse();t.wall(g,0,12)}return}
     const fl=/航空公司|行政|大樓|辦公室|警察|空廚|訓練|醫務/.test(n)?4:t===mil?(ar>150?2:1)+(r%3===0?1:0):2+r%2;apBlock(t,c.slice(0,-1),o,fl,col[r%5],r)});
   // 北側塔台：混凝土筒身、外擴管制室
   b.push(300,0,-1331.5);b.c('#d3d1c8',.75).t(2,1.7).prism(ngon(8,2.9,PI/8),10,37,{cap:0});b.c('#eceae4',.6).t(8,1).prism(ngon(12,3),37,40,{top:ngon(12,5.4),cap:1});b.c('#2f4348',.08).t(1,3).prism(ngon(12,5.1),40,43.4,{top:ngon(12,5.9),cap:0});b.c('#e2e4e0',.5).t(8,1).prism(ngon(12,6.6),43.4,44.4,{bot:1,top:ngon(12,6)});b.c('#d7dad8',.4).t(0).cyl(0,44.4,0,.1,.04,7,8).cyl(2,44.4,1,.05,.03,3.4,6);b.c('#ff3a22').t(7,8).cyl(0,51.3,0,.2,.2,.4,8);b.pop();
   b.done();mil.done(1100)}
 // 站前：飛馬鐘塔、捷運出入口、圓環內圈
-function apPlaza(){const b=new LB();b.c('#bdb6a8',.8).t(2,1.4);const R=[[272,-905],[352,-905],[356,-902],[356,-880],[352,-874.5],[300,-873],[274,-873],[271.5,-877],[271.5,-901]];const P=apArea(R)>0?[...R].reverse():R;b.cap(P,.155,1);
-  b.c('#4a4c4e',.9).t(0).cap([[320,-877.5],[352.5,-877.5],[352.5,-901.5],[320,-901.5]],.165,1);b.c('#d9d8d0',.7);for(const z of[-877.6,-895.5])for(let x=321;x<=352;x+=2.6)b.box(x,.166,z-2.9,.12,.006,5.4);for(const z of[-883.2,-895.6])b.box(336.6,.166,z,31.6,.006,.12);
+function apPlaza(){const b=new LB();b.c('#bdb6a8',.8).t(2,1.4);const R=[[275.5,-901.5],[349.5,-901.5],[355.5,-896],[355.5,-880],[352,-874.5],[300,-873],[274,-873],[271.5,-877],[271.5,-896]];const P=apArea(R)>0?[...R].reverse():R;b.cap(P,.155,1);
+  b.c('#44474a',.88).t(2,2.2).cap([[320,-877.5],[352.5,-877.5],[352.5,-901.5],[320,-901.5]],.158,1); // 地面停車場車格線與停放車輛由既有 M.park 種類 5 繪製
   // 鐘塔
   b.push(284,.15,-882);b.c('#a39f94',.8).t(2,1).prism(b.rect(0,0,5.4,5.4),0,.5).prism(b.rect(0,0,4.2,4.2),.5,1);const sq=(r)=>b.rect(0,0,r*2,r*2);b.c('#ecebe5',.55).t(9,1).prism(sq(1.5),1,12.6,{top:sq(1.18)});b.c('#e0ddd2',.6).t(0).prism(sq(1.55),12.6,13);b.c('#ecebe5',.55).t(9,1).prism(sq(1.3),13,14);apEave(b,0,14,0,2.6,2.6,.75,.8);b.c('#ecebe5',.55).t(9,1).prism(sq(.95),14.9,16);
   for(let k=0;k<4;k++){b.push(0,0,0,k*PI/2);b.pushM(new T.Matrix4().makeRotationX(PI/2).setPosition(0,10.9,1.24));b.c('#3a3a38',.5).t(0).cyl(0,0,0,.92,.92,.1,30);b.c('#f3f1ea',.4).cyl(0,.1,0,.82,.82,.03,30);b.pop();b.c('#15171a',.5);for(let h=0;h<12;h++){const a=h/12*TAU;b.box(Math.sin(a)*.68,10.9+Math.cos(a)*.68-.05,1.39,.06,.12,.02)}b.quad([-.04,10.9,1.4],[.04,10.9,1.4],[.03,11.4,1.4],[-.03,11.4,1.4]);b.quad([0,10.86,1.41],[.52,10.72,1.41],[.52,10.78,1.41],[0,10.94,1.41]);b.text('tsaclk',0,5.9,1.47,1.05,0,0,6.4);b.pop()}
@@ -123,18 +130,257 @@ function apPlaza(){const b=new LB();b.c('#bdb6a8',.8).t(2,1.4);const R=[[272,-90
   b.c(BZ,.38);b.push(0,18.6,0,.5);b.tube([[-1.7,.1,0],[-1.1,.35,0],[-.2,.35,0],[.7,.5,0],[1.15,1,0],[1.5,1.65,0],[1.75,1.95,0],[2.25,1.75,0],[2.45,1.6,0]],[.12,.44,.46,.48,.36,.25,.24,.17,.1],14);for(const s of[-1,1]){b.tube([[.75,.35,s*.25],[1.4,.05,s*.3],[1.75,-.45,s*.3],[2.05,-.35,s*.3]],[.2,.13,.09,.07],8);b.tube([[-1.05,.25,s*.25],[-1.5,-.3,s*.3],[-2.1,-.45,s*.3],[-2.6,-.8,s*.3]],[.24,.15,.09,.07],8);
     const wg=[];for(let k=0;k<=5;k++){const r=[];for(let i=0;i<=8;i++){const u=i/8,q=k/5;r.push([.5-q*(1.1+u*.9)+u*.1,.8+u*2.1-q*.35*u-u*u*.35,s*(.3+u*1.5)])}wg.push(r)}b.grid(wg);b.grid(wg.map(r=>[...r].reverse().map(p=>[p[0],p[1]-.05,p[2]])))}b.tube([[-1.7,.25,0],[-2.2,.55,0],[-2.8,.35,0],[-3.1,-.1,0]],[.12,.16,.12,.03],8);b.tube([[1.05,1.25,0],[1.35,1.95,0],[1.6,2.2,0]],[.1,.14,.05],6);b.pop();b.wall(sq(2.7),0,1.2);b.wall(sq(1.5),1,20);b.pop();
   // 捷運松山機場站出入口：弧形懸挑玻璃頂
-  for(const[x,z,r]of[[300,-898,0],[312,-880.5,PI]]){b.push(x,.15,z,r);b.c('#8f9390',.7).t(2,1).box(-2.6,0,0,.3,1.1,8).box(2.6,0,0,.3,1.1,8).box(0,0,-4,5.5,1.1,.3);b.c('#101314',.9).t(0).box(0,.0,-.2,4.9,.06,7.4);for(let i=0;i<7;i++)b.c('#77736a',.8).box(0,.06,3-i*.9,4.8,.04,.08);b.c('#dfe3e2',.35).t(0);const f=[];for(let k=0;k<=8;k++){const u=k/8,R_=[];for(let i=0;i<=6;i++)R_.push([-3.3+i*1.1,2.7+2.5*Math.sin(u*PI*.62)+.25*Math.sin(i/6*PI),-5+u*10.4].map((v,j)=>j===2?-v:v));f.push(R_)}b.c('#8fb0b2',.12).t(1,1.3).grid(f.map(q=>[...q].reverse()).reverse().map(q=>[...q].reverse()));b.grid(f.map(q=>q.map(p=>[p[0],p[1]-.07,p[2]])).map(q=>[...q]));b.c('#e4e7e5',.35).t(0);for(const s of[-1,1])for(const z0 of[-4.1,0,3.9]){const u=(-z0+5)/10.4;b.box(s*2.6,1.1,z0,.18,1.5+2.5*Math.sin(u*PI*.62),.18)}b.c('#1c6fb8',.5).box(3.6,0,4.6,.16,3.4,.16).box(3.6,3.4,4.6,1.3,1.3,.2);b.c('#ffffff',.5).box(3.6,3.75,4.72,.7,.6,.02);b.wall(b.rect(0,0,5.6,8.4),0,1.4);b.zone(b.rect(0,0,7,11),1.4,5.6);b.pop()}
+  for(const[x,z,r]of[[300,-895.8,0],[312,-880.5,PI]]){b.push(x,.15,z,r);b.c('#8f9390',.7).t(2,1).box(-2.6,0,0,.3,1.1,8).box(2.6,0,0,.3,1.1,8).box(0,0,-4,5.5,1.1,.3);b.c('#101314',.9).t(0).box(0,.0,-.2,4.9,.06,7.4);for(let i=0;i<7;i++)b.c('#77736a',.8).box(0,.06,3-i*.9,4.8,.04,.08);b.c('#dfe3e2',.35).t(0);const f=[];for(let k=0;k<=8;k++){const u=k/8,R_=[];for(let i=0;i<=6;i++)R_.push([-3.3+i*1.1,2.7+2.5*Math.sin(u*PI*.62)+.25*Math.sin(i/6*PI),-5+u*10.4].map((v,j)=>j===2?-v:v));f.push(R_)}b.c('#8fb0b2',.12).t(1,1.3).grid(f.map(q=>[...q].reverse()).reverse().map(q=>[...q].reverse()));b.grid(f.map(q=>q.map(p=>[p[0],p[1]-.07,p[2]])).map(q=>[...q]));b.c('#e4e7e5',.35).t(0);for(const s of[-1,1])for(const z0 of[-4.1,0,3.9]){const u=(-z0+5)/10.4;b.box(s*2.6,1.1,z0,.18,1.5+2.5*Math.sin(u*PI*.62),.18)}b.c('#1c6fb8',.5).box(3.6,0,4.6,.16,3.4,.16).box(3.6,3.4,4.6,1.3,1.3,.2);b.c('#ffffff',.5).box(3.6,3.75,4.72,.7,.6,.02);b.wall(b.rect(0,0,5.6,8.4),0,1.4);b.zone(b.rect(0,0,7,11),1.4,5.6);b.pop()}
+  // 飛馬鐘塔周邊低石緣花圃框（外擴至 11.2 m，完全避開鐘塔 5.4 m 底座；高度 <0.28 m）
+  b.push(284,.155,-882);b.c('#8d8980',.82).t(2,1.2);
+  for(const s of[-1,1]){b.box(0,0,s*5.55,11.3,.11,.20);b.box(s*5.55,0,0,.20,.11,10.9)}
+  b.c('#3d3225',.95).t(0).cap(b.rect(0,0,10.9,10.9),.07,1);b.pop();
+  // 廣場南緣深灰圓柱石墩車阻（對照街景 A2 左側）
+  for(let x=277;x<=350;x+=3.6){if(x>312&&x<322)continue;b.c('#55595c',.75).t(2,1).cyl(x,.16,-873.6,.24,.26,.60,12);b.c('#2c3033',.6).t(0).cyl(x,.76,-873.6,.25,.22,.05,12)}
   b.done()}
+
+// 松山機場專屬白色雙翼展翅造型路燈（纖細比例，對照街景 A2/A3/A4）
+function apWingLamp(b,x,z,ry=0){
+  b.push(x,.15,z,ry);
+  b.c('#464c50',.55).t(0).cyl(0,0,0,.14,.12,.22,12);
+  b.c('#dce0e2',.38).t(0).cyl(0,.20,0,.088,.058,6.15,12);
+  // 中段修長乳白倒錐燈罩筒＋上下深灰金屬束環（直徑約 17–32 cm，避免過粗）
+  b.c('#5a6266',.45).cyl(0,3.88,0,.095,.095,.06,12).cyl(0,5.24,0,.172,.172,.06,14);
+  b.c('#eff2f0',.26).t(7,.35).cyl(0,3.93,0,.086,.162,1.32,14);
+  b.c('#dce0e2',.38).t(0);
+  for(const s of[-1,1]){
+    b.tube([[0,5.32,0],[s*.42,5.88,0],[s*.98,6.32,0],[s*1.38,6.50,0]],[.038,.032,.026,.022],8);
+    b.tube([[0,5.75,0],[s*.48,6.12,0],[s*.86,6.28,0]],[.020,.018,.016],6);
+    b.c('#c4cbce',.36).box(s*1.36,6.49,0,.44,.055,.19);
+    b.c('#fff6df',.2).t(7,2.4).box(s*1.36,6.46,0,.36,.03,.13);
+    b.c('#dce0e2',.38).t(0);
+  }
+  b.wall(b.rect(0,0,.32,.32),0,6.6);b.pop();
+}
+// 原生 Hedges 輔助：將機場局部折線轉為世界座標取樣點（每 ~0.9 m 一點，配合 road.js 葉卡密度）
+function apHedgePts(P,step=.9){
+  const Q=[];
+  for(let i=0;i<P.length-1;i++){
+    const a=P[i],c=P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]),n=Math.max(1,Math.round(L/step));
+    for(let k=0;k<n;k++)Q.push([lerp(a[0],c[0],k/n)+APX[0],lerp(a[1],c[1],k/n)+APX[1]]);
+  }
+  Q.push([P.at(-1)[0]+APX[0],P.at(-1)[1]+APX[1]]);
+  return Q.map((p,i)=>{
+    const a=Q[Math.max(0,i-1)],c=Q[Math.min(Q.length-1,i+1)],dx=c[0]-a[0],dz=c[1]-a[1],l=Math.hypot(dx,dz)||1;
+    return{x:p[0],z:p[1],nx:-dz/l,nz:dx/l};
+  });
+}
+// 兩次 Chaikin 圓滑化折線（繪製 S 形流線綠籬）
+function apSmooth(P,it=2){
+  for(;it--;){
+    const o=[P[0]];
+    for(let i=0;i<P.length-1;i++){
+      const a=P[i],c=P[i+1];
+      if(i)o.push([lerp(a[0],c[0],.25),lerp(a[1],c[1],.25)]);
+      if(i<P.length-2)o.push([lerp(a[0],c[0],.75),lerp(a[1],c[1],.75)]);
+    }
+    o.push(P.at(-1));P=o;
+  }
+  return P;
+}
+// 在原生 Hedges.p 直接加入交叉花草葉片（紅花 cell=2,v=0；粉紅花 cell=3,v=0；黃花 cell=2,v=1；觀葉草叢 cell=6/7/11）
+function apTuft(HD,lx,lz,y,cell,s=.56,sy=.42,v=0){
+  const x=lx+APX[0],z=lz+APX[1],h=hash2(x*7.1,z*5.3);
+  HD.p.push({x,z,y,a:h*40,s:s*(.85+.3*h),sy:sy*(.82+.36*hash2(z,x)),e:[cell+16*v,h*.8-.1,0,0]});
+}
+function apFlowerLine(HD,P,y,cell=2,v=0,step=.55,s=.54,sy=.38){
+  const pts=apHedgePts(P,step);
+  pts.forEach((p,i)=>{const j=(hash2(p.x*3,p.z*5)-.5)*.14;const h=hash2(p.x*7.1,p.z*5.3);
+    HD.p.push({x:p.x+p.nx*j,z:p.z+p.nz*j,y,a:h*40,s:s*(.85+.3*h),sy:sy*(.82+.36*hash2(p.z,p.x)),e:[cell+16*v,h*.8-.1,0,0]})});
+}
+// 黃底黑字圓形月台站號牌（1–5 號，雙面朝東西，對照街景 A3）
+function apBerthSign(b,x,y,z,num){
+  b.push(x,y,z);
+  b.c('#454d53',.45).t(0).box(0,.38,.12,.06,.34,.24); // 吊掛支架接回雨庇前緣
+  b.pushM(new T.Matrix4().makeRotationZ(PI/2));
+  b.c('#24292e',.45).lathe(0,-.040,0,[[0,0],[.41,0],[.41,.080],[0,.080]],24);
+  b.c('#f0be14',.30).lathe(0,-.046,0,[[0,0],[.37,0],[.37,.092],[0,.092]],24);
+  b.pop();
+  b.c('#16191c',.5);
+  for(const s of[-1,1]){
+    const X=s*.048;
+    if(num===1){b.box(X,-.20,0,.014,.40,.085).box(X,.11,-s*.06,.014,.065,.10)}
+    else if(num===2){b.box(X,.13,0,.014,.065,.24).box(X,-.02,0,.014,.065,.24).box(X,-.20,0,.014,.065,.24).box(X,.01,s*.09,.014,.15,.065).box(X,-.16,-s*.09,.014,.15,.065)}
+    else if(num===3){b.box(X,.13,0,.014,.065,.24).box(X,-.02,0,.014,.065,.22).box(X,-.20,0,.014,.065,.24).box(X,-.20,s*.09,.014,.40,.065)}
+    else if(num===4){b.box(X,-.20,s*.07,.014,.40,.065).box(X,-.02,-s*.09,.014,.22,.065).box(X,-.04,0,.014,.065,.26)}
+    else{b.box(X,.13,0,.014,.065,.24).box(X,-.02,0,.014,.065,.24).box(X,-.20,0,.014,.065,.24).box(X,.01,-s*.09,.014,.15,.065).box(X,-.16,s*.09,.014,.15,.065)}
+  }
+  b.pop();
+}
+// 松山機場入口街道景觀：第一航廈公車月台島長廊、展翅路燈、原生 Hedges 綠籬花圃、標誌與地面標線（對照街景 A1–A4）
+function apStreetscape(){
+  const b=new LB(),m=new LB();
+  const H=(WD.airHedges=[]);
+
+  // 1. 第一航廈前長條公車候車月台島（東段 x=311..344、西段 x=284.5..303.5，中心 z=-912.53，對照街景 A3）
+  const shelter=(x0,x1,nums)=>{
+    const z=-912.53,L=x1-x0,cx=(x0+x1)/2,ST='#4b545b',FR='#3d454b';
+    // 月台地坪與公車側黃色導盲警示條（比照 props.js WD.busSt）
+    b.c('#c2bdb3',.82).t(2,1.5).box(cx,0,z,L,.18,3.06);
+    b.c('#d9b21c',.68).t(0).box(cx,.182,z-1.36,L-.4,.012,.14);
+    // 面向南側小客車道的低矮紅磚花台緣石（對照街景 A3 約兩皮磚高，頂面 y=0.295；上方由原生 Hedges.run 種黃金榕綠籬）
+    b.c('#8d473b',.86).t(4).box(cx,.18,z+1.16,L-.3,.095,.66);
+    b.c('#b8b3a8',.78).t(2,1.2).box(cx,.272,z+1.16,L-.24,.022,.70);
+    b.c('#3b2f22',.95).t(0).box(cx,.275,z+1.16,L-.46,.012,.52);
+    // 斜頂金屬雨庇長廊：厚實收邊壓頂＋銀灰頂板＋淺灰底板＋暖白 LED 燈帶＋橫向鋼構懸臂梁
+    const zN=z-.96,zS=z+.92,yN=3.20,yS=2.70;
+    b.c('#c4c9cc',.36).t(8,1.2).quad([x0,yN,zN],[x1,yN,zN],[x1,yS,zS],[x0,yS,zS]);
+    b.c('#d4d8da',.44).t(0).quad([x1,yN-.11,zN],[x0,yN-.11,zN],[x0,yS-.11,zS],[x1,yS-.11,zS]);
+    b.c('#454d53',.42).box(cx,yN-.13,zN,L+.08,.16,.10).box(cx,yS-.13,zS,L+.08,.15,.10);
+    // 兩端封口側板，使雨庇成完整立體結構
+    for(const ex of[x0,x1]){
+      const s=ex===x0?-1:1;
+      const Q=[[ex,yN-.12,zN],[ex,yN,zN],[ex,yS,zS],[ex,yS-.12,zS]];
+      b.c('#454d53',.42).quad(...(s>0?Q:[...Q].reverse()));
+    }
+    // 藍色航廈公車帶飾條與連續暖白嵌入式 LED 照明燈帶
+    b.c('#1d5c8c',.45).box(cx,yN-.24,zN-.02,L-.2,.11,.04);
+    b.c('#fff2dd',.25).t(7,.85).box(cx,(yN+yS)/2-.125,z-.06,L-1.2,.025,.14);
+    const n=Math.max(3,Math.round(L/4.8)),dx=(L-1.2)/n;
+    for(let i=0;i<=n;i++){
+      const px=x0+.6+dx*i;
+      // 深灰圓鋼柱＋底座法蘭＋上橫梁與斜撐
+      b.c(FR,.45).t(0).cyl(px,.18,z+.66,.10,.09,.10,10).cyl(px,.18,z-.58,.10,.09,.10,10);
+      b.c(ST,.40).cyl(px,.26,z+.66,.06,.058,2.40,12).cyl(px,.26,z-.58,.06,.058,2.76,12);
+      b.bar([[px,yN-.14,zN+.06],[px,yS-.14,zS-.06]],.07,.09);
+      b.bar([[px,2.35,z+.64],[px,2.85,z+.12]],.045,.045);
+      if(i<n){
+        const mx=px+dx*.5,bw=dx-.16;
+        // 鋁框玻璃擋風牆＋交錯發光路線燈箱（比照 WD.busSt）
+        if(i%3===1){
+          b.c('#dfe8ee',.28).t(7,.45).box(mx,.48,z+.66,bw-.36,1.62,.10);
+          b.c('#1d5c8c',.45).t(0).box(mx,1.98,z+.66,bw-.32,.20,.12);
+          b.c(FR,.42).box(mx,2.18,z+.66,bw-.28,.07,.13).box(mx,.44,z+.66,bw-.28,.07,.13);
+        }else{
+          b.c('#7b949c',.12).t(1,2.2).box(mx,.46,z+.66,bw-.08,1.72,.03);
+          b.c(FR,.42).t(0).box(mx,2.19,z+.66,bw,.055,.065).box(mx,.44,z+.66,bw,.055,.065).box(mx,.46,z+.66,.045,1.72,.06);
+          // 柚木色長椅＋深灰鋼腳
+          b.c('#a7763f',.58).box(mx,.48,z+.34,Math.min(2.2,bw-.7),.06,.38).box(mx,.72,z+.52,Math.min(2.2,bw-.7),.16,.04);
+          b.c('#3f464b',.5).box(mx-.72,.18,z+.34,.06,.32,.30).box(mx+.72,.18,z+.34,.06,.32,.30);
+        }
+      }
+    }
+    nums.forEach(([px,num])=>apBerthSign(b,px,2.52,zN-.14,num));
+    b.wall(b.rect(cx,z-.18,L,1.88),0,3.25);
+    // 月台紅磚花台上的原生黃金榕修剪綠籬（由 y=0.29 長至 0.87 m，茂密自然且零重疊）
+    H.push(HD=>{
+      HD.run(apHedgePts([[x0+.55,z+1.16],[x1-.55,z+1.16]],.85),.58,.58,.29,0);
+      for(let x=x0+1.4;x<x1-1.0;x+=3.2)apTuft(HD,x,z+1.16,.76,7,.36,.24,0);
+      apTuft(HD,x0+.85,z+1.16,.80,2,.42,.28,0);apTuft(HD,x1-.85,z+1.16,.80,2,.42,.28,0);
+    });
+  };
+  shelter(311.0,344.0,[[335.5,1],[325.0,2],[314.5,3]]);
+  shelter(284.5,303.5,[[297.5,4],[286.5,5]]);
+
+  // 2. 白色雙翼展翅造型路燈（月台島款置於北緣 z=-913.80、雙臂南北跨展，絕不穿插雨庇）
+  for(const[x,z,ry]of[
+    [289,-913.78,PI/2],[300,-913.78,PI/2],[316,-913.78,PI/2],[328,-913.78,PI/2],[340,-913.78,PI/2],
+    [303,-856.6,0],[318,-856.6,0],[333,-856.6,0],[348,-856.6,0],
+    [295,-871.2,0],[310,-871.2,0],[325,-871.2,0],[340,-871.2,0],
+    [270,-855,0],[268.8,-838,0],[284,-842,0],
+    [253.6,-886,PI/2],[253.6,-868,PI/2],[253.6,-850,PI/2],[253.6,-832,PI/2],
+    [372.0,-892,PI/2],[372.0,-875,PI/2],
+  ])apWingLamp(b,x,z,ry);
+
+  // 3. 原生 Hedges 景觀植栽群（對照街景 A1/A2/A4：3D 葉卡綠籬＋修剪灌木球＋紅／粉紅花叢）
+  H.push(HD=>{
+    // (a) 飛馬鐘塔環繞花圃（完全位於 5.4 m 底座四角 r=3.82 m 外側，低綠籬環＋紅粉花帶＋四角修剪球）
+    const cr=[];for(let i=0;i<=24;i++){const a=i/24*TAU;cr.push([284+Math.cos(a)*4.42,-882+Math.sin(a)*4.42])}
+    HD.run(apHedgePts(cr,.85),.66,.46,.22,0);
+    for(let i=0;i<28;i++){const a=i/28*TAU;apTuft(HD,284+Math.cos(a)*5.02,-882+Math.sin(a)*5.02,.22,i%3?2:3,.52,.34,0)}
+    for(const sx of[-1,1])for(const sz of[-1,1])HD.ball(284+APX[0]+sx*4.75,-882+APX[1]+sz*4.75,.22,.44,1);
+
+    // (b) 入口中央三角綠島（雙弧交錯黃金榕／深綠綠籬＋紅花點綴＋低修剪球，避開 (268.8,-838) 路燈並保持鐘塔視線開闊）
+    HD.run(apHedgePts(apSmooth([[267.0,-869.5],[270.0,-870.2],[273.0,-869.4],[272.4,-860.0],[271.4,-848.0],[270.2,-836.5]]),.9),.82,.54,.19,0);
+    HD.run(apHedgePts(apSmooth([[267.2,-864.5],[267.8,-853.0],[268.3,-841.5]]),.9),.78,.58,.19,1);
+    apFlowerLine(HD,apSmooth([[266.6,-868.5],[270.0,-871.0],[273.5,-868.5]]),.19,2,0,.52,.54,.36);
+    apFlowerLine(HD,apSmooth([[273.3,-862.0],[272.2,-849.0],[270.8,-837.5]]),.19,2,0,.65,.48,.34);
+    for(const[lx,lz,r,st]of[[269.8,-866.0,.52,1],[269.6,-859.0,.48,0],[270.0,-851.5,.50,1],[269.4,-844.5,.42,0],[268.9,-832.0,.38,1]])HD.ball(lx+APX[0],lz+APX[1],.19,r,st);
+
+    // (c) 進場道右側經典 S 形黃金榕大綠籬＋紅花花圃（對照街景 A1 右前景）
+    const sCurve=apSmooth([[286.6,-833.5],[289.8,-838.5],[287.2,-844.2],[290.6,-849.4],[296.8,-852.4]],3);
+    HD.run(apHedgePts(sCurve,.85),1.28,.74,.16,0);
+    apFlowerLine(HD,apSmooth([[285.4,-835.0],[287.6,-839.2],[285.6,-844.2],[288.2,-849.5]]),.16,2,0,.48,.58,.40);
+    apFlowerLine(HD,apSmooth([[290.6,-842.0],[292.4,-846.8],[296.0,-850.0]]),.16,2,0,.55,.54,.36);
+    for(const[lx,lz,r,st]of[[291.2,-836.5,.55,1],[289.2,-846.5,.48,1],[294.2,-848.8,.52,0]])HD.ball(lx+APX[0],lz+APX[1],.16,r,st);
+
+    // (d) 民航局北側沿環道南段雙層景觀綠籬＋紅粉花帶（北移 0.7 m 完全避開民航局弧牆，對照街景 A2 右側）
+    HD.run(apHedgePts(apSmooth([[300.0,-855.7],[311.5,-855.8],[323.5,-855.5],[335.5,-855.8],[346.5,-855.6]]),.9),.74,.48,.16,0);
+    HD.run(apHedgePts([[300.5,-854.4],[315.0,-854.4]],.9),.86,.88,.16,1);
+    HD.run(apHedgePts([[323.5,-854.4],[346.0,-854.4]],.9),.88,.94,.16,1);
+    apFlowerLine(HD,[[301.0,-855.0],[316.0,-855.0]],.16,2,0,.62,.52,.38);
+    apFlowerLine(HD,[[324.0,-855.0],[345.0,-855.0]],.16,3,0,.62,.52,.38);
+    for(const[lx,lz,r,st]of[[306,-855.1,.52,1],[317.8,-854.6,.58,1],[329.5,-855.1,.54,0],[341.0,-855.1,.54,1]])HD.ball(lx+APX[0],lz+APX[1],.16,r,st);
+
+    // (e) 地面停車場西緣與北緣自然修剪矮綠籬（避開種類 5 停車格至少 0.85 m）
+    HD.run(apHedgePts([[319.0,-899.4],[319.0,-879.0]],.9),.74,.56,.16,1);
+    HD.run(apHedgePts([[320.6,-901.05],[350.6,-901.05]],.9),.62,.48,.16,0);
+    for(const[lx,lz,r,st]of[[319.0,-878.2,.44,0],[319.0,-900.8,.46,1],[351.4,-900.8,.44,1]])HD.ball(lx+APX[0],lz+APX[1],.16,r,st);
+
+    // (f) 出口段西側紅磚圍牆後方茂密高綠籬（與紅磚牆 x=252.2 分隔 0.55 m，零重疊，對照街景 A4 右側）
+    HD.run(apHedgePts([[251.1,-878.5],[251.1,-831.5]],.95),.92,1.38,.15,1);
+  });
+
+  // 4. 進場道右側機場黑灰直立導覽牌（對照街景 A1 右側；環道南段號誌改由既有 M.xs 原生號誌繪製）
+  b.push(288.2,.15,-851.8,.25);
+  b.c('#55595c',.6).t(0).box(0,0,0,1.35,.14,.32);
+  b.c('#24292e',.48).box(0,.14,0,1.22,2.78,.20);
+  b.c('#e8ecf0',.4).box(0,2.15,.11,.92,.16,.015).box(0,1.68,.11,.84,.10,.015).box(0,1.34,.11,.84,.10,.015);
+  b.c('#e8be1a',.4).box(-.36,2.50,.11,.20,.20,.015);
+  b.wall(b.rect(0,0,1.35,.32),0,2.95);b.pop();
+
+  // 6. 出口段西側矮紅磚圍牆＋石壓頂＋磚柱（後方綠籬由原生 Hedges 繪製，對照街景 A4 右側）
+  b.c('#8a4439',.86).t(4).box(252.2,.0,-855.0,.32,.94,48);
+  b.c('#b8b3a8',.78).t(2,1.2).box(252.2,.94,-855.0,.38,.07,48.1);
+  for(let z=-878;z<=-832;z+=6)b.c('#7e3d33',.86).t(4).box(252.2,.0,z,.42,1.04,.42);
+  b.wall(b.rect(252.2,-855.0,.45,48),0,1.1);
+
+  // 7. 地面特殊標線：環道南段減速條紋（街景 A2，退開行穿線不重疊）＋出口段黃色網狀線與綠底白條行穿線（街景 A4）
+  const Y=.028;
+  m.c('#e6e6de',.72).t(0);
+  for(let i=0;i<5;i++)apLine(m,[[304.2+i*1.35,-868.0],[304.2+i*1.35,-859.0]],.26,Y);
+  m.c('#e0aa16',.72);
+  const wx0=255.8,wx1=265.4,wz0=-866.5,wz1=-858.5;
+  apLine(m,[[wx0,wz0],[wx1,wz0],[wx1,wz1],[wx0,wz1],[wx0,wz0]],.22,Y);
+  for(let k=-6;k<=12;k++){
+    const a=wx0+k*1.8,xA=Math.max(wx0,Math.min(wx1,a)),zA=wz0+(xA-a),xB=Math.max(wx0,Math.min(wx1,a+wz1-wz0)),zB=wz0+(xB-a);
+    if(Math.hypot(xB-xA,zB-zA)>.5)apLine(m,[[xA,zA],[xB,zB]],.16,Y);
+    const b0=wx0+k*1.8,xC=Math.max(wx0,Math.min(wx1,b0)),zC=wz1-(xC-b0),xD=Math.max(wx0,Math.min(wx1,b0+wz1-wz0)),zD=wz1-(xD-b0);
+    if(Math.hypot(xD-xC,zD-zC)>.5)apLine(m,[[xC,zC],[xD,zD]],.16,Y);
+  }
+  m.c('#2b8a5c',.78).quad([wx0,Y-.004,-857.6],[wx1,Y-.004,-857.6],[wx1,Y-.004,-854.0],[wx0,Y-.004,-854.0]);
+  m.c('#ecece4',.7);for(let x=wx0+.5;x<=wx1-.4;x+=.95)apLine(m,[[x,-857.4],[x,-854.2]],.42,Y);
+  m.done(0,lkMk({polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}));
+  b.done(700);
+}
+
 // 圍牆：機場地界內縮 1 m，航廈前庭與道路處留空
 function apFence(){const F=M.air.fence,b=new LB(),n=F.length-1;let A=0;for(let i=0;i<n;i++)A+=F[i][0]*F[i+1][1]-F[i+1][0]*F[i][1];const sg=A>0?1:-1;let cnt=0;
   for(let i=0;i<n;i++){const p=F[i],q=F[i+1],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<1)continue;const ux=(q[0]-p[0])/L,uz=(q[1]-p[1])/L,nx=-uz*sg,nz=ux*sg,k=Math.max(1,Math.round(L/6)),l=L/k,ry=-Math.atan2(uz,ux);
-    for(let j=0;j<k;j++){const s=(j+.5)*l,x=p[0]+ux*s+nx*1.1,z=p[1]+uz*s+nz*1.1;if(x>196&&x<445&&z>-990)continue;const r=OCC.rect(x+APX[0],z+APX[1],ry,-l/2+.3,l/2-.3,-.16,.16);if(OCC.hit(r,.05,2.6,'lrb'))continue;const e=NAV.nearest(x+APX[0],z+APX[1],0,e=>'ABCDEF'.includes(e.t)||e.t==='T',34);if(e&&!(e.e.t==='T'&&e.y<-1.5)&&e.d<e.e.w+(SWW[e.e.t]||0)+.7)continue;
+    for(let j=0;j<k;j++){const s=(j+.5)*l,x=p[0]+ux*s+nx*1.1,z=p[1]+uz*s+nz*1.1;if(x>110&&x<530&&z>-965)continue;const r=OCC.rect(x+APX[0],z+APX[1],ry,-l/2+.3,l/2-.3,-.16,.16);if(OCC.hit(r,.05,2.6,'lrb'))continue;const e=NAV.nearest(x+APX[0],z+APX[1],0,e=>'ABCDEF'.includes(e.t)||e.t==='T',34);if(e&&!(e.e.t==='T'&&e.y<-1.5)&&e.d<e.e.w+(SWW[e.e.t]||0)+.7)continue;
       b.push(x,0,z,ry);b.c('#c6c4ba',.85).t(2,1.6).box(0,0,0,l,1.5,.18);b.c('#aeaba0',.85).t(0).box(-l/2+.12,0,0,.26,2.5,.26);b.c('#7e8a86',.5).box(0,2.35,0,l,.06,.06).box(0,1.95,0,l,.04,.04).box(0,1.7,0,l,.04,.04);for(let u=-l/2+.6;u<l/2;u+=.6)b.box(u,1.5,0,.035,.88,.035);b.wall(b.rect(0,0,l,.24),0,2.5);b.pop();cnt++}}
+  // 民權東路北側與民族東路北側沿街 3 m 灰色方格預鑄混凝土機場圍牆（對照街景 A5、J031、J030）
+  const wallSeg=(P)=>{for(let i=0;i<P.length-1;i++){const a=P[i],c=P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]),ux=(c[0]-a[0])/L,uz=(c[1]-a[1])/L,k=Math.max(1,Math.round(L/4.5)),l=L/k,ry=-Math.atan2(uz,ux);
+    for(let j=0;j<k;j++){const s=(j+.5)*l,wx=a[0]+ux*s,wz=a[1]+uz*s,x=wx-APX[0],z=wz-APX[1];
+      const r=OCC.rect(wx,wz,ry,-l/2+.2,l/2-.2,-.28,.28);if(OCC.hit(r,.05,3.2,'lrb'))continue;
+      const e=NAV.nearest(wx,wz,0,e=>'ABCDEFT'.includes(e.t),28);if(e&&!(e.e.t==='T'&&e.y<-1.5)&&e.d<e.e.w+(SWW[e.e.t]||0)+.4)continue;
+      b.push(x,0,z,ry);
+      b.c('#9ea09b',.86).t(2,1.5).box(0,0,0,l,2.95,.26);
+      b.c('#868984',.88).box(0,.55,.13,l-.65,1.85,.04).box(0,.55,-.13,l-.65,1.85,.04);
+      b.c('#b5b6b0',.82).t(0).box(-l/2,0,0,.38,3.15,.40).box(0,2.95,0,l+.06,.16,.38);
+      b.wall(b.rect(0,0,l,.4),0,3.2);b.pop();cnt++}}};
+  wallSeg([[434,-1491.8],[545,-1500.2],[595,-1501.8]]);
+  wallSeg([[196,-1624.0],[268,-1558.5],[323,-1508.5]]);
   LMK.fence=cnt;if(b.g.n)b.done(520)}
 // 起降客機
 function apFly(){const[r0,r1]=M.air.runway.map(p=>[p[0]+APX[0],p[1]+APX[1]]);
   const p=new LB();lmPlane(p,'#d08a1c');p.c('#ff2a1c').t(7,30).cyl(0,2,0,.14,.14,.2,8);p.c('#ffffff').t(7,40).box(-1.4,-1.2,5.2,.3,.3,.3).box(1.4,-1.2,5.2,.3,.3,.3);const m=addMesh(p.g.build(),lkMat(),{cast:1});m.frustumCulled=false;const A=V3(r1[0]+12,3.7,r1[1]+.5),B=V3(r0[0]-12,3.7,r0[1]-.5),d=B.clone().sub(A).normalize();let t=20;const e=new T.Euler(0,0,0,'YXZ');LMK.st.push((dt,c)=>{t+=dt;const T_=95,u=t%T_,ln=(t/T_|0)%2;if(u>62){m.visible=false;return}m.visible=true;let s,h,pt;if(!ln){const q=Math.max(0,u-5);const v=Math.min(q*3.2,82);s=q*3.2<82?1.6*q*q:1050+82*(q-25.6);const a=Math.max(0,s-820);h=a<900?a*a/900*.075:67.5+(a-900)*.15;pt=-Math.min(.17,a*.0009)}else{const q=62-u;s=q<26?1010-1.2*q*q:199-72*(q-26);const a=Math.max(0,250-s);h=a<200?a*a/200*.026:5.2+(a-200)*.052;pt=-(h>0?.045:0)}m.position.set(A.x+d.x*s,3.7+h,A.z+d.z*s);if(ln?s<-3800:s>5200)m.visible=false;e.set(pt,Math.atan2(d.x,d.z),0);m.quaternion.setFromEuler(e);m.updateMatrix();LMK.plane=m.visible?m.position:null})}
-function lmAirport(){if(!M.air)return;LB.X=new T.Matrix4().makeTranslation(APX[0],0,APX[1]);try{apGround();apTerminals();apBuildings();apPlanes();apPlaza();apFence()}finally{LB.X=null}apFly()}
+function lmAirport(){if(!M.air)return;LB.X=new T.Matrix4().makeTranslation(APX[0],0,APX[1]);try{apGround();apTerminals();apBuildings();apPlanes();apPlaza();apStreetscape();apFence()}finally{LB.X=null}apFly()}
 // ── 北宜公路管制口（台9線 68.5K 附近）：黃色閘門、紅頂鐵皮屋、路面「北宜公路」標字
 function lmGate(){const r=WD.rib.filter(q=>q.t==='M'&&q.n==='北宜公路').sort((a,b)=>b.s.at(-1)-a.s.at(-1))[0];if(!r||!M.ext?.sGT){for(const[n,f]of[['lmShut',lmShut],['lmNangang',lmNangang],['lmN5Gore',lmN5Gore]]){LMK.fn_=n;f()}return}const S0=M.ext.sGT/10,at=s=>mtAtS(r,s);
   const p0=at(S0+20),hs=sd=>GND.terr(p0[0]+p0[3]*sd*34,p0[2]+p0[4]*sd*34),V=hs(1)<hs(-1)?1:-1; // V：靠平原（下邊坡）側

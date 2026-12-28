@@ -44,8 +44,9 @@ float bVh(ivec2 c){return float(bHs(c,5)&255u)/127.5-1.;}
 float bVn(vec2 p){ivec2 i=ivec2(floor(p));vec2 f=p-vec2(i);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(bVh(i),bVh(i+ivec2(1,0)),f.x),mix(bVh(i+ivec2(0,1)),bVh(i+ivec2(1,1)),f.x),f.y);}
 float bmp(vec2 p,float k){vec2 a=vec2(p.x*.857+p.y*.515,p.y*.857-p.x*.515),c=vec2(p.x*.342-p.y*.94,p.y*.342+p.x*.94);return k*.0016*bVn(a/9.)+(.25+.75*k)*(bEv(a,k,26.,1,.62,3.5,7.5,.052,.35)+bEv(c,k,8.5,2,.14,.5,1.3,.026,.1));}`;
 const GND={hf:null,berm(x,z){for(const[a,b,w,n]of M.berm||[]){const i=(x-M.b[0])/M.g,j=(z-M.b[1])/M.g;if(i>a&&j>b&&i<a+w-1&&j<b+n-1){const h=this.terr(x,z);return h>.06?h:0}}return 0},mh:new Hash(4),
-  // 柏油面的起伏：依道路等級（見 BMP）；橋面另有伸縮縫（見 xwJoint／bridgeJoints），o.jn／o.jd 回報最近的一道與距離；孔蓋四周下陷
-  rough(x,z,b,o){let k=BK_.st,h=0,J=null,f=9;if(b){const r=b.s.r;if(r.t!=='M'){k=HWY(r)?BK_.hw:BK_.xw;J=r.js?.[b.s.i];if(J)f=r.s[b.s.i]+b.t*b.s.l-J.s}}
+  // 柏油面的起伏：依道路等級（見 BMP）；橋面另有伸縮縫（見 xwJoint／bridgeJoints），o.jn／o.jd 回報最近的一道與距離；山路減速帶（r.rmb）回報 o.rb／o.rbu；孔蓋四周下陷
+  rough(x,z,b,o){let k=BK_.st,h=0,J=null,f=9;if(b){const r=b.s.r;if(r.t!=='M'){k=HWY(r)?BK_.hw:BK_.xw;J=r.js?.[b.s.i];if(J)f=r.s[b.s.i]+b.t*b.s.l-J.s}
+      else if(r.rmb?.[b.s.i]){const s=r.s[b.s.i]+b.t*b.s.l;for(const q of r.rmb[b.s.i]){if(Math.abs(b.lat-q.o)>q.hw)continue;const u=s-q.s0,u1=(q.n-1)*q.sp;if(u<-.35||u>u1+.35)continue;if(o){o.rb=q;o.rbu=u}const du=u-clamp(Math.round(u/q.sp),0,q.n-1)*q.sp;if(Math.abs(du)<.14){const c=Math.cos(du/.14*PI*.5);h+=.013*c*c}break}}}
     else{const l=this.jb?.at(x,z);if(l)for(const q of l){const dx=x-q.x,dz=z-q.z,d=dx*q.tx+dz*q.tz;if(Math.abs(d)<2.4&&Math.abs(dz*q.tx-dx*q.tz)<q.w&&Math.abs(d)<Math.abs(f)){J=q;f=d}}}
     if(J){if(o){o.jn=J;o.jd=f}if(Math.abs(f)<.7)h-=J.k*(.016*Math.exp(-f*f/.05)-.008*Math.exp(-((Math.abs(f)-.34)**2)/.02))}h+=BMP(x,z,k);const l=this.mh.at(x,z);if(l)for(const m of l){const d=Math.hypot(x-m.x,z-m.z);if(d<m.r+.3)h-=m.d*(1-sstep(m.r-.05,m.r+.3,d))}return h},rb:new Hash(16),pl:new Map(),
   terr(x,z){const X=M.b[0],Z=M.b[1],G=M.g;let fx=clamp((x-X)/G,0,M.gx-1.001),fz=clamp((z-Z)/G,0,M.gz-1.001);const i=fx|0,j=fz|0,a=fx-i,b=fz-j,h=this.hf,k=j*M.gx+i;return a+b<1?h[k]+(h[k+1]-h[k])*a+(h[k+M.gx]-h[k])*b:h[k+M.gx+1]+(h[k+M.gx]-h[k+M.gx+1])*(1-a)+(h[k+1]-h[k+M.gx+1])*(1-b)},
@@ -60,7 +61,7 @@ const GND={hf:null,berm(x,z){for(const[a,b,w,n]of M.berm||[]){const i=(x-M.b[0])
   q(x,z,yh,o={}){let y=-1e3,sf=0,nx=0,ny=1,nz=0;let t=this.terr(x,z);if(!this.tunnelHole(x,z,t)&&t<yh+1.6){y=t;
       if(t<-.06&&yh>-.3&&this.deck(x,z)){y=0;sf=0}else if(t<-1){sf=3}else if(Math.abs(t)<.06){const w=this.walk(x,z);y=w;sf=w?1:0;if(!w&&!this.onRoad(x,z))sf=2}else{sf=2;const e=.8,a=this.terr(x+e,z),b=this.terr(x,z+e);nx=-(a-t)/e;nz=-(b-t)/e;const l=Math.hypot(nx,1,nz);nx/=l;ny=1/l;nz/=l}}
     const r=this.rib(x,z,yh);if(r&&r.y>y-.02){y=r.y;sf=0;const s=r.s,g=lerp(s.ga,s.gb,r.t);const b=s.b0===undefined?0:lerp(s.b0,s.b1,r.t),l=Math.hypot(g,b,1);nx=(b*s.tz-g*s.tx)/l;ny=1/l;nz=(-g*s.tz-b*s.tx)/l;}
-    if(y<-900){y=t;sf=2}o.ro=0;o.jn=null;if(sf===0&&y>-900)y+=o.ro=this.rough(x,z,r&&r.y>y-.02?r:null,o);o.y=y;o.nx=nx;o.ny=ny;o.nz=nz;o.surf=sf;return o},
+    if(y<-900){y=t;sf=2}o.ro=0;o.jn=null;o.rb=null;if(sf===0&&y>-900)y+=o.ro=this.rough(x,z,r&&r.y>y-.02?r:null,o);o.y=y;o.nx=nx;o.ny=ny;o.nz=nz;o.surf=sf;return o},
   deck(x,z){const l=NAV.sh.at(x,z);if(l)for(const s of l){if(s.y>.05||s.y1>.05||s.y<-.05||!'ABCDEF'.includes(s.e.t))continue;const dx=x-s.x,dz=z-s.z,t=dx*s.tx+dz*s.tz;if(t<-1||t>s.l+1)continue;if(Math.abs(dx*-s.tz+dz*s.tx)<s.w+.45)return true}return false},
   onRoad(x,z){const l=NAV.sh.at(x,z);if(l)for(const s of l){const dx=x-s.x,dz=z-s.z,t=dx*s.tx+dz*s.tz;if(t<-6||t>s.l+6)continue;if(Math.abs(dx*-s.tz+dz*s.tx)<s.w+5.4)return true}if(z<-1820.5&&z>-1920.5&&x>-141.2&&x<958.8)return true;return false}};
 // 山路曲線細分：讓髮夾彎圓滑

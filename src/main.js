@@ -23,7 +23,8 @@ function camStep(dt,car,P,Qt){const c=GL.cam,f=_cf.set(0,0,1).applyQuaternion(Qt
   if(INP.lookT>0){INP.lookT-=dt;CAM.ox=clamp(CAM.ox-INP.mx*.005,-PI,PI);CAM.oy=clamp(CAM.oy+INP.my*.003,-.25,.7)}else{CAM.ox=damp(CAM.ox,0,4,dt);CAM.oy=damp(CAM.oy,0,4,dt)}INP.mx=INP.my=0;INP.wh=0;
   const sh=CAM.sh=Math.max(0,CAM.sh-dt*2.4);const t=U.uTime.value;const rough=(car.gr&&car.W[2].surf===2?.35:0)+sstep(50,95,sp)*.16;const k=sh*sh*.30+rough*.05*clamp(sp/14);const jx=(Math.sin(t*61)+Math.sin(t*43.7))*.5*k,jy=(Math.sin(t*53.3)+Math.sin(t*37.1+1))*.5*k;
   CAM.jt=(CAM.jt??9)+dt;const jp=CAM.jt<.4?CAM.jk*Math.sin(CAM.jt*75)*Math.exp(-CAM.jt*20)*.0045:0; // 伸縮縫的短促震動
-  if(CAM.mode>=2){const hood=CAM.mode===2;const d=car.d;_ct.copy(P).addScaledVector(u,hood?d.hy-car.hcg+.02:.62-car.hcg).addScaledVector(f,hood?(d.bike?.22:.12):d.hz*.96);c.position.copy(_ct);const l=_cl.copy(f);if(INP.lookB)l.negate();if(CAM.ox)l.applyAxisAngle(_cy,CAM.ox);c.up.copy(u);c.position.y+=jy*.25;c.lookAt(_ct.add(l));c.rotateZ(clamp(-car.latG*.012,-.02,.02));c.rotateX(jp);fovTo(c,68+sstep(10,85,sp)*16,dt,4);CAM.init=0;return}
+  CAM.rt=(CAM.rt??9)+dt;const rp=CAM.rt<.28?CAM.rk*Math.sin(CAM.rt*105)*Math.exp(-CAM.rt*26):0; // 減速帶的高頻連續震動
+  if(CAM.mode>=2){const hood=CAM.mode===2;const d=car.d;_ct.copy(P).addScaledVector(u,hood?d.hy-car.hcg+.02:.62-car.hcg).addScaledVector(f,hood?(d.bike?.22:.12):d.hz*.96);c.position.copy(_ct);const l=_cl.copy(f);if(INP.lookB)l.negate();if(CAM.ox)l.applyAxisAngle(_cy,CAM.ox);c.up.copy(u);c.position.y+=jy*.25+rp*.018;c.lookAt(_ct.add(l));c.rotateZ(clamp(-car.latG*.012,-.02,.02)+rp*.0018);c.rotateX(jp+rp*.0055);fovTo(c,68+sstep(10,85,sp)*16,dt,4);CAM.init=0;return}
   const far=CAM.mode===1;
   // Orbit uses a narrow field of view. Start the chase camera at its driving
   // FOV so the bumper is visible immediately after selecting a car.
@@ -41,7 +42,7 @@ function camStep(dt,car,P,Qt){const c=GL.cam,f=_cf.set(0,0,1).applyQuaternion(Qt
   const a=CAM.yaw+CAM.ox+(INP.lookB?PI:0);const el=.06+CAM.oy-CAM.pt*.82;const ce=Math.cos(el);const tx=P.x,tz=P.z,tyy=P.y+.62+Math.max(0,car.d.hy-1.52)*.94;
   let dx=-Math.sin(a)*ce,dz=-Math.cos(a)*ce,dy=Math.sin(el);let dist=D;const L=_wl;WD.walls.near(tx,tz,D+1,L);for(const w of L){if(tyy>w.y1||tyy+H<w.y0||w.bar)continue;const ex=w.X-w.x,ez=w.Z-w.z;const den=dx*ez-dz*ex;if(Math.abs(den)<1e-6)continue;const q=((w.x-tx)*ez-(w.z-tz)*ex)/den,r=((w.x-tx)*dz-(w.z-tz)*dx)/den;if(q>0&&q<dist+.4&&r>-.02&&r<1.02)dist=Math.max(1.6,q-.4)}
   CAM.dd=dist<CAM.dd||!CAM.dd?dist:damp(CAM.dd,dist,3,dt);const dd=CAM.dd;c.position.set(tx+dx*dd,tyy+dy*dd+H*(dd/D)*.62+.28,tz+dz*dd);const g=GND.q(c.position.x,c.position.z,c.position.y+.6,_cg);if(c.position.y<g.y+.5)c.position.y=g.y+.5;
-  c.position.x+=jx*.3;c.position.y+=jy*.3;const la=4.2;_ct.set(tx-dx*la,tyy+.42-dy*la*.75,tz-dz*la);c.up.set(0,1,0);c.lookAt(_ct);c.rotateZ(clamp(-car.latG*.016,-.03,.03)+jx*.02);c.rotateX(jp*.5);fovTo(c,(far?56:60)+sstep(8,92,sp)*21,dt,3.2)}
+  c.position.x+=jx*.3;c.position.y+=jy*.3+rp*.028;const la=4.2;_ct.set(tx-dx*la,tyy+.42-dy*la*.75,tz-dz*la);c.up.set(0,1,0);c.lookAt(_ct);c.rotateZ(clamp(-car.latG*.016,-.03,.03)+jx*.02+rp*.0014);c.rotateX(jp*.5+rp*.0038);fovTo(c,(far?56:60)+sstep(8,92,sp)*21,dt,3.2)}
 const _cf=V3(),_cu=V3(),_ct=V3(),_cl=V3(),_cy=V3(0,1,0),_cg={},_wl=[];
 function fovTo(c,f,dt,k){const n=damp(c.fov,f,k,dt);if(Math.abs(n-c.fov)>.004){c.fov=n;c.updateProjectionMatrix()}}
 // ───────── 天氣 ─────────
@@ -55,7 +56,7 @@ const WX={over:.35,wet:0,rain:0,haze:1,tg:'clear',T:{clear:{over:.18,wet:0,rain:
 const H=1/120,_tp=[],_cp=[];
 const GAME={state:'boot',tod:15.6,todRate:1/115,car:null,view:null,riv:[],lights:0,rew:[],rewT:0,ts:1,dirt:0,
   onBreak(c,car){if(car===this.car){SK?.add('smash',c.ms>150?60:30,'撞飛路邊物');AUD.hit(.35,0)}},
-  setCar(id,col,at,trim,tire,susp){const p=this.car;const pos=at||(p?[p.p.x,p.p.y-p.hcg,p.p.z,p.yaw]:[0,0,0,0]);const spec=carSpec(id,trim??PRO.d?.trim?.[id],tire??PRO.d?.tire?.[id],susp??PRO.d?.susp?.[id]);const paint=col||PRO.d.paint[id]||spec.col;const c=this.car=new Car(spec);c.id=id;c.trim=spec.trim;c.tire=spec.tire;c.susp=spec.susp;if(this.view&&this.view.id===id&&this.view.root.parent){this.view.setPaint(paint);this.view.setPlate(plateOf(id))}else{if(this.view){this.view.dispose()}this.view=new CarView(id,{col:paint})}c.place(...pos);c.pp=c.p.clone();c.pq=c.q.clone();c.onHit=(j,x,y,z,kind,ag)=>this.hit(c,j,x,y,z,kind,ag);c.onJoint=(q,i)=>this.joint(c,q,i);this.rew.length=0;CAM.init=0;AUD.setCar(spec);return c},
+  setCar(id,col,at,trim,tire,susp){const p=this.car;const pos=at||(p?[p.p.x,p.p.y-p.hcg,p.p.z,p.yaw]:[0,0,0,0]);const spec=carSpec(id,trim??PRO.d?.trim?.[id],tire??PRO.d?.tire?.[id],susp??PRO.d?.susp?.[id]);const paint=col||PRO.d.paint[id]||spec.col;const c=this.car=new Car(spec);c.id=id;c.trim=spec.trim;c.tire=spec.tire;c.susp=spec.susp;if(this.view&&this.view.id===id&&this.view.root.parent){this.view.setPaint(paint);this.view.setPlate(plateOf(id))}else{if(this.view){this.view.dispose()}this.view=new CarView(id,{col:paint})}c.place(...pos);c.pp=c.p.clone();c.pq=c.q.clone();c.onHit=(j,x,y,z,kind,ag)=>this.hit(c,j,x,y,z,kind,ag);c.onJoint=(q,i)=>this.joint(c,q,i);c.onRumble=(q,k,i)=>this.rumbleStrip(c,q,k,i);this.rew.length=0;CAM.init=0;AUD.setCar(spec);return c},
   hit(c,j,x,y,z,kind,ag){if(this.hT>U.uTime.value-.09)return;this.hT=U.uTime.value;const k=clamp(j/9);CAM.sh=Math.min(1,CAM.sh+k*.9+.1);AUD.hit(k,kind);rumble(k,k,160);if(kind!==2)FX.burst(x,y,z,4+k*22|0,c.v.x,c.v.z);if(kind!==2&&j>2.2)SK.crash(j);if(kind===3&&ag&&j>3)this.st.crash=(this.st.crash||0)+1;
     // 玩家騎機車遭受猛烈撞擊時，車體倒下且騎士飛出，數秒後自動扶起
     if(c.d.bike&&!c.down&&kind!==0&&j>4.2){
@@ -68,6 +69,8 @@ const GAME={state:'boot',tod:15.6,todRate:1/115,car:null,view:null,riv:[],lights
     }},
   // 壓過伸縮縫：前後軸各一下，聲音、鏡頭與手把同步；左右輪只算一次
   joint(c,q,i){const a=i>>1,t=U.uTime.value,k=c.jT??=[[],[]];if(!c.W[i].on||k[a][0]===q&&t-k[a][1]<.5)return;k[a]=[q,t];const v=q.k*sstep(1.5,24,c.spd);if(v<.05)return;AUD.joint(v,a);CAM.jk=v*(a?.8:1);CAM.jt=0;rumble(v*.22,v*.5,50)},
+  // 壓過減速帶：每條標線前後軸各觸發一次短促震動，同軸同條去重
+  rumbleStrip(c,q,idx,i){const a=i>>1,t=U.uTime.value,k=c.rT??=[[],[]];if(!c.W[i].on||k[a][0]===q&&k[a][1]===idx&&t-k[a][2]<.35)return;k[a]=[q,idx,t];const st=clamp(.072/(c.su?.x0||.072),.85,1.25),v=sstep(1.2,22,c.spd)*st;if(v<.05)return;AUD.rumble(v,a,c.spd);CAM.rk=v*(a?.85:1);CAM.rt=0;rumble(v*.32,v*.65,38)},
   st:{},
   place(x,z,yaw,y){const n=NAV.nearest(x,z,y??null,e=>e.t!=='F'&&e.t!=='R',120);let Y=y;if(Y==null){const g=GND.q(x,z,n?n.y+1.5:GND.terr(x,z)+2);Y=g.y}this.car.place(x,Y,z,yaw);this.car.down=0;this.car.pp.copy(this.car.p);this.car.pq.copy(this.car.q);CAM.init=0;CAM.dd=0;this.rew.length=0;GL.prevVP=null;TRF.a.length=0;RAGDOLL.clear();TRF.fill=1;for(let i=0;i<60;i++)stepTraffic(.03,this.car,[this.car]);TRF.fill=0;fillInst(this.car.p,true);WD.forest.fill(this.car.p,true);PARK.dirty=1},
   // 放到最近道路

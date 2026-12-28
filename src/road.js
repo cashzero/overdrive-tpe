@@ -345,7 +345,7 @@ function buildRoads(){
     }if(!((e.dm?e.dm.h:e.lk[0])>.5))continue;
     // 人行道植栽帶
     if('AB'.includes(e.t)||(e.t==='C'&&hash2(e.i,21)<.3))for(const sd of[-1,1]){const o=sd*(e.w+1.08);let run=[],L=0,st=0,skip=0;const fl=()=>{if(run.length>4)HD.run(run,.80,.50,.14,st);run=[]};for(let s=e.rs0;s<=e.rs1;s+=1){if(skip>0){skip--;continue}if(L<=0){fl();if(hash2(s,e.i+sd)<.52){skip=5+R()*14|0;continue}L=6+R()*13|0;st=styleOf(e,s|0)}L--;const q=eAt(e,s),x=q[0]+q[3]*o,z=q[2]+q[4]*o;if(isWalk(x,z)&&isWalk(x+q[3]*.5*sd,z+q[4]*.5*sd)&&!strict(x-q[3]*.5,z-q[4]*.5)&&!strict(x+q[3]*.5,z+q[4]*.5)&&!SH.at(x,z)&&!OCC.hit(OCC.circ(x,z,1.05),.05,2.4,'lr'))run.push({x,z,nx:q[3],nz:q[4]});else fl()}fl()}}
-  HD.build();if(bd.n)addMesh(bd.build(),bedMat());if(EDG.length)addMesh(PG.merge(EDG),propMat(),{cast:0});
+  for(const f of WD.airHedges||[])f(HD);HD.build();if(bd.n)addMesh(bd.build(),bedMat());if(EDG.length)addMesh(PG.merge(EDG),propMat(),{cast:0});
   // 匝道落地口的停止線、箭頭、讓路線、槽化線（街景並排比對後補上）
   for(const[x,z,a,l,w,c,k]of M.mouth||[]){const X=x/100,Z=z/100,q=GND.rib(X,Z,.4,1.);DP.add(X,(q?Math.max(q.y,0)+.02:0)+.012,Z,a/1000,l/100,w/100,c,k,.18)}
   buildBusBayMarks();

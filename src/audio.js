@@ -246,6 +246,7 @@ const AUD={x:null,st:store.get('radio',0),
     }
   },
   joint(v,a){v*=CAM.mode>=2?1.2:1;this.burst(240,.9,.085,.42*v,'lowpass',70);this.tone(a?62:70,.075,.34*v,'sine',40);this.burst(1250,1.4,.022,.07*v)}, // 伸縮縫：a 0 前軸 1 後軸
+  rumble(v,a,sp=15){v*=CAM.mode>=2?1.22:1;const k=clamp(sp/24);this.burst(220+k*140,1.1,.048,.34*v,'bandpass',95);this.tone((a?76:88)+k*26,.042,.26*v,'sine',48)}, // 減速帶：連續胎噪低頻敲擊
   thunder(){const x=this.x;if(!x)return;setTimeout(()=>{this.burst(180,.4,3.6,.75,'lowpass',45);setTimeout(()=>this.burst(120,.4,2.6,.5,'lowpass',40),420)},300+Math.random()*1200)},
   rew(){this.burst(700,3,1.0,.12,'bandpass',3200);this.tone(220,1.0,.05,'sawtooth',880)},
   ui(n){const T=(...a)=>this.tone(...a);switch(n){case'mv':T(1250,.035,.025,'square');break;case'ok':T(660,.07,.06,'triangle');T(990,.1,.06,'triangle',null,.05);break;case'bk':T(520,.08,.05,'triangle',330);break;case'cp':T(880,.09,.10,'triangle');T(1320,.18,.09,'triangle',null,.07);break;case'cd':T(440,.18,.16,'square');break;case'go':T(880,.5,.18,'square');break;case'near':T(1500,.10,.05,'sine',2300);break;case'cam':this.burst(5200,1,.05,.3);T(2400,.06,.08,'square');T(2400,.06,.08,'square',null,.11);break;case'lan':[523,659,784,1047,1319].forEach((f,i)=>T(f,.7,.07,'sine',null,i*.09));break;case'disc':[587,880].forEach((f,i)=>T(f,.35,.08,'triangle',null,i*.12));break;case'lv':case'win':[523,659,784,1047].forEach((f,i)=>{T(f,.5,.09,'triangle',null,i*.10);T(f*1.5,.5,.04,'sine',null,i*.10)});break;case'fin':[523,494,523].forEach((f,i)=>T(f,.35,.08,'triangle',null,i*.13));break}},
