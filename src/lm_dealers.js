@@ -105,7 +105,7 @@ function dlGlassQuad(b,p0,p1,p2,p3){
 }
 function dlGlassDone(){
   if(!DLGL||!DLGL.n)return;
-  const mat=new T.MeshStandardMaterial({color:'#9dc2d6',roughness:.06,metalness:.22,transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide});
+  const mat=patch(new T.MeshStandardMaterial({color:'#9dc2d6',roughness:.06,metalness:.22,transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide}),{key:'dlgl',nosvf:1}); // 受光材質必經 patch()：lights_fragment_begin 已全域改寫，要用到它宣告的 vWP／wUv／uSh
   const m=new T.Mesh(DLGL.build(),mat);
   m.renderOrder=7;m.userData.noH=1;GL.scene.add(m);
 }
