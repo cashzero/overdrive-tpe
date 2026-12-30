@@ -385,7 +385,7 @@ function goreFill(RB,G){WD.fill=[];for(const r of RB){if(r.t!=='R')continue;cons
     // 端牆：矮胸牆封住兩道護欄之間
     const c_=C.at(-1),HE=c_[1]-Math.max(GND.terr(c_[0],c_[2]),0)<.6?.3:.95,A={g:S.at(-1).g},k0=Math.min(.3,A.g*.3)/A.g,dx=C.at(-1)[0]-C.at(-2)[0],dz=C.at(-1)[2]-C.at(-2)[2],l=Math.hypot(dx,dz)||1,tx=dx/l,tz=dz/l,_a=S.at(-1).a,_b=S.at(-1).b,_l=t=>_a.map((v,i)=>lerp(v,_b[i],t)),p=(q,y,k)=>[q[0]-tx*k,q[1]+y,q[2]-tz*k],F=(Q,n)=>{const v=Q.map(q=>K_.v({position:q,normal:n}));K_.quad(...v);K_.quad(v[3],v[2],v[1],v[0])};A.a=_l(k0);A.b=_l(1-k0);
     F([p(A.a,-.55,-.04),p(A.b,-.55,-.04),p(A.b,HE,-.04),p(A.a,HE,-.04)],[-tx,0,-tz]);F([p(A.a,HE,-.04),p(A.b,HE,-.04),p(A.b,HE,-.40),p(A.a,HE,-.40)],[0,1,0]);F([p(A.a,HE,-.40),p(A.b,HE,-.40),p(A.b,-.55,-.40),p(A.a,-.55,-.40)],[tx,0,tz]);
-    const u=p(A.a,0,-.04),v=p(A.b,0,-.04);WD.walls.add(u[0],u[2],v[0],v[2],{x:u[0],z:u[2],X:v[0],Z:v[2],nx:-tx,nz:-tz,y0:A.a[1]-1,y1:A.a[1]+HE,bar:1,th:.3});WD.fill.push([r.n,e,C.at(-1),S.length,A.g])}}}
+    const u=p(A.a,0,-.04),v=p(A.b,0,-.04);WD.walls.add(u[0],u[2],v[0],v[2],{x:u[0],z:u[2],X:v[0],Z:v[2],nx:-tx,nz:-tz,y0:A.a[1]-1,y1:A.a[1]+HE,bar:1,th:.3});WD.fill.push([r.n,e,C.at(-1),S.length,A.g,{x:C.at(-1)[0]+tx*.04,y:C.at(-1)[1],z:C.at(-1)[2]+tz*.04,tx,tz,ri:r.ri,mi:M_.ri,he:HE,S:S.map((v,i)=>[...C[i],v.g])}])}}}
 // 國道5號南港隧道口：兩向之間的黃色槽化鋪面（街景），由施工圍欄往外約 30 m，可駛入；洞側由鋼板護欄與草皮島收住（模型在 lmNangang）
 function n5Gore(RB,G){const A=RB.filter(r=>r.n==='國道5號'&&r.tn);if(A.length!==2)return;const po=r=>{const e=r.tn.at(-1)?1:0;return{r,e,s:r.s[e?r.tn.indexOf(1):r.tn.lastIndexOf(1)]}},[E,W]=[po(A.find(r=>r.tn.at(-1))),po(A.find(r=>!r.tn.at(-1)))],S=[];
   const ed=(r,s)=>{const q=ribAt(r,s),w=ribW(r,s);return[q.x+q.tz*w,q.y,q.z-q.tx*w]}; // 行進方向左側的橋面邊

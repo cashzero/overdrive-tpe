@@ -524,21 +524,45 @@ function buildStreetFurniture(){
   const lnw=(r,s)=>{let i=0;while(i<r.s.length-2&&r.s[i+1]<s)i++;const n=Array.isArray(r.ln)?r.ln[Math.min(i+1,r.ln.length-1)]:r.ln||(r.t==='J'?3:r.t==='K'?2:1);return Math.min(ribW(r,s)-hwSh(r,s)/2-.45,n===1?1.95:n*(n===2&&r.t==='R'?3.6:3.5)/2)};
   // 街景讀到的其餘位置在 M.posts：['g',橋面,端(1＝匯入端),最多幾支] 匯入口槽化線、['c',橋面,起,迄,間距,離左緣（省略＝中心線）] 雙向匝道的雙黃線或主線的車道線、['x',橋面] 實地沒有
   const PT=M.posts||[];for(const r of WD.rib){if(r.t!=='R'||r.ramp!==1||PT.some(p=>p[0]==='x'&&p[1]===r.ri))continue;let last=null,k=0;const L=[];for(let s=.5;s<Math.min(r.s.at(-1)-2,150);s+=.65){const q=ribAt(r,s),h=GND.rib(q.x-q.tz*0,q.z,q.y,1.5,r)||GND.rib(q.x+q.tz*(ribW(r,s)+.6),q.z-q.tx*(ribW(r,s)+.6),q.y,1.5,r)||GND.rib(q.x-q.tz*(ribW(r,s)+.6),q.z+q.tx*(ribW(r,s)+.6),q.y,1.5,r);if(!h||!DECK2(h.s.r.t))continue;const m=ribNear(h.s.r,q.x,q.z),c=ribAt(h.s.r,m.s),g=m.d-ribW(r,s)-ribW(h.s.r,m.s);if(g>-.95)break;const wr=lnw(r,s),wm=lnw(h.s.r,m.s)-hwSh(h.s.r,m.s)/2*((q.x-c.x)*-c.tz+(q.z-c.z)*c.tx>0?1:-1),gap=m.d-wr-wm;if(gap<.45||Math.abs(q.y-c.y)>.45)continue;const f=(wr+gap/2)/m.d;L.push({x:q.x+(c.x-q.x)*f,z:q.z+(c.z-q.z)*f,y:Math.max(q.y,c.y)+.016,s})}
-    for(let i=L.length-1;i>=0&&k<9;i--)if(last===null||last-L[i].s>=2.6){last=L[i].s;k++;D.push({x:L[i].x,z:L[i].z,y:L[i].y,a:0,dk:1})}}
+    for(let i=L.length-1;i>=0&&k<9;i--)if(last===null||last-L[i].s>=2.6){last=L[i].s;k++;D.push({x:L[i].x,z:L[i].z,y:L[i].y,a:0,dk:1,ri:r.ri})}}
   WD.postN=PT.map(p=>{const r=WD.rib.find(r=>r.ri===p[1]);if(!r)return[...p,-1];if(p[0]!=='c')return p;let n=0;for(let s=p[2];s<=Math.min(p[3],r.s.at(-1)-.5);s+=p[4]){const q=ribAt(r,s),o=p[5]===undefined?0:p[5]-ribW(r,s);D.push({x:q.x-q.tz*o,z:q.z+q.tx*o,y:q.y,a:0,dk:1});n++}return[...p,n]});
   // 街景所見的車道分隔桿：水源快速道路、汐五高架各 1 處（水源南段那排在往基隆路出口的分隔線上，由出口鼻端處理）
   for(const[n,x,z]of[['水源快速道路',-1518.3,1593.6],['汐五高架',4591.4,-1610.2]])for(const r of WD.rib){if(r.n!==n)continue;const m=ribNear(r,x,z);if(!m||m.d>9)continue;const w=lnw(r,m.s),k=Math.round(w*2/3.55);if(k<2)continue;for(let s=m.s-18;s<=m.s+18;s+=3){if(s<1||s>r.s.at(-1)-1)continue;const q=ribAt(r,s),o=-w+w*2/k;D.push({x:q.x-q.tz*o,z:q.z+q.tx*o,y:q.y,a:0,dk:1})}}
   // 導桿不得插進護欄
   for(let i=D.length-1;i>=0;i--){const d=D[i];if(d.dk&&(WD.walls.at(d.x,d.z)||[]).some(s=>{if(d.y+1<s.y0||d.y>s.y1)return false;const a=s.X-s.x,b=s.Z-s.z,t=clamp(((d.x-s.x)*a+(d.z-s.z)*b)/(a*a+b*b||1));return Math.hypot(d.x-s.x-a*t,d.z-s.z-b*t)<.8}))D.splice(i,1)}
-  WD.gorePost=D.filter(d=>d.dk).length;goreMarks(lnw);
+  goreMarks(lnw);
+  // 國道出口：防撞桿沿槽化區兩側排成 V 形（街景），取代中線那一排；窄到放不下兩排時併成一支
+  for(const[k,S]of Object.entries(WD.goreS||{})){const[ri,e]=k.split(',').map(Number),r=WD.rib.find(q=>q.ri===ri);if(e||!r||PT.some(p=>p[0]==='x'&&p[1]===ri))continue;const q=S[S.length>>1],m=GND.rib(q[2][0]+(q[2][0]-q[1][0])/q[3]*1.5,q[2][2]+(q[2][2]-q[1][2])/q[3]*1.5,q[2][1],1.5,r)?.s.r;if(!m||!HWY(m))continue;
+    for(let i=D.length-1;i>=0;i--)if(D[i].dk&&D[i].ri===ri)D.splice(i,1);const f=(WD.fill||[]).find(f=>!f[1]&&f[5].ri===ri),W_=(x,y,z)=>(WD.walls.at(x,z)||[]).some(s=>{if(y+1<s.y0||y>s.y1)return false;const a=s.X-s.x,b=s.Z-s.z,t=clamp(((x-s.x)*a+(z-s.z)*b)/(a*a+b*b||1));return Math.hypot(x-s.x-a*t,z-s.z-b*t)<.45});let last=1e9,n=0;
+    for(let i=S.length-1;i>=0&&n<12;i--){const q=S[i];if(q[3]<.4||last-q[0]<2.6)continue;const T_=q[3]<1.1?[.5]:[.26/q[3],1-.26/q[3]],P=T_.map(t=>q[1].map((v,j)=>lerp(v,q[2][j],t)));if(f&&P.some(p=>(p[0]-f[5].x)*f[5].tx+(p[2]-f[5].z)*f[5].tz>-3.4)&&T_.length<2)continue;last=q[0];n++;for(const p of P)if(!W_(...p))D.push({x:p[0],y:p[1],z:p[2],a:0,dk:1})}}
+  WD.gorePost=D.filter(d=>d.dk).length;
   // 匯入口槽化線：沿中線從鼻端往匯流方向放
   for(const p of PT){if(p[0]!=='g')continue;const S=WD.goreS?.[p[1]+','+p[2]]||[];let last=null,k=0;for(let i=S.length-1;i>=0&&k<p[3];i--){const q=S[i];if(q[3]<.3||last!==null&&last-q[0]<3.2)continue;last=q[0];k++;D.push({x:(q[1][0]+q[2][0])/2,z:(q[1][2]+q[2][2])/2,y:q[1][1],a:0,dk:1})}WD.postN.push(['g',p[1],p[2],k])}
   new Inst(dl,pm,D,{dist:Q.det*.9,max:200,cast:1});for(const s of D)WD.colS.push([s,.05,'post']);
   // 石墩車阻
   const bp=[[.0,.62],[.07,.612],[.115,.575],[.128,.53],[.118,.50],[.118,.47],[.135,.45],[.14,.10],[.165,.07],[.165,0]].reverse().map(p=>new T.Vector2(...p));for(const r of WD.ramps){if(hash2(r.x,r.z)<.45)continue;for(const v of[-.95,0,.95]){const x=r.x-r.nx*.95-r.nz*v,z=r.z-r.nz*.95+r.nx*v;if(clr(x,z,.7,.65)&&!onLane(x,z,.15)){B.push({x,z,y:.10,a:0});OCC.put(OCC.circ(x,z,.18),0,.85,'p')}}}
   new Inst(PG.merge([[new T.LatheGeometry(bp,22),'#8f8b83',.88]]),propMat(),B,{dist:Q.det*.9,max:260,cast:1});for(const s of B)WD.colS.push([s,.15,'post']);
+  crashBarrels(pm);
   // 路面反光貓眼（反光路面標記）：雙黃線、分隔島邊、高快速道路與山路
   buildCatEyes(lnw)}
+// 國道出口鼻端的防撞水桶：端牆前 2–3 排，每排支數隨縫寬遞減（街景：橘色桶身、兩道白色反光帶）
+// 出口槽化區的四邊形：畫線的每一格，加上末格到端牆之間沒畫線的一段（端牆處的車道邊線在路緣內 0.85 m）。q＝[左前,左後,右後,右前]
+function goreQuads(){const L=[];for(const k in WD.goreS||{}){if(!k.endsWith(',0'))continue;const S=WD.goreS[k];for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i];if(b[0]-a[0]<=1.1)L.push([a[1],b[1],b[2],a[2]])}
+    const o=(WD.fill||[]).find(f=>!f[1]&&f[5]?.ri+',0'===k),q=S.at(-1);if(!o||!q)continue;const f=o[5],d=(f.x-q[1][0])*f.tx+(f.z-q[1][2])*f.tz;if(d<.1||d>16)continue;let nx=-f.tz,nz=f.tx;if((q[2][0]-q[1][0])*nx+(q[2][2]-q[1][2])*nz<0){nx=-nx;nz=-nz}const h=o[4]/2+.75;L.push([q[1],[f.x-nx*h,f.y,f.z-nz*h],[f.x+nx*h,f.y,f.z+nz*h],q[2]])}return L}
+// 點是否落在槽化區內，且離兩側框線至少 m
+const inQuad=(q,x,z,m)=>{let s=0;for(let j=0;j<4;j++){const u=q[j],v=q[(j+1)%4],l=Math.hypot(v[0]-u[0],v[2]-u[2]);if(l<1e-6)continue;const c=((v[0]-u[0])*(z-u[2])-(v[2]-u[2])*(x-u[0]))/l;if(j%2===0&&Math.abs(c)<m)return false;if(Math.abs(c)<1e-6)continue;if(s&&Math.sign(c)!==s)return false;s=Math.sign(c)}return true};
+function crashBarrels(pm){const K=[],GQ=goreQuads(),R8=[...Array(8)].map((_,i)=>[Math.cos(i*PI/4)*.325,Math.sin(i*PI/4)*.325]);let nT=0;
+  // 底面取路面最高點；整顆在槽化區內、不碰護欄與其他物件才算放得下
+  const seat=s=>{const Y=[[0,0],...R8].map(([a,b])=>GND.rib(s.x+a*1.7,s.z+b*1.7,s.y,.35,null)?.y??s.y),h=Math.max(...Y);s.y=h+.03+.6*(h-Math.min(...Y));const N=GQ.filter(q=>Math.abs(q[0][1]-s.y)<1.4&&Math.hypot(q[0][0]-s.x,q[0][2]-s.z)<20);
+    return R8.every(([a,b])=>N.some(q=>inQuad(q,s.x+a*1.1,s.z+b*1.1,.06)))&&!(WD.walls.at(s.x,s.z)||[]).some(w=>{if(s.y+.9<w.y0||s.y>w.y1)return false;const a=w.X-w.x,b=w.Z-w.z,t=clamp(((s.x-w.x)*a+(s.z-w.z)*b)/(a*a+b*b||1));return Math.hypot(s.x-w.x-a*t,s.z-w.z-b*t)<.42})&&!OCC.hit(OCC.circ(s.x,s.z,.3),s.y+.05,s.y+.9,'blpas',.02)};
+  for(const f of WD.fill||[]){const o=f[5],m=o&&WD.rib.find(r=>r.ri===o.mi);if(f[1]||!m||!HWY(m))continue;const S=o.S;nT++;let best=[];
+    // 貼著端牆放；被鼻端側邊護欄擋住時整組往來車方向挪
+    for(const st of[.60,.9,1.2,1.6,2.0,2.5,3.0]){const L=[];for(let k=0;k<4;k++){let i=S.length-1,d=0;const at=st+k*.74;while(i>0){const l=Math.hypot(S[i][0]-S[i-1][0],S[i][2]-S[i-1][2]);if(d+l>=at)break;d+=l;i--}if(i<1)break;const t=(at-d)/(Math.hypot(S[i][0]-S[i-1][0],S[i][2]-S[i-1][2])||1),P=[0,1,2,3].map(j=>lerp(S[i][j],S[i-1][j],t)),n=Math.max(1,Math.min(4-k,Math.floor((f[4]+.75)/.70)));
+      for(let j=0;j<n;j++){const v=(j-(n-1)/2)*.70,s={x:P[0]-o.tz*v,y:P[1],z:P[2]+o.tx*v,a:hash2(P[0]+j,P[2])*TAU};if(seat(s))L.push(s)}}
+      if(L.length>best.length)best=L;if(best.length>=9)break}
+    K.push(...best)}
+  const V=(...p)=>new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),28),g=PG.merge([[V([.325,0],[.325,.05],[.30,.07]),'#1b1c1d',.85],[V([.30,.07],[.305,.24],[.29,.25],[.29,.27],[.302,.28]),'#f08a12',.55],[V([.302,.28],[.300,.42]),'#f2f3ee',.32],[V([.300,.42],[.286,.43],[.286,.45],[.297,.46],[.295,.56]),'#f08a12',.55],[V([.295,.56],[.290,.70]),'#f2f3ee',.32],[V([.290,.70],[.276,.71],[.276,.73],[.286,.74],[.280,.86],[.295,.865],[.298,.90],[.285,.915],[.10,.935],[.0,.935]),'#f08a12',.55],[PG.cyl(.055,.055,.03,0,.93,0,16),'#cf7208',.6]]);
+  new Inst(g,pm,K,{dist:Q.det*1.3,max:120,cast:1});for(const s of K){OCC.put(OCC.circ(s.x,s.z,.3),s.y,s.y+.94,'p');WD.colS.push([s,.31,'post'])}WD.barrel=[K.length,nT]}
 function buildCatEyes(lnw){
   // 梯形斜切鑄鋁殼體（12×10×2.2 cm）＋前後雙斜反光面（aC.a 標記：0.55 殼體、2.1 前反光 +Z、4.1 後反光 -Z）
   const base=(()=>{
