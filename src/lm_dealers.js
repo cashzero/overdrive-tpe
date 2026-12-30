@@ -1,6 +1,6 @@
 // ───────── 第 3 層地標：汽車經銷商旗艦展間（內湖／承德／濱江）與二手車商聚落 ─────────
 // 基地範圍由 tools/l3_dealers.py 寫入 M['sites'] 與下表 DL_SITES（座標為 v2 遊戲座標；未與街景逐一並排比對，外觀屬推定）
-const DL_SITES=[{"id":"dealer_nh_tesla","title":"Tesla 內湖服務中心","kind":"new","brand":"tesla","x":1678.39,"z":-1636.82,"rot":-1.4558,"w":46,"d":30,"lots":1},{"id":"dealer_nh_toyota","title":"Toyota 內湖旗艦展示中心","kind":"new","brand":"toyota","x":1780.26,"z":-1437.31,"rot":-1.05341,"w":48,"d":30,"lots":1},{"id":"dealer_nh_benz","title":"Mercedes-Benz 內湖旗艦中心","kind":"new","brand":"benz","x":1824.62,"z":-1363.46,"rot":-0.9999,"w":48,"d":30,"lots":1},{"id":"dealer_nh_porsche","title":"Porsche 台北內湖展示中心","kind":"new","brand":"porsche","x":2557.42,"z":-1310.86,"rot":-2.49983,"w":46,"d":28,"lots":1},{"id":"dealer_nh_audi","title":"Audi 內湖旗艦中心","kind":"new","brand":"audi","x":2143.98,"z":-1713.92,"rot":-2.62943,"w":46,"d":28,"lots":1},{"id":"dealer_nh_bmw","title":"BMW 台北內湖展示中心","kind":"new","brand":"bmw","x":2004.08,"z":-978.63,"rot":2.15534,"w":48,"d":30,"lots":1},{"id":"dealer_nh_honda","title":"Honda 內湖瑞光展示中心","kind":"new","brand":"honda","x":1673.96,"z":-2283.5,"rot":2.59142,"w":44,"d":28,"lots":1},{"id":"dealer_nh_lexus","title":"Lexus 內湖瑞光展示中心","kind":"new","brand":"lexus","x":1775.45,"z":-2215.65,"rot":2.54237,"w":46,"d":28,"lots":1},{"id":"dealer_cd_toyota","title":"Toyota 士林承德展示中心","kind":"new","brand":"toyota","x":-1655.46,"z":-3654.67,"rot":-1.64277,"w":46,"d":28,"lots":1},{"id":"dealer_cd_honda","title":"Honda Cars 台北士林店","kind":"new","brand":"honda","x":-1783.44,"z":-3650.63,"rot":-2.8561,"w":44,"d":28,"lots":1},{"id":"used_cd_6e","title":"承德路六段二手車聚落(東)","kind":"used","brand":"cd_6e","x":-1647.13,"z":-3846.71,"rot":-1.48858,"w":92,"d":26,"lots":3},{"id":"used_cd_6w","title":"承德路六段二手車聚落(西)","kind":"used","brand":"cd_6w","x":-1728.13,"z":-3860.95,"rot":1.70829,"w":96,"d":26,"lots":3},{"id":"used_cd_7e1","title":"承德路七段二手車聚落(東1)","kind":"used","brand":"cd_7e1","x":-1948.08,"z":-4485.75,"rot":-0.71912,"w":108,"d":28,"lots":4},{"id":"used_cd_7w1","title":"承德路七段二手車聚落(西1)","kind":"used","brand":"cd_7w1","x":-2052.27,"z":-4473.08,"rot":2.43457,"w":108,"d":28,"lots":4},{"id":"used_cd_7e2","title":"承德路七段二手車聚落(東2)","kind":"used","brand":"cd_7e2","x":-2115.08,"z":-4634.5,"rot":-0.796,"w":86,"d":26,"lots":3},{"id":"used_bj_import","title":"濱江外匯名車與保修聚落","kind":"used","brand":"bj_imp","x":-508.05,"z":-2052.32,"rot":3.07738,"w":72,"d":26,"lots":2},{"id":"dealer_bj_mazda","title":"Mazda 濱江展示中心","kind":"new","brand":"mazda","x":-399.68,"z":-2047.85,"rot":3.11668,"w":40,"d":26,"lots":1},{"id":"dealer_bj_ford","title":"Ford 濱江展示中心","kind":"new","brand":"ford","x":-344.79,"z":-2046.35,"rot":3.10919,"w":40,"d":26,"lots":1},{"id":"dealer_bj_vw","title":"Volkswagen 濱江展示中心","kind":"new","brand":"vw","x":-285.04,"z":-2044.09,"rot":3.09922,"w":40,"d":26,"lots":1},{"id":"dealer_bj_nissan","title":"Nissan 民族東路展示中心","kind":"new","brand":"nissan","x":-532.14,"z":-1780.52,"rot":0.27028,"w":42,"d":26,"lots":1},{"id":"used_bj_minzu","title":"民族東路中古車聚落","kind":"used","brand":"bj_mz","x":-439.93,"z":-1801.68,"rot":0.1635,"w":82,"d":26,"lots":3}];
+const DL_SITES=[{"id":"dealer_nh_tesla","title":"Tesla 內湖服務中心","kind":"new","brand":"tesla","x":1678.39,"z":-1636.82,"rot":-1.4558,"w":46,"d":30,"lots":1},{"id":"dealer_nh_toyota","title":"Toyota 內湖旗艦展示中心","kind":"new","brand":"toyota","x":1780.26,"z":-1437.31,"rot":-1.05341,"w":48,"d":30,"lots":1},{"id":"dealer_nh_benz","title":"Mercedes-Benz 內湖旗艦中心","kind":"new","brand":"benz","x":1824.62,"z":-1363.46,"rot":-0.9999,"w":48,"d":30,"lots":1},{"id":"dealer_nh_porsche","title":"Porsche 台北內湖展示中心","kind":"new","brand":"porsche","x":2557.42,"z":-1310.86,"rot":-2.49983,"w":46,"d":28,"lots":1},{"id":"dealer_nh_audi","title":"Audi 內湖旗艦中心","kind":"new","brand":"audi","x":2143.98,"z":-1713.92,"rot":-2.62943,"w":46,"d":28,"lots":1},{"id":"dealer_nh_bmw","title":"BMW 台北內湖展示中心","kind":"new","brand":"bmw","x":2004.08,"z":-978.63,"rot":2.15534,"w":48,"d":30,"lots":1},{"id":"dealer_nh_honda","title":"Honda 內湖瑞光展示中心","kind":"new","brand":"honda","x":1673.96,"z":-2283.5,"rot":2.59142,"w":44,"d":28,"lots":1},{"id":"dealer_nh_lexus","title":"Lexus 內湖瑞光展示中心","kind":"new","brand":"lexus","x":1775.45,"z":-2215.65,"rot":2.54237,"w":46,"d":28,"lots":1},{"id":"dealer_cd_toyota","title":"Toyota 士林承德展示中心","kind":"new","brand":"toyota","x":-1655.46,"z":-3654.67,"rot":-1.64277,"w":46,"d":28,"lots":1},{"id":"dealer_cd_honda","title":"Honda Cars 台北士林店","kind":"new","brand":"honda","x":-1783.44,"z":-3650.63,"rot":-2.8561,"w":44,"d":28,"lots":1},{"id":"used_cd_6e","title":"承德路六段二手車聚落(東)","kind":"used","brand":"cd_6e","x":-1647.13,"z":-3846.71,"rot":-1.48858,"w":92,"d":26,"lots":3},{"id":"used_cd_6w","title":"承德路六段二手車聚落(西)","kind":"used","brand":"cd_6w","x":-1728.13,"z":-3860.95,"rot":1.70829,"w":96,"d":26,"lots":3},{"id":"used_cd_7e1","title":"承德路七段二手車聚落(東1)","kind":"used","brand":"cd_7e1","x":-1948.08,"z":-4485.75,"rot":-0.71912,"w":108,"d":28,"lots":4},{"id":"used_cd_7w1","title":"承德路七段二手車聚落(西1)","kind":"used","brand":"cd_7w1","x":-2052.27,"z":-4473.08,"rot":2.43457,"w":108,"d":28,"lots":4},{"id":"used_cd_7e2","title":"承德路七段二手車聚落(東2)","kind":"used","brand":"cd_7e2","x":-2115.08,"z":-4634.5,"rot":-0.796,"w":86,"d":26,"lots":3},{"id":"used_bj_import","title":"濱江外匯名車與保修聚落","kind":"used","brand":"bj_imp","x":144.82,"z":-2003.43,"rot":2.99207,"w":72,"d":26,"lots":2},{"id":"dealer_bj_mazda","title":"Mazda 濱江展示中心","kind":"new","brand":"mazda","x":-224.03,"z":-2045.41,"rot":3.0836,"w":40,"d":26,"lots":1},{"id":"dealer_bj_ford","title":"Ford 濱江展示中心","kind":"new","brand":"ford","x":-101.68,"z":-2112.99,"rot":-0.05819,"w":46,"d":30,"lots":1,"fl":2},{"id":"dealer_bj_nissan","title":"Nissan 民族東路展示中心","kind":"new","brand":"nissan","x":-532.14,"z":-1780.52,"rot":0.27028,"w":42,"d":26,"lots":1},{"id":"used_bj_minzu","title":"民族東路中古車聚落","kind":"used","brand":"bj_mz","x":-439.93,"z":-1801.68,"rot":0.1635,"w":82,"d":26,"lots":3},{"id":"dealer_bj_nissan2","title":"Nissan 濱江展示中心","kind":"new","brand":"nissan","x":-285.34,"z":-2116.67,"rot":-0.08309,"w":42,"d":21,"lots":1,"fl":1},{"id":"dealer_bj_lexus","title":"Lexus 濱江展示中心","kind":"new","brand":"lexus","x":-231.79,"z":-2114.34,"rot":-0.06597,"w":38,"d":24,"lots":1,"fl":3},{"id":"dealer_bj_bmw","title":"BMW 濱江展示中心","kind":"new","brand":"bmw","x":262.4,"z":-2062.63,"rot":-0.01179,"w":56,"d":30,"lots":1,"fl":4}];
 
 // ── 品牌與虛構二手車行看板圖集（Canvas 動態繪製，單一 Draw Call）
 const DLTX={R:{},g:null};
@@ -17,7 +17,8 @@ const DL_SIGNS=[
   ['mazda',  'MAZDA',         '濱江展示中心',           '#181b1f','#eceff2','#8f98a0','#cfd5dc'],
   ['ford',   'FORD',          '濱江展示中心',           '#003478','#ffffff','#4294e8','#dcecff'],
   ['vw',     'VOLKSWAGEN',    '濱江展示中心',           '#0c2340','#ffffff','#2e7de1','#cfe4ff'],
-  ['nissan', 'NISSAN',        '民族展示中心',           '#f2f4f6','#c3002f','#262a2e','#22262a'],
+  ['nissan', 'NISSAN',        '展示暨服務中心',           '#f2f4f6','#c3002f','#262a2e','#22262a'],
+  ['cpc',    '中油',          'CPC 台灣中油',           '#16459b','#ffffff','#d22630','#e8eefc'],
   // 二手車商聚落（虛構台灣味車行）
   ['u_cd1',  '承德嚴選汽車',   '實車實價・第三方認證',   '#b91d22','#fff8dc','#f5c518','#ffe875'],
   ['u_cd2',  '大台北認證中古車','全額貸・引擎變速箱保固', '#124a8c','#ffffff','#f0b429','#e3f0ff'],
@@ -236,8 +237,11 @@ function buildNewDealer(site,idx){
   dlText(b,site.brand,0,h1+2.25,zFront+.48,sw,0,1.35,sh);
   dlText(b,site.brand,bw/2+.48,h1+2.25,zMid,Math.min(10.5,bd*.75),PI/2,1.1);
   dlText(b,site.brand,-bw/2-.48,h1+2.25,zMid,Math.min(10.5,bd*.75),-PI/2,1.1);
+  // 展間上方的辦公樓層（濱江街一帶是 4～6 層的汽車大樓）
+  const hT=h2+(site.fl||0)*3.7;
+  if(site.fl){const Q_=b.rect(0,zMid,bw-1.2,bd-1.2);ktFloors(b,Q_,h2+.35,hT,3.7,{col:S.wall,gl:'#2b3b44',f:.46,e:.22,r:.5,t:8,tp:1.6});ktPiers(b,ktOff(Q_,.12),h2+.35,hT,4.6,.42,.34,{});b.c(S.trim,.5).t(8).prism(b.rect(0,zMid,bw-.6,bd-.6),hT,hT+.9);dlText(b,site.brand,-bw*.28,hT-1.9,zMid+bd/2-.18,Math.min(11,bw*.3),0,1.2)}
   // 屋頂空調機組
-  b.c('#8d9396',.65).t(8).box(-bw*.25,h2,zMid-1,4.8,1.8,3.2).box(bw*.25,h2,zMid-1,4.2,1.5,2.8);
+  b.c('#8d9396',.65).t(8).box(-bw*.25,hT+(site.fl?.9:0),zMid-1,4.8,1.8,3.2).box(bw*.25,hT+(site.fl?.9:0),zMid-1,4.2,1.5,2.8);
 
   // 路側獨立品牌圖騰柱（Pylon Sign，放在右前角退縮處）
   const px=W/2-3.4,pz=D/2-3.2;
@@ -253,10 +257,10 @@ function buildNewDealer(site,idx){
   b.c('#4d7034',.9).t(16,.35).box(fx,.56,fz,4.2,.45,1.4);
 
   // 碰撞與地標占地（包住建築主體與圖騰柱；前庭留空給玩家開進去打卡拍照）
-  b.wall(b.rect(0,zMid,bw+.8,bd+.8),0,h2+.5);
+  b.wall(b.rect(0,zMid,bw+.8,bd+.8),0,hT+.9);
   b.wall(b.rect(px,pz,2.2,1.3),0,7.2);
   b.wall(b.rect(fx,fz,4.6,1.8),0,1.2);
-  b.zone(b.rect(0,0,W-1,D-1),0,h2+2);
+  b.zone(b.rect(0,0,W-1,D-1),0,hT+2.8);
   b.done(1000);
 
   // ── 室內展示車（3 台：中央轉盤 1 台緩慢自轉 ＋ 左右各 1 台）
@@ -400,6 +404,49 @@ function buildUsedCluster(site,idx){
   b.done(950);
 }
 
+// ── 濱江街地標（街景 2025-02：D5、W01、W05、X01）：忠泰紅磚拱大樓、松山雷達站、中油加油站
+const BJ_SITES={"lm_zhongtai":{"x":13.22,"z":-2109.2,"rot":-0.15549,"w":30,"d":32},"lm_radar":{"x":349.96,"z":-2067.89,"rot":0.05532,"w":40,"d":36},"lm_cpc":{"x":395.21,"z":-2066.1,"rot":0.08809,"w":38,"d":26},"lm_hoard":{"x":-451.8,"z":-2054.73,"rot":-3.02906,"w":86,"d":42}};
+function lmBinjiang(){
+  // 1. 忠泰：紅磚方盒，底層大半圓拱窗，頂部一排半月形凹口露出斜玻璃，向上外擴
+  {const s=BJ_SITES.lm_zhongtai,b=new KB(s.x,s.z,s.rot,GND.terr(s.x,s.z)),w=26,d=23,H=17.5,z0=-2.2,BR='#a9755a',GL_='#1d262b';
+   b.c('#b7b2a8',.85).t(2,1.4).slab(0,0,s.w-1,s.d-1,.1);
+   const top=k=>[[-w/2-k,z0+d/2+k],[w/2+k,z0+d/2+k],[w/2+k,z0-d/2-k],[-w/2-k,z0-d/2-k]];
+   b.c(GL_,.12).t(1,2.4).prism(ktOff(top(0),-1.1),.1,H-1);b.c('#6f6a62',.8).t(2,1.2).prism(ktOff(top(0),-1.),H-1.2,H-.9);
+   // 四面磚牆：底層拱＋頂部倒半圓
+   const face=(W,n)=>{const zf=y=>1.1*Math.pow(Math.max(0,y/H),2),u=W/n,r=u*.40,yS=4.4-r*.35;
+     for(let i=0;i<n;i++){const x0=-W/2+i*u,x1=x0+u,cx=(x0+x1)/2;
+       const A=ktArch(b,x0,x1,.1,9.2,cx,r,yS,zf,{col:BR,pr:.32});b.c('#8a5b45',.8).t(4,.5);for(let k=0;k<A.length-1;k++){const p=A[k],q=A[k+1];b.quad([p[0],p[1],zf(p[1])],[q[0],q[1],zf(q[1])],[q[0],q[1],zf(q[1])-.9],[p[0],p[1],zf(p[1])-.9])}
+       b.c('#2a3338',.4).t(8);for(const o of[-.5,0,.5])b.box(cx+r*o,.1,-.75,.12,yS+r*Math.sqrt(1-o*o)-.2,.12);b.box(cx,yS,-.75,r*2,.14,.12);
+       // 中段磚牆與小方窗
+       b.c(BR,.82).t(4,.32);b.quad([x0,9.2,zf(9.2)],[x1,9.2,zf(9.2)],[x1,12.6,zf(12.6)],[x0,12.6,zf(12.6)]);
+       if(i%2===n%2)b.c('#27343b',.15).t(1,1.2).box(cx+u*.18,10.1,zf(10.8)+.02,1.0,1.0,.1);
+       // 頂部：半月形凹口（弧在下），兩側為磚柱尖角
+       b.c(BR,.82).t(4,.32);const N=12,R=u*.44,C=j=>{const a=PI+PI*j/N;return[cx+Math.cos(a)*R,H+Math.sin(a)*R*1.05]};
+       for(let j=0;j<N;j++){const p=C(j),q=C(j+1);b.quad([p[0],12.6,zf(12.6)],[q[0],12.6,zf(12.6)],[q[0],q[1],zf(q[1])],[p[0],p[1],zf(p[1])])}
+       for(const[a,c]of[[x0,cx-R],[cx+R,x1]])b.quad([a,12.6,zf(12.6)],[c,12.6,zf(12.6)],[c,H,zf(H)],[a,H,zf(H)]);
+       b.c('#45545c',.16).t(1,1.6);b.quad([cx-R,12.6,zf(12.6)-.7],[cx+R,12.6,zf(12.6)-.7],[cx+R,H-.2,zf(H)-1.5],[cx-R,H-.2,zf(H)-1.5])}};
+   for(const[x,z,ry,W,n]of[[0,z0+d/2,0,w,3],[w/2,z0,PI/2,d,3],[0,z0-d/2,PI,w,3],[-w/2,z0,-PI/2,d,3]]){b.push(x,0,z,ry);face(W,n);b.pop()}
+   b.c('#4d7034',.9).t(16,.35).box(-6,.1,s.d/2-1.6,13,.7,1.3).box(9,.1,s.d/2-1.6,6,.7,1.3);
+   b.wall(b.rect(0,z0,w+1,d+1),0,H);b.zone(b.rect(0,0,s.w-1,s.d-1),0,H+1);b.done(1100)}
+  // 2. 松山雷達站：褐磚圓塔、出挑環廊、白色圓球
+  {const s=BJ_SITES.lm_radar,b=new KB(s.x,s.z,s.rot,GND.terr(s.x,s.z));b.c('#a8a49a',.85).t(2,1.6).slab(0,0,s.w-1,s.d-1,.1);
+   b.push(4,0,-6);b.c('#a98c72',.8).t(25,.9).cyl(0,.1,0,5.6,5.6,16.5,28,0);for(let i=0;i<12;i++){const a=i/12*TAU;b.c('#8a6f59',.8).t(0).box(Math.sin(a)*5.75,.1,Math.cos(a)*5.75,.7,16.5,.5,a)}
+   for(const y of[5.4,10.4,15])b.c('#2a3338',.2).t(1,1.2).lathe(0,y,0,[[5.68,0],[5.68,1.3]],28);b.c('#c9b8a2',.75).t(0).lathe(0,16.6,0,[[5.6,0],[7.6,.9],[7.6,2.3],[7.2,2.3],[0,2.3]],32);
+   b.c('#e9e7e0',.55).t(25,1.6);const P=[];for(let i=0;i<=16;i++){const a=-.42+(PI/2+.42)*i/16;P.push([Math.max(0,Math.cos(a)*5.9),2.4+5.9*Math.sin(a)+2.4])}b.lathe(0,16.6,0,P,36,{smooth:1});b.wall(ngon(12,6),0,24);b.pop();
+   b.push(-11,0,-4);const Q_=b.rect(0,0,13,20);ktFloors(b,Q_,.1,8.2,4,{col:'#b79c82',gl:'#2a363c',f:.5});b.c('#8f8b82',.8).t(2).prism(b.rect(0,0,12.6,19.6),8.2,8.8);b.wall(b.rect(0,0,13.6,20.6),0,8.8);b.pop();
+   b.zone(b.rect(0,0,s.w-1,s.d-1),0,28);b.done(1200)}
+  // 4. 松江路口東南側長條工地：整圈淺色鋼板圍籬、裸土（W10、E01）
+  {const s=BJ_SITES.lm_hoard,y=GND.terr(s.x,s.z),b=new KB(s.x,s.z,s.rot,y),D=new KB(s.x,s.z,s.rot,y),P=b.rect(0,0,s.w-.6,s.d-.6);b.c('#87745a',.9).t(0).slab(0,0,s.w-.8,s.d-.8,.1);ktDirt(b,ktOff(P,-1),.13);ktHoard(b,D,P,{h:3,p:4.8,panels:['steel','steel','steel','steel','steel','green'],gate:[[0,.62,8]]});b.done(900);D.done(260)}
+  // 3. 中油濱江站：白色雨棚、藍紅色帶、加油島與站房
+  {const s=BJ_SITES.lm_cpc,b=new KB(s.x,s.z,s.rot,GND.terr(s.x,s.z));b.c('#8f8d88',.9).t(2,2.4).slab(0,0,s.w-1,s.d-1,.08);
+   b.c('#f1f3f4',.4).t(8,2).prism(b.rect(1,2,27,14),5.2,6.3,{bot:1});for(const[y,h,c]of[[5.35,.42,'#16459b'],[5.82,.18,'#d22630']])b.c(c,.4).t(0).prism(b.rect(1,2,27.1,14.1),y,y+h,{cap:0});
+   dlText(b,'cpc',1,5.85,9.12,4.2,0,1.2,1.0);for(const x of[-7,9])for(const lz of[-1.5,5.5]){b.c('#e6e8ea',.4).t(8).box(x,.08,lz,.5,5.2,.5);b.c('#c9c6bd',.8).t(2).box(x,.08,lz,5.4,.18,1.3);for(const o of[-1.5,1.5]){b.c('#f3f4f4',.4).t(8).box(x+o,.26,lz,.95,1.75,.6);b.c('#16459b',.4).t(0).box(x+o,1.6,lz,.98,.42,.63);b.c('#15191c',.2).t(1).box(x+o,1.12,lz,.7,.36,.64)}b.wall(b.rect(x,lz,5.4,1.3),0,2.1)}
+   for(const x of[-7,1,9])b.c('#fff7e6').t(7,1.6).box(x,5.14,2,2.4,.06,1.2);
+   b.push(0,0,-9);ktFloors(b,b.rect(0,0,24,5),.08,4,3.9,{col:'#eceeef',gl:'#27343b',f:.3,t:8});b.wall(b.rect(0,0,24.5,5.5),0,4);b.pop();
+   b.push(-15.5,0,10.2);b.c('#e6e8ea',.4).t(8).box(0,.08,0,.4,7,.4);b.c('#16459b',.4).box(0,4.4,0,2.6,2.6,.5);dlText(b,'cpc',0,5.7,.27,2.4,0,1.2,1.2);dlText(b,'cpc',0,5.7,-.27,2.4,PI,1.2,1.2);b.wall(b.rect(0,0,1,1),0,7);b.pop();
+   b.zone(b.rect(0,0,s.w-1,s.d-1),0,7);b.done(900)}
+}
+
 // ── 建構全部車商地標
 function lmDealers(){
   WD.dealerCars=[];
@@ -410,6 +457,7 @@ function lmDealers(){
     if(site.kind==='new')buildNewDealer(site,i);
     else buildUsedCluster(site,i);
   });
+  lmBinjiang();
   dlTexDone();
   dlGlassDone();
 }
@@ -419,7 +467,7 @@ function lmDealers(){
 const DEALER_SPOTS=[
   {id:'dealer_neihu',   n:'內湖舊宗汽車展間街',     x:1810,  z:-1360, r:140},
   {id:'used_chengde',   n:'承德路二手車聚落',       x:-1995, z:-4480, r:150},
-  {id:'dealer_binjiang',n:'濱江街汽車展間與車行聚落',x:-395,  z:-2045, r:140},
+  {id:'dealer_binjiang',n:'濱江街汽車展間與車行聚落',x:-150, z:-2090, r:260},
 ];
 
 // ── 執行階段：將視野內展車送進 TRQ 實例管線繪製（不佔路邊停車 CPK 配額）
