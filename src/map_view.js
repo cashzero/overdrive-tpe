@@ -28,12 +28,10 @@ const MV_ICS=[
   {id:'ic_xinsheng_dazhi',n:'新生・圓山・大直',tag:'新生・國1',grp:'快速道路樞紐',x:-1320,z:-2300,d:540,p:42},
   {id:'ic_zhoumei_fuguo',n:'洲美・福國交流道',tag:'洲美快',grp:'快速道路樞紐',x:-2370,z:-3650,d:560,p:42},
 ];
-// 單檔版的 asset() 讀完就移除內嵌資料；廣告貼圖會被讀兩次（lm_corner、lm_ximen），永久快取。
 // 開發版支援提前並行 prefetch，取用一次即釋放快取以免佔用記憶體。
-const _asset=asset,_isPack=!!document.getElementById('pk:map.json'),_keepC=new Map(),_preC=new Map();
+const _asset=asset,_isPack=!!document.getElementById('pk:map.json'),_preC=new Map();
 const mvPrefetch=(n,t='buf')=>{if(_isPack)return;const k=n+'|'+t;if(!_preC.has(k))_preC.set(k,_asset(n,t).catch(e=>{_preC.delete(k);throw e}))};
-asset=(n,t='buf')=>{if(n==='tex/ads.webp'){let q=_keepC.get(n);if(!q)_keepC.set(n,q=_asset(n,t));return q}
-  const k=n+'|'+t,p=_preC.get(k);if(p){_preC.delete(k);return p}return _asset(n,t)};
+asset=(n,t='buf')=>{const k=n+'|'+t,p=_preC.get(k);if(p){_preC.delete(k);return p}return _asset(n,t)};
 // 檢視器不放會動的起降客機（lmAirport 依名稱呼叫 apFly，換成空函式即可；停機坪的靜止飛機保留）
 apFly=()=>{};
 const FWD=()=>[Math.sin(MV.a*PI/180),-Math.cos(MV.a*PI/180)];
