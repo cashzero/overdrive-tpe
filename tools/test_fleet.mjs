@@ -548,8 +548,8 @@ for(const id of PARK_MODELS){
       assert(aH.getZ(i)>=0,id+' no rider');
     }
   }
-  assert(g[1].index.count<g[0].index.count,id+' parked LOD');
-  for(const dist of [10,30])TRQ.add(id,new T.Matrix4(),new T.Color(),0,.42,0,0,0,dist);
+  assert(g[1].index.count<g[2].index.count&&g[2].index.count<g[0].index.count*.55,id+' parked LOD');
+  for(const dist of [5,15,30])TRQ.add(id,new T.Matrix4(),new T.Color(),0,.42,0,0,0,dist);
 }
 for(const [id,d] of Object.entries(FLEET)){
   assert(d.gen&&!/發表|發布|\d{4} 年/.test(d.gen+d.era),id);
@@ -602,7 +602,7 @@ for(const [id,d] of Object.entries(FLEET)){
     for(const geo of g){
       const size=geo.boundingBox.getSize(new T.Vector3());
       // Near LOD includes mirrors. Both LODs include protruding plate mounts.
-      assert(Math.abs(size.x-(geo===g[0]?2.129:1.921))<.015);
+      assert(Math.abs(size.x-(geo===g[1]?1.921:2.129))<.015);
       assert(Math.abs(size.y-1.624)<.005);
       assert(Math.abs(size.z-(id==='modelY'?4.751:4.79))<.035,id+' body length');
       if(id==='modelYJuniper'){
@@ -620,6 +620,13 @@ for(const [id,d] of Object.entries(FLEET)){
     }
   }
   for(const dist of [5,80])TRQ.add(id,new T.Matrix4(),new T.Color(d.col),.3,.1,1,1,0,dist);
+  // 路邊停放的車款都要有中間級；行駛中的車不使用。
+  assert.equal(!!TRL[id].g[2],!d.bike&&(!d.heavy||id==='canter'),id+' 停放中間級');
+  if(TRL[id].g[2]){
+    const [near,farther,mid]=TRL[id].g.map(g=>g.index.count);
+    assert(farther<mid&&mid<near*.75,id+' 停放中間級面數 '+mid/3);
+    TRQ.add(id,new T.Matrix4(),new T.Color(d.col),0,0,0,0,0,15,0,1);
+  }
   if(!d.play)continue;
   const lib=CARLIB[id];
   checkLamps(id,d,lib.hi);

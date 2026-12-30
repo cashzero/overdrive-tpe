@@ -19,7 +19,7 @@ select{max-width:88vw}button:hover{background:#43525d}label{white-space:nowrap}i
 <canvas id="gl"></canvas>
 <header>
 <button id="prev" aria-label="上一款">◀</button><select id="list" aria-label="選車"></select><button id="next" aria-label="下一款">▶</button>
-<select id="detail" aria-label="模型細節"><option value="auto">最高細節</option><option value="near">近距車流</option><option value="far">遠距車流</option><option id="parkMode" value="park">路邊停放</option></select>
+<select id="detail" aria-label="模型細節"><option value="auto">最高細節</option><option value="near">近距車流</option><option value="far">遠距車流</option><option id="midMode" value="mid">停放中距</option><option id="parkMode" value="park">路邊停放</option></select>
 <input type="color" id="paint" aria-label="車色">
 <label><input type="checkbox" id="fixed">換車時保留車色</label>
 <select id="angle" aria-label="檢視角度">
@@ -51,7 +51,8 @@ function selectCar(id){
   const d=FLEET[id];
   list.value=id;current=id;
   $('#parkMode').disabled=!d.parkable;
-  if(!d.parkable&&state.mode==='park')$('#detail').value=state.mode='auto';
+  $('#midMode').disabled=!(TRL['park_'+id]||TRL[id]).g[2];
+  if($('#detail').selectedOptions[0]?.disabled)$('#detail').value=state.mode='auto';
   view?.dispose();view=d.play?new CarView(id,{cube:false}):null;
   if(!$('#fixed').checked)$('#paint').value=d.col;
   $('#name').textContent=d.n;
@@ -144,7 +145,7 @@ function draw(){
   if(GL.w?.h!==time){setTimeOfDay(time,.2,1);updateSky(true)}
   const h=Number(state.night||!!d.bike),b=Number(state.brake),col=$('#paint').value;
   const angle=$('#roll').checked?.31*Math.sin(state.spin*.22):0;
-  const parked=state.mode==='park'&&d.parkable;
+  const parked=d.parkable&&['park','mid'].includes(state.mode),mid=state.mode==='mid'&&!!TRL[parked?'park_'+current:current].g[2],lod=mid?2:+far;
   const key=parked?'park_'+current:current;
   const lean=parked?-.156:d.bike?-angle:0;
   TRQ.begin();BLOB.count=0;
@@ -154,7 +155,7 @@ function draw(){
     view.root.rotation.z=lean;view.setPaint(col);view.u.uLt.value.set(h,h,b,0);
     view.wheels([0,1,2,3].map(i=>({sus:0,sp:state.spin,st:i<2?angle:0})));
   }else if(parked){
-    TRQ.add(key,new T.Matrix4().makeRotationZ(lean),new T.Color(col),0,.42,0,0,0,0);
+    TRQ.add(key,new T.Matrix4().makeRotationZ(lean),new T.Color(col),0,.42,0,0,0,mid?15:0);
   }else if(d.trl){
     const T_=d.trl,tv=T_.types?.find(t=>t.id===state.trl)||T_.types?.[0]||{id:'dry',cols:T_.cols};
     const fold=$('#roll').checked?-.28*Math.sin(state.spin*.22):0,hz5=T_.cabOff+T_.hitchZ;
@@ -166,15 +167,15 @@ function draw(){
     blob(-Math.sin(fold)*T_.kingZ,0,hz5-Math.cos(fold)*T_.kingZ,fold,d.hx,T_.trlHz);
   }else{
     if(d.busSign&&state.led>=0)TRL[current].mat.userData.u.uLedPick.value=state.led;
-    TRQ.add(current,new T.Matrix4().makeRotationZ(lean),new T.Color(col),state.spin,angle,h,b,state.signal?2:0,far?80:0);
+    TRQ.add(current,new T.Matrix4().makeRotationZ(lean),new T.Color(col),state.spin,angle,h,b,state.signal?2:0,far?80:mid?15:0,0,mid);
   }
   TRQ.end();if(!d.trl)blob(0,0,0,0,d.hx,d.hz);BLOB.instanceMatrix.needsUpdate=true;
   const c=GL.cam,[x,y,z,radius]=framing(d,c.aspect),r=radius*state.zoom;
   const {pitch,yaw}=state;
   c.position.set(x+Math.sin(yaw)*Math.cos(pitch)*r,y+Math.sin(pitch)*r,z+Math.cos(yaw)*Math.cos(pitch)*r);
   c.lookAt(x,y,z);c.updateMatrixWorld();
-  const tris=d.trl?(TRL[current].parts.cab.g[+far].index.count+TRL[current].parts['trl_'+(state.trl||'dry')].g[+far].index.count)/3:(hero?CARLIB[current].hi:TRL[key].g[+far]).index.count/3;
-  $('#stats').textContent=[d.gen,d.era,hero?(d.bike?'騎乘模型':'可駕駛'):parked?'路邊停放':far?'遠距車流':'近距車流',d.kind,(2*d.hz).toFixed(2)+' m',d.trans,d.suspLabel+' '+d.suspLayout,d.rimLabel+' '+d.tireSize,tris.toLocaleString()+' 三角面'].filter(Boolean).join('　·　');
+  const tris=d.trl?(TRL[current].parts.cab.g[+far].index.count+TRL[current].parts['trl_'+(state.trl||'dry')].g[+far].index.count)/3:(hero?CARLIB[current].hi:TRL[key].g[lod]).index.count/3;
+  $('#stats').textContent=[d.gen,d.era,hero?(d.bike?'騎乘模型':'可駕駛'):mid?'停放中距':parked?'路邊停放':far?'遠距車流':'近距車流',d.kind,(2*d.hz).toFixed(2)+' m',d.trans,d.suspLabel+' '+d.suspLayout,d.rimLabel+' '+d.tireSize,tris.toLocaleString()+' 三角面'].filter(Boolean).join('　·　');
   renderFrame(.016);
 }
 // 靜止預覽時，字幕機、攪拌筒與警示燈仍持續運作。

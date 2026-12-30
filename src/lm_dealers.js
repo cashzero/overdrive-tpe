@@ -450,6 +450,6 @@ function drawDealerCars(c){
   for(const d of DLC.near){
     const a=d.rotSpd?d.a+tm*d.rotSpd:d.a;
     _te.set(0,a,0,'YXZ');_tm.makeRotationFromEuler(_te);_tm.setPosition(d.x,d.y,d.z);
-    TRQ.add(d.k,_tm,d._c,0,0,d.head,0,0,Math.hypot(d.x-c.x,d.z-c.z),d.pv);
+    TRQ.add(d.k,_tm,d._c,0,0,d.head,0,0,Math.hypot(d.x-c.x,d.z-c.z),d.pv,1);
   }
 }

@@ -30,7 +30,7 @@ function parseArgs(argv){
   return{depDir:pos[0]||'.',ids:pos[1]?pos[1].split(',').filter(Boolean):null,fast,jobs};
 }
 
-let T,Document,NodeIO,ALL_EXTENSIONS,meshopt,MeshoptEncoder,io,fastMode=false;
+let T,Document,NodeIO,ALL_EXTENSIONS,meshopt,MeshoptEncoder,MeshoptSimplifier,io,fastMode=false;
 async function initDeps(depDir,fast){
   fastMode=fast;
   const req=createRequire(resolve(depDir,'package.json'));
@@ -38,8 +38,8 @@ async function initDeps(depDir,fast){
   ({Document,NodeIO}=req('@gltf-transform/core'));
   ({ALL_EXTENSIONS}=req('@gltf-transform/extensions'));
   ({meshopt}=req('@gltf-transform/functions'));
-  ({MeshoptEncoder}=await import(req.resolve('meshoptimizer')));
-  await MeshoptEncoder.ready;
+  ({MeshoptEncoder,MeshoptSimplifier}=await import(req.resolve('meshoptimizer')));
+  await MeshoptEncoder.ready;await MeshoptSimplifier.ready;
   useClipper(req('clipper-lib'));
   io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder});
 }
@@ -48,6 +48,7 @@ const seq=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n,i));
 const sides=[-1,1], clamp=t=>min(1,max(0,t)), smooth=t=>clamp(t)**2*(3-2*clamp(t));
 const V=p=>new T.Vector3(...p), black=3,paint=0,glass=1,chrome=2,rubber=11,alloy=9,gun=10,head=4,tail=5,turn=8,drl=18;
 const dark=[.007,.009,.012,3],clad=[.029,.035,.041,3],red=[.24,.005,.009,3],white=[.73,.75,.78,3];
+const MID={wheel:.008,body:.004,glass:.006,trim:.003}; // 停放中間級的誤差與疊層外移（公尺）
 const color=k=>typeof k==='number'?[.012,.015,.018,k]:k;
 
 // 一個 LOD 一個 primitive。每個頂點記錄材質、車輪編號，遠景不保留小零件。
@@ -643,6 +644,25 @@ async function buildOne(key){
     sc.addChild(doc.createNode(name).setMesh(doc.createMesh().addPrimitive(pr)));
     counts.push(I.length/3);
   };
+  // 停放車的中間級：由剛寫入的近景網格簡化。機車與車輪容許誤差 8 mm，汽車車身 4 mm。
+  // 車窗、黑框與車身是只差數毫米的疊層，各自簡化會互相穿出，所以先沿法線拉開層距。
+  const pushMid=name=>{
+    const near=sc.listChildren().at(-1).getMesh().listPrimitives()[0],n=W.length,p=new Float32Array(P),Q=new Float32Array(n*6);
+    for(let i=0;i<n;i++){
+      const k=A[i*4+3],uv=k===16; // 標誌與車牌的貼圖座標不可被合併
+      Q.set([N[i*3],N[i*3+1],N[i*3+2],uv?A[i*4]:0,uv?A[i*4+1]:0,uv?A[i*4+2]:0],i*6);
+      const lift=d.bike||W[i]?0:k===glass&&A[i*4]>.5?MID.glass:k===black&&A[i*4]===.012?MID.trim:0;
+      for(let j=0;j<3;j++)p[i*3+j]+=N[i*3+j]*lift;
+    }
+    const tris=[[],[]],idx=[];
+    for(let i=0;i<I.length;i+=3)tris[+(W[I[i]]>0)].push(I[i],I[i+1],I[i+2]);
+    tris.forEach((t,w)=>idx.push(...MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(t),p,3,Q,6,[.1,.1,.1,1,1,1],null,0,w||d.bike?MID.wheel:MID.body,['ErrorAbsolute'])[0]));
+    const acc=(a,t)=>doc.createAccessor().setType(t).setArray(a).setBuffer(buf);
+    const pr=doc.createPrimitive().setIndices(acc(new Uint32Array(idx),'SCALAR'));
+    for(const k of near.listSemantics())pr.setAttribute(k,k==='POSITION'?acc(p,'VEC3'):near.getAttribute(k));
+    sc.addChild(doc.createNode(name).setMesh(doc.createMesh().addPrimitive(pr)));
+    counts.push(idx.length/3);
+  };
   if(d.trl){
     const cabWh=d.wh.slice(0,3).map(([x,y,z])=>[x,y,z-d.trl.cabOff]);
     const trlWh=d.wh.slice(3).map(([x,y,z])=>[x,y,z-d.trl.trlOff]);
@@ -685,6 +705,8 @@ async function buildOne(key){
         wheels(d.wh,dual,fitting,sizes);
       }
       pushNode(variants[lod]);
+      if(lod===1&&!d.bike&&(!d.heavy||id==='canter'))pushMid('mid');
+      if(lod===3)pushMid('standMid');
     }
   }
   await doc.transform(meshopt({encoder:MeshoptEncoder,level:fastMode?'medium':'high',quantizePosition:14,quantizeNormal:10}));

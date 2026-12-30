@@ -897,10 +897,10 @@ async function loadFleetCar(id){
   }
   const near=fleetGeo(meshes.near,d,false),far=fleetGeo(meshes.far,d,false);
   const lamp=fleetLamp(near,d);
-  TRL[id]={g:[near,far],lamp};
+  TRL[id]={g:[near,far],lamp};if(meshes.mid)TRL[id].g.push(fleetGeo(meshes.mid,d,false)); // g[2]：停放時的中間級
   if(d.bike)TRL[id].bare=[stripBikeRider(near,d,false),stripBikeRider(far,d,false)];
   if(d.parkable)TRL['park_'+id]={
-    g:[fleetGeo(meshes.standNear,d,false),fleetGeo(meshes.standFar,d,false)],parked:true
+    g:[fleetGeo(meshes.standNear,d,false),fleetGeo(meshes.standFar,d,false),fleetGeo(meshes.standMid,d,false)],parked:true
   };
   if(d.play){
     const C=d.wh.flatMap(([x,y,z])=>[V3(x,y,z),V3(-x,y,z)]);
@@ -969,9 +969,13 @@ async function loadTraffic(){
     }
   }
 }
-// 收集每幀要畫的車流實例
+// 停放的車輛沒有動作、數量又多，近景只留給緊鄰鏡頭的幾台，其餘改用中間級（汽車車身與近景差約 4 mm）。
+// [近景, 中間級] 的最遠距離（公尺），再遠用遠景；依序為汽車、機車。
+const PARK_LOD=[[8,28],[6,20]];
+const parkLod=(t,dist)=>{const [a,b]=PARK_LOD[+!!t.parked];return dist<a?0:dist<b?2:1};
+// 收集每幀要畫的車流實例；park 為停放中的車輛
 const TRQ={begin(){for(const k in TRL){for(const i of TRL[k].im)i.m.count=0;if(TRL[k].bareIm)for(const i of TRL[k].bareIm)i.m.count=0;if(TRL[k].parts)for(const p of Object.values(TRL[k].parts))for(const i of p.im)i.m.count=0}},
-  add(id,M,col,spin,steer,head,brake,turn,dist,pv=0){const t=TRL[id];const p=t.pl??=PAT.o[plateType(FLEET[id.replace('park_','')])];const l=dist>(t.parked?22:38)?1:0,i=t.im[l],n=i.m.count;if(n>=i.max)return;i.m.setMatrixAt(n,M);i.a.setXYZW(n,col.r,col.g,col.b,spin);i.b.setXYZW(n,steer,head+8*(p[0]+pv%p[1]),brake,turn);i.m.count=n+1},
+  add(id,M,col,spin,steer,head,brake,turn,dist,pv=0,park=0){const t=TRL[id];const p=t.pl??=PAT.o[plateType(FLEET[id.replace('park_','')])];const l=(park||t.parked)&&t.im[2]?parkLod(t,dist):dist>38?1:0,i=t.im[l],n=i.m.count;if(n>=i.max)return;i.m.setMatrixAt(n,M);i.a.setXYZW(n,col.r,col.g,col.b,spin);i.b.setXYZW(n,steer,head+8*(p[0]+pv%p[1]),brake,turn);i.m.count=n+1},
   addBare(id,M,col,spin,steer,head,brake,turn,dist,pv=0){const t=TRL[id];const arr=t.bareIm||t.im;const p=t.pl??=PAT.o[plateType(FLEET[id])];const l=dist>38?1:0,i=arr[l],n=i.m.count;if(n>=i.max)return;i.m.setMatrixAt(n,M);i.a.setXYZW(n,col.r,col.g,col.b,spin);i.b.setXYZW(n,steer,head+8*(p[0]+pv%p[1]),brake,turn);i.m.count=n+1},
   addPart(id,pk,M,col,spin,steer,head,brake,turn,dist,pv=0){const t=TRL[id],pt=t.parts[pk];const p=t.pl??=PAT.o[plateType(FLEET[id])];const l=dist>44?1:0,i=pt.im[l],n=i.m.count;if(n>=i.max)return;i.m.setMatrixAt(n,M);i.a.setXYZW(n,col.r,col.g,col.b,spin);i.b.setXYZW(n,steer,head+8*(p[0]+pv%p[1]),brake,turn);i.m.count=n+1},
   end(){const flush=a=>{for(const i of a){i.m.visible=i.m.count>0;if(i.m.count){i.m.instanceMatrix.needsUpdate=i.a.needsUpdate=i.b.needsUpdate=true}}};for(const k in TRL){flush(TRL[k].im);if(TRL[k].bareIm)flush(TRL[k].bareIm);if(TRL[k].parts)for(const p of Object.values(TRL[k].parts))flush(p.im)}}};
