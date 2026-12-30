@@ -133,8 +133,8 @@ const DGL={慢:0,停:1,公:2,車:3,專:4,用:5,禁:6,行:7,機:8,左:9,彎:10,�
 const DSZ=[1.3,1.3,1.3,1.3,1.3,1.3,.8,.8,1.6,1.6,1,3,2,.6,.6,1.4];
 class Decals{constructor(){this.m=new Map()}
   g(x,z){const k=(x+4096>>8)+','+(z+8192>>8);let g=this.m.get(k);if(!g)this.m.set(k,g=new GB({position:3,normal:3,aU:4,aT:4}));return g}
-  // 中心、行進方向角 a（文字頂端朝前）、長（沿行進）、寬
-  add(x,y,z,a,len,wid,cell,col=0,wear=.25){const c=Math.cos(a),s=Math.sin(a),e=cell<64?.04:0,H=len/2+e,W=wid/2+e,g=this.g(x,z),nr=[0,1,0];const V=[[-W,-H],[W,-H],[W,H],[-W,H]].map(([u,v])=>g.v({position:[x+c*v-s*u,y,z+s*v+c*u],normal:nr,aU:[u,v,wid/2,len/2],aT:[cell,col+clamp(wear,0,.98),a,hash2(x,z)]}));g.quad(V[0],V[1],V[2],V[3])}
+  // 中心、行進方向角 a（文字頂端朝前）、長（沿行進）、寬；o＝只畫 60 cm 格子的一部分時，該部分中心在格內的 [橫, 縱]
+  add(x,y,z,a,len,wid,cell,col=0,wear=.25,o){const c=Math.cos(a),s=Math.sin(a),e=cell<64?.04:0,H=len/2+e,W=wid/2+e,g=this.g(x,z),nr=[0,1,0];const V=[[-W,-H],[W,-H],[W,H],[-W,H]].map(([u,v])=>g.v({position:[x+c*v-s*u,y,z+s*v+c*u],normal:nr,aU:o?[u+o[0],v+o[1],.3,.3]:[u,v,wid/2,len/2],aT:[cell,col+clamp(wear,0,.98),a,hash2(x,z)]}));g.quad(V[0],V[1],V[2],V[3])}
   // 沿車道：s 為中心里程、o 為橫向（+右），d=±1 行進方向
   on(e,s,o,d,len,wid,cell,col,wear,dy=.012){if(e.lb){const a=lbW(e,s,o-.5),b=lbW(e,s,o+.5);if(b-a<.72)return;o=(a+b)/2}const E=typeof e==='function'?e:s=>eAt(e,s),h=len/2,p=E(s-h),q=E(s+h),m=E(s);const ax=p[0]+p[3]*o,az=p[2]+p[4]*o,bx=q[0]+q[3]*o,bz=q[2]+q[4]*o;const a=Math.atan2(bz-az,bx-ax)+(d<0?PI:0);if(Math.abs(p[1]-q[1])<.01&&Math.abs(m[1])<.01){this.add(m[0]+m[3]*o,m[1]+dy,m[2]+m[4]*o,a,len,wid,cell,col,wear);return}
     const e_=cell<64?.04:0,W=wid/2+e_,H=len/2+e_,g=this.g(m[0],m[2]);const n=6,ix=[];for(let i=0;i<=n;i++){const v=lerp(-H,H,i/n),r=E(s+v*d);for(const u of[-W,W]){const oo=o+u*d;ix.push(g.v({position:[r[0]+r[3]*oo,r[1]+dy,r[2]+r[4]*oo],normal:[0,1,0],aU:[u,v,wid/2,len/2],aT:[cell,col+clamp(wear??.25,0,.98),a,.5]}))}if(i){const k=ix.length-4;g.quad(ix[k],ix[k+1],ix[k+3],ix[k+2])}}}
@@ -193,7 +193,7 @@ function walkMat(){return patch(new T.MeshStandardMaterial({roughness:.85}),{key
    if(xy>.01&&!sf){vec2 g=vec2(1.2,.6),q=vec2(wp.x+mod(floor(wp.y/g.y),2.)*.6,wp.y),id=floor(q/g),p=mod(q,g);vec2 px=vec2(fwidth(wp.x),fwidth(wp.y))+1e-4;float j=max(bx(p.x,.008,px.x),bx(p.y,.008,px.y));float bd=step(.88,fract((wp.x+wp.y)*.085));vec3 gr=mix(vec3(.36,.355,.34),vec3(.22,.23,.245),bd)*(.88+.18*h21(id))*(.86+.22*ck.b)*(1.-.42*j);rc=mix(rc,gr,xy);}}
   if(sf)rc=concC(.30,ck.b,as.a);
   diffuseColor.rgb=rc;wet3(vWP,sf?0.:1.,-.03);diffuseColor.rgb*=mix(1.,.60,gWet*(.6+.4*gPud));vec2 rN=sf?vec2(0.):(wb.rg*2.-1.)*.9;float rR=sf?.85:wb.b;`,rough:'roughnessFactor=rR;'+WET_ROUGH,norm:RNRM,lp:WET_LP,out:WET_OUT})}
-function lawnMat(){return patch(new T.MeshStandardMaterial({roughness:.95}),{key:'lawn',u:{...RDTX(),tD:{value:TX.grassD},tN:{value:TX.grassN}},fp:'uniform sampler2D tD,tN;'+RDG,map:`vec2 wp=vWP.xz;vec3 a=texture2D(tD,wp/2.2).rgb*.6+texture2D(tD,wp.yx/3.7+.3).rgb*.4;vec3 mk=msk(wp*.4);float l=dot(a,vec3(.3,.5,.2));float dr=smoothstep(.50,.78,mk.b*.6+texture2D(uNoise,wp*.07).r*.45);diffuseColor.rgb=mix(mix(vec3(.105,.185,.030),vec3(.16,.22,.045),texture2D(uNoise,wp*.02).g)*(.25+2.3*l),vec3(.115,.085,.052)*(.4+1.6*l),dr*.75);wet3(vWP,1.,-.2);diffuseColor.rgb*=mix(1.,.72,gWet);vec2 rN=(texture2D(tN,wp/2.2).rg*2.-1.)*.8;`,rough:'roughnessFactor=mix(.95,.6,gWet);',norm:RNRM})}
+function lawnMat(){return patch(new T.MeshStandardMaterial({roughness:.95,userData:{lawn:1}}),{key:'lawn',u:{...RDTX(),tD:{value:TX.grassD},tN:{value:TX.grassN}},fp:'uniform sampler2D tD,tN;'+RDG,map:`vec2 wp=vWP.xz;vec3 a=texture2D(tD,wp/2.2).rgb*.6+texture2D(tD,wp.yx/3.7+.3).rgb*.4;vec3 mk=msk(wp*.4);float l=dot(a,vec3(.3,.5,.2));float dr=smoothstep(.50,.78,mk.b*.6+texture2D(uNoise,wp*.07).r*.45);diffuseColor.rgb=mix(mix(vec3(.105,.185,.030),vec3(.16,.22,.045),texture2D(uNoise,wp*.02).g)*(.25+2.3*l),vec3(.115,.085,.052)*(.4+1.6*l),dr*.75);wet3(vWP,1.,-.2);diffuseColor.rgb*=mix(1.,.72,gWet);vec2 rN=(texture2D(tN,wp/2.2).rg*2.-1.)*.8;`,rough:'roughnessFactor=mix(.95,.6,gWet);',norm:RNRM})}
 // 花色：把貼圖上的紅／粉紅花換成黃、白、紫、桃
 const FLR=`float flM(vec3 c){return smoothstep(.06,.20,max(c.r,c.b)-c.g);}vec3 flr(vec3 c,float v){float m=flM(c);float l=clamp(max(c.r,c.b)*1.25,.25,1.1);vec3 t=v<1.5?vec3(.98,.74,.07):v<2.5?vec3(.95,.94,.90):v<3.5?vec3(.50,.22,.72):vec3(.92,.26,.52);return mix(c,t*l,m);}`;
 // 分隔島植床：露土、樹皮屑、落葉、蔓花生
@@ -318,13 +318,21 @@ async function buildRoads(){
   // 坡道位置：斑馬線兩端
   const NT=new Map();WD.ramps=[];for(const[x,z,a,w]of M.cw){const X=x/10,Z=z/10,A=a+PI/2,c=Math.cos(A),s=Math.sin(A);for(const sd of[-1,1]){let h=null;for(let o=w/20-1.2;o<w/20+3.4;o+=.08){const px=X+c*o*sd,pz=Z+s*o*sd;if(isWalk(px,pz)){h=[px,pz];break}}if(!h)continue;const l=GND.pl.get(((h[0]-M.b[0])/M.tl|0)*1000+((h[1]-M.b[1])/M.tl|0));let bd=.5,br=null,bu=0,bl=0;if(l)for(const p of l)if(!p.t)for(const r of p.r){let u=0;const n=r.length;for(let i=0;i<n;i+=2){const ax=r[i]/10,az=r[i+1]/10,bx_=r[(i+2)%n]/10,bz=r[(i+3)%n]/10,L=Math.hypot(bx_-ax,bz-az)||1e-6;const t=clamp(((h[0]-ax)*(bx_-ax)+(h[1]-az)*(bz-az))/L/L),d=Math.hypot(ax+(bx_-ax)*t-h[0],az+(bz-az)*t-h[1]);if(d<bd){bd=d;br=r;bu=u+t*L}u+=L}if(br===r)bl=u}
     if(!br||bu<1.6||bu>bl-1.6)continue;let q=NT.get(br);if(!q)NT.set(br,q=[]);if(q.every(k=>Math.abs(k-bu)>3.2))q.push(bu)}}
-  const HW=1.25,DPH=1.15;const cutRing=(r,sg,us,g)=>{const n=r.length/2,P=[];let u=0;for(let i=0;i<n;i++){const a=[r[i*2]/10,r[i*2+1]/10],b=[r[(i*2+2)%(n*2)]/10,r[(i*2+3)%(n*2)]/10],l=Math.hypot(b[0]-a[0],b[1]-a[1]);P.push({x:a[0],z:a[1],u,nx:(b[1]-a[1])/(l||1)*sg,nz:-(b[0]-a[0])/(l||1)*sg,l,b});u+=l}
+  const HW=1.25,DPH=1.15;
+  // 導盲磚：一塊 30 cm，只鋪在人行道上；人行道窄或斜向收邊時少鋪，不可伸到草地、廣場或車道
+  const tactile=m=>{const ia=Math.atan2(m.nz,m.nx),D=DPH+.02,P=(d,v)=>[m.x-m.nx*d-m.nz*v,m.z-m.nz*d+m.nx*v],ok=(d,v)=>[[.01,.01],[.29,.01],[.29,.29],[.01,.29],[.15,.15]].every(([a,b])=>isWalk(...P(d+a,v+b)));
+    // 60 cm 一格（2×2 塊）：整格放得下就整格畫，否則逐塊畫；d 為離坡道內緣、v 為橫向的起點
+    const put=(d,v,h,c)=>{if(h.every(q=>q)){const[x,z]=P(d+.3,v+.3);DI.add(x,.158,z,ia,.6,.6,c);return}for(let i=0;i<4;i++)if(h[i]){const a=(i>>1)*.3,b=(i&1)*.3,[x,z]=P(d+a+.15,v+b+.15);DI.add(x,.158,z,ia,.3,.3,c,0,.25,[b-.15,.15-a])}};
+    const row=[];for(let i=0;i<8;i++){const v=-1.2+i*.3,a=ok(D,v);row.push([a,a&&ok(D+.3,v)])}if(row.filter(q=>q[0]).length<4)return;
+    for(let i=0;i<8;i+=2)put(D,-1.2+i*.3,[row[i][0],row[i+1][0],row[i][1],row[i+1][1]],77);
+    let n=0;while(n<6&&ok(D+.6+n*.3,-.3)&&ok(D+.6+n*.3,0))n++;if(n<2||!row[3][1]||!row[4][1])return;for(let i=0;i<n;i+=2)put(D+.6+i*.3,-.3,[1,1,i+1<n,i+1<n],78)};
+  const cutRing=(r,sg,us,g)=>{const n=r.length/2,P=[];let u=0;for(let i=0;i<n;i++){const a=[r[i*2]/10,r[i*2+1]/10],b=[r[(i*2+2)%(n*2)]/10,r[(i*2+3)%(n*2)]/10],l=Math.hypot(b[0]-a[0],b[1]-a[1]);P.push({x:a[0],z:a[1],u,nx:(b[1]-a[1])/(l||1)*sg,nz:-(b[0]-a[0])/(l||1)*sg,l,b});u+=l}
     const at=q=>{let k=0;while(k<n-1&&P[k+1].u<=q)k++;const p=P[k],t=(q-p.u)/(p.l||1);return{x:lerp(p.x,p.b[0],t),z:lerp(p.z,p.b[1],t),nx:p.nx,nz:p.nz}};const O=[];let i=0;us.sort((a,b)=>a-b);
     for(const c of us){const a=c-HW,b=c+HW;while(i<n&&P[i].u<a-.02){O.push(P[i].x,P[i].z);i++}const q=[a];while(i<n&&P[i].u<=b+.02){if(P[i].u>a+.1&&P[i].u<b-.1)q.push(P[i].u);i++}for(const v of[a+.35,b-.35])q.push(v);q.push(b);q.sort((x,y)=>x-y);const mid=at(c),A=at(a),B=at(b);let ok=1;const o=q.map(at),inn=q.map((v,k)=>({x:o[k].x-mid.nx*DPH,z:o[k].z-mid.nz*DPH}));
       O.push(A.x,A.z);for(const p of inn)O.push(p.x,p.z);O.push(B.x,B.z);
       // 坡面
       const row=o.map((p,k)=>{const t=clamp(Math.min(q[k]-a,b-q[k])/.35);return[g.v({position:[p.x,.15-.128*t,p.z],normal:[mid.nx*.10,.995,mid.nz*.10]}),g.v({position:[inn[k].x,.151,inn[k].z],normal:[mid.nx*.10,.995,mid.nz*.10]})]});for(let k=1;k<row.length;k++){const[e,f]=row[k-1],[h,m]=row[k];sg>0?g.quad(e,f,m,h):g.quad(e,h,m,f)}
-      const ia=Math.atan2(mid.nz,mid.nx);for(const v of[-.9,-.3,.3,.9]){const t=[-Math.sin(ia),Math.cos(ia)];DI.add(mid.x-mid.nx*(DPH+.32)+t[0]*v,.158,mid.z-mid.nz*(DPH+.32)+t[1]*v,ia,.6,.6,77)}for(let v=1;v<=3;v++)DI.add(mid.x-mid.nx*(DPH+.32+.6*v),.158,mid.z-mid.nz*(DPH+.32+.6*v),ia,.6,.6,78);WD.ramps.push({x:mid.x,z:mid.z,nx:mid.nx,nz:mid.nz})}
+      tactile(mid);WD.ramps.push({x:mid.x,z:mid.z,nx:mid.nx,nz:mid.nz})}
     while(i<n){O.push(P[i].x,P[i].z);i++}return O.map(v=>v*10)};
   const sgn=(r,outer)=>{const m=r.length;let ar=0;for(let i=0,j=m-2;i<m;j=i,i+=2)ar+=r[j]*r[i+1]-r[i]*r[j+1];return(ar>0?1:-1)*(outer?1:-1)};
   await grpEmit(M.walk,(ps,g)=>ringsGeo(ps.map(rs=>rs.map((r,k)=>NT.has(r)?cutRing(r,sgn(r,k===0),NT.get(r),g):r)),.15,g,-.02),mw);

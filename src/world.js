@@ -912,12 +912,12 @@ void canopy(vec3 wp,vec3 gN,out vec3 col,out vec3 wn,out float ao){
 }
 `;
 function bakeCanopy(){TX.canA=TX.canB=TX.concD}
-async function buildTerrain(cover){lmFlat();lmView();maskForest();WD.carved=carveRoads();
+async function buildTerrain(cover){WD.coverT=cover;lmFlat();lmView();maskForest();WD.carved=carveRoads();
   if(CANOPY)bakeCanopy();
   const u={tCov:{value:cover},tC:{value:TX.concD},tP:{value:TX.walkD},tG:{value:TX.grassD},tGN:{value:TX.grassN},tN:{value:TX.walkN},tD:{value:TX.concD},uHole:{value:[]}};
   if(CANOPY){u.tCanA={value:TX.canA};u.tCanB={value:TX.canB}}
   WD.port=[...(WD.port??[]),...WD.cutT.map(([a,b])=>[new T.Vector4(...a),new T.Vector4(...b)])];if(!WD.cutU.length)WD.cutU.push([[1e6,1e6,1,0],[0,0,.1,.1]]);u.uUA={value:WD.cutU.map(q=>new T.Vector4(...q[0]))};u.uUB={value:WD.cutU.map(q=>new T.Vector4(...q[1]))};u.uPA={value:WD.port.map(q=>q[0])};u.uPB={value:WD.port.map(q=>q[1])};
-  const m=patch(new T.MeshStandardMaterial({roughness:.95,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:8}),{key:'terr'+(CANOPY?'c':'')+WD.port.length+'_'+WD.cutU.length,u,base:'vWP.y',fp:WETF+(CANOPY?CANOPY_FP:'')+`uniform sampler2D tCov,tC,tP,tG,tGN;uniform vec4 uPA[PN_],uPB[PN_],uUA[UN_],uUB[UN_];`.replaceAll('PN_',WD.port.length||1).replaceAll('UN_',WD.cutU.length||1),
+  const m=patch(new T.MeshStandardMaterial({roughness:.95,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:8,userData:{terr:1}}),{key:'terr'+(CANOPY?'c':'')+WD.port.length+'_'+WD.cutU.length,u,base:'vWP.y',fp:WETF+(CANOPY?CANOPY_FP:'')+`uniform sampler2D tCov,tC,tP,tG,tGN;uniform vec4 uPA[PN_],uPB[PN_],uUA[UN_],uUB[UN_];`.replaceAll('PN_',WD.port.length||1).replaceAll('UN_',WD.cutU.length||1),
    map:`if(abs(vWP.y)<.4)for(int k=0;k<${WD.cutU.length};k++){vec2 d=vWP.xz-uUA[k].xy;if(abs(dot(d,uUA[k].zw))<uUB[k].z&&abs(dot(d,vec2(-uUA[k].w,uUA[k].z)))<uUB[k].w)discard;}
     for(int k=0;k<${WD.port.length};k++){vec2 d=vWP.xz-uPA[k].xy;float t=dot(d,uPA[k].zw),l=abs(dot(d,vec2(-uPA[k].w,uPA[k].z))),y=uPB[k].x+t*uPB[k].y;if(abs(t)<uPB[k].z&&l<uPB[k].w&&vWP.y<y+5.6&&vWP.y>y+.05)discard;}
     vec3 cv=texture2D(tCov,wUv(vWP)).rgb;vec3 gN=normalize(cross(dFdx(vWP),dFdy(vWP)));float up=smoothstep(.55,.85,abs(gN.y));vec2 gu=vWP.xz/3.;float n1=texture2D(uNoise,vWP.xz*.011).r,n2=texture2D(uNoise,vWP.xz*.09).g;

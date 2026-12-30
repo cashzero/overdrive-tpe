@@ -340,8 +340,8 @@ function tick(dt){readInput();const play=GAME.state==='play',run=play&&!GAME.pau
   U.uHLp.value.set(0,lamp[1],lamp[2]).applyQuaternion(GAME.view.root.quaternion).add(o);
   U.uHLd.value.copy(c.f).addScaledVector(c.u,-.045).normalize();U.uHLi.value=hl*lerp(3,34,U.uNight.value);
   FX.step(run?sdt:0);carGlow(c,GAME.view,cam.position);for(const r of GAME.riv)carGlow(r.car,r.view,cam.position);trafficGlow(cam.position);LMK.step?.(run||GAME.state==='title'?dt:0,cam.position);LAN.draw?.(cam.position);FX.flushGlow();
-  TRQ.begin();drawTraffic(cam.position);drawScooters(cam.position);drawParked(cam.position);drawDealerCars(cam.position);TRQ.end();BLOB.instanceMatrix.needsUpdate=true;BLOB.visible=BLOB.count>0;WD.lodT();for(const l of WD.lod)l.m.visible=Math.hypot(l.x-cam.position.x,l.z-cam.position.z)<l.r+Q.det*2.6;fillInst(cam.position,INSTD.dirty);MODF.fill(cam.position,INSTD.dirty);INSTD.dirty=false;WD.forest.fill(cam.position);if(PPL.on)PPL.step(run||GAME.state==='title'||GAME.state==='photo'?dt:0,cam);stepLightField(cam.position.x,cam.position.z,dynLights);
-  if(GL.cube&&(GAME.fr=(GAME.fr||0)+1)%3===0)stepCube(_ct.set(o.x,o.y+.9,o.z),[GAME.view.root]);
+  TRQ.begin();drawTraffic(cam.position);drawScooters(cam.position);drawParked(cam.position);drawDealerCars(cam.position);TRQ.end();BLOB.instanceMatrix.needsUpdate=true;BLOB.visible=BLOB.count>0;WD.lodT();for(const l of WD.lod)l.m.visible=Math.hypot(l.x-cam.position.x,l.z-cam.position.z)<l.r+Q.det*2.6;fillInst(cam.position,INSTD.dirty);MODF.fill(cam.position,INSTD.dirty);INSTD.dirty=false;WD.forest.fill(cam.position);stepGrass(cam);if(PPL.on)PPL.step(run||GAME.state==='title'||GAME.state==='photo'?dt:0,cam);stepLightField(cam.position.x,cam.position.z,dynLights);
+  if(GL.cube&&(GAME.fr=(GAME.fr||0)+1)%3===0)stepCube(_ct.set(o.x,o.y+.9,o.z),[GAME.view.root,...GRASS.m]);
   AUD.step(dt,c,run);HUD.step(dt,c,run);dynRes(dt);renderFrame(dt)}
 // 幀率不足時自動降低內部解析度，介面不受影響
 const DR={t:0,n:0,hold:4,up:2,pf:0,pd:0};

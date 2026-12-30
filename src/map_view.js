@@ -158,7 +158,7 @@ function mvFrame(now){requestAnimationFrame(mvFrame);const dt=clamp((now-_mvT)/1
   U.uTime.value+=dt;setTimeOfDay(MV.tod,0,1);updateSky();if(GL.mSh)stepShadowMap();
   // 樹的淡出在著色器裡依相機距離計算，必須用相機位置填；路燈等道具用視線焦點
   const F={x:MV.x,y:MV.y,z:MV.z};for(let k=0;k<MV.instN;k++){const i=INST[k];i.fill(MV.trees.has(i)?P:F,INSTD.dirty)}
-  if(MV.modfOn)MODF.fill(P,INSTD.dirty);INSTD.dirty=false;if(MV.forestOn)WD.forest?.fill(P);
+  if(MV.modfOn)MODF.fill(P,INSTD.dirty);INSTD.dirty=false;if(MV.forestOn)WD.forest?.fill(P);if(TX.grassD&&U.uNoise.value)stepGrass(cam);
   WD.lodT?.();const R=Math.max(Q.det*2.6,MV.d*3);for(const l of WD.lod||[])if(!l.m.userData._mvWait)l.m.visible=Math.hypot(l.x-MV.x,l.z-MV.z)<l.r+R;
   if(GL.lfS)stepLightField(P.x,P.z);LMK.step?.(dt,P);if(FX.pm){FX.step(dt);FX.flushGlow()}
   renderFrame(dt);mvHud()}
