@@ -1,0 +1,114 @@
+--- a/src/world.js
++++ b/src/world.js
+@@ -403,4 +403,8 @@
+   const mid=i=>G.con.g((P[i][0]+P[i+1][0])/2,(P[i][2]+P[i+1][2])/2),quad=(g,a,b,c,d,nn,fl)=>{const v=[a,b,c,d].map(q=>g.v({position:q,normal:nn,color:[1,1,1]}));fl?g.quad(v[3],v[2],v[1],v[0]):g.quad(...v)};
+   // 與別條橋面重疊、同高的側邊開口（分合流）
++  const joins=M.paintJoins?.[r.ri]||[];
++  const joining=(i,side)=>joins.some(([start,end,dir])=>(!dir||side===dir)&&r.s[i]<end&&r.s[i+1]>start);
++  // 護欄開口決定碰撞；標線轉接另算，避免因裁切油漆移除護欄。
++  const joinPaint=(i,side)=>op[side][i]===true||joining(i,side);
+   const op={},KS_=20;for(const sd of[-1,1]){op[sd]=[];for(let i=0;i<n-1;i++){const H=[];for(let k=0;k<KS_;k++){const f=(k+.5)/KS_,o=WV[i]+.2,o1=WV[i+1]+.2,x=lerp(P[i][0]+N[i][0]*o*sd,P[i+1][0]+N[i+1][0]*o1*sd,f),z=lerp(P[i][2]+N[i][1]*o*sd,P[i+1][2]+N[i+1][1]*o1*sd,f),y=lerp(P[i][1],P[i+1][1],f),q=GND.rib(x,z,y,1.3,r);if(q&&Math.abs(q.y-y)<1.3&&Math.abs(q.lat)<q.s.w-(q.s.r.ri<r.ri?-.16:.1))H.push(1);else H.push(0)}
+     // 只有一部分落在別條橋面上：保留另一部分的護欄
+@@ -418,5 +422,13 @@
+   for(let a=0;a<n-1;){let b=a+1;while(b<n-1&&r.s[b]-r.s[a]<170&&LN(b+1)===LN(a+1))b++;const K=KN(LN(a+1)),_h=(HWY(r)&&(K[3]|=RF.HWY),DECK2(r.t)&&K[3]&RF.OW&&(K[3]|=RF.YL,K[0]=-r.sd),DECK2(r.t)&&LN(a+1)>1&&auxAt(a+1)&&(K[3]|=RF.AX)),g=G.top.g((P[a][0]+P[b][0])/2,(P[a][2]+P[b][2])/2);
+     const skip=i=>r.n!=='環河快速道路'&&P[i][1]<.03&&P[i-1][1]<.03&&onLane(P[i][0],P[i][2])&&onLane(P[i-1][0],P[i-1][2]);
+-    const SV=r.shv||P.map((p,i)=>shOf(WV[i],LN(Math.max(i,1)))),PP=T_.slice(a,b+1),NN=N.slice(a,b+1),SS=r.s.slice(a,b+1);ribbonGeo(g,PP,NN,SS,WV.slice(a,b+1),K,i=>{const k=Math.max(0,a+i-1);return[-1e5,1e5,(op[-1][k]===true&&r.n!=='國道5號'?1:0)+(op[1][k]===true?2:0),r.js[k]?.s??-1]},K[3]&RF.YL?SV.slice(a,b+1):r.sd,4,i=>skip(a+i),k=>[-N[a+k][0]*0,0,0]);a=b}
++    const SV=r.shv||P.map((p,i)=>shOf(WV[i],LN(Math.max(i,1)))),PP=T_.slice(a,b+1),NN=N.slice(a,b+1),SS=r.s.slice(a,b+1);
++    const shoulder=SV.slice(a,b+1);
++    if(DECK2(r.t)&&a>0&&LN(a)!==LN(a+1)&&(joining(a,1)||joining(a-1,1))){
++      // 前後兩段共用同一個頂點，但由不同的匝道接手外側車道。
++      const before=2*WV[a]-SV[a],after=2*WV[a+1]-SV[a+1];
++      if(Math.abs(after-before)>1.2)
++        shoulder[0]=Math.max(0,2*WV[a]-after);
++    }
++    ribbonGeo(g,PP,NN,SS,WV.slice(a,b+1),K,i=>{const k=Math.max(0,a+i-1);return[-1e5,1e5,(joinPaint(k,-1)&&r.n!=='國道5號'?1:0)+(joinPaint(k,1)?2:0),r.js[k]?.s??-1]},K[3]&RF.YL?shoulder:r.sd,4,i=>skip(a+i),k=>[-N[a+k][0]*0,0,0]);a=b}
+   const fam=DECK2(r.t)?r.n:(()=>{for(const j of[0,n-1]){const q=GND.rib(P[j][0],P[j][2],P[j][1],1.5,r);if(q&&DECK2(q.s.r.t)&&Math.abs(q.y-P[j][1])<1.5)return q.s.r.n}})(),MAIN=DECK2(r.t),FR=MAIN?null:WD_ribs(r,fam),KS={'-1':[],1:[]},FC=[];
+   const GR_=(i,sd)=>r.gs?.[sd<0?0:1][i+1]||'.',GQ=(i,sd)=>{const q=GR_(i,sd);return q==='G'?'m':q==='k'?'l':q}; // 街景指定的護欄：w 鋼板 m 對向共用的中央護欄 l 矮路緣 0–9 隔音牆 c/g/s 遮光板
+--- a/src/road.js
++++ b/src/road.js
+@@ -97,4 +97,21 @@
+     const at=(u,t)=>{const f=clamp((u-S[0][0])/.5,0,S.length-1.001),i=f|0,k=f-i,p=mix_(S[i][1],S[i][2],t),q=mix_(S[i+1][1],S[i+1][2],t);return mix_(p,q,k)},E=S.at(-1)[0];
+     for(let u=S[0][0]+.8;u<E-.8;u+=2.1){const i=clamp(Math.round((u-S[0][0])/.5),0,S.length-1);if(S[i][3]<.55)continue;const d=Math.min(S[i][3]*.62,2.4);for(const e0 of[.03,.97]){const m=6;for(let j=0;j<m;j++){const t0=lerp(e0,.5,j/m),t1=lerp(e0,.5,(j+1)/m),o0=d*(1-j/m),o1=d*(1-(j+1)/m);if(u+o0+.5>E)continue;up(at(u+o0,t0),at(u+o1,t1),at(u+o1+.5,t1),at(u+o0+.5,t0),G)}}}}}
++  // 主線外側的槽化區只畫在剩餘鋪面內，不佔用直行車道。
++  for(const [id,start,end,lanes] of M.paintHatches||[]){
++    const r=WD.rib.find(q=>q.ri===id);
++    if(!r)continue;
++    const at=(s,f)=>{
++      const q=ribAt(r,s),w=ribW(r,s),lo=-w+.725+3.5*lanes,hi=w-.85-hwSh(r,s);
++      const o=lerp(lo,Math.max(lo,hi),f);
++      return [q.x-q.tz*o,q.y+.02+(q.bk||0)*o,q.z+q.tx*o];
++    };
++    const p=at(start,0),G=g.g(p[0],p[2]);
++    for(let s=start;s<end;s+=.5){
++      const t=Math.min(s+.5,end);
++      up(at(s,0),at(s,.055),at(t,.055),at(t,0),G);
++    }
++    for(let s=start;s+1.8<end;s+=2.2)
++      up(at(s,0),at(s+.4,0),at(s+1.8,1),at(s+1.4,1),G);
++  }
+   const mt=patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.62,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-14}),{key:'gmk',base:'vWP.y'});for(const q of g.m.values())if(q.n)addMesh(q.build(),mt,{ro:1});WD.goreN=n}
+ let _lm=null;
+@@ -219,4 +236,50 @@
+   for(const e of NAV.E){if(e.n!=='忠孝西路'||!'ABC'.includes(e.t))continue;const m=eAt(e,e.L/2);if(m[0]<-2112)continue;const d=eAt(e,e.L/2+1)[0]<m[0]?1:-1,o=(e.w+1.5)*d,at=s=>{const q=eAt(e,s);return[q[0]+q[3]*o,q[2]+q[4]*o]};
+     for(let s=e.ta+20;s<e.L-e.tb-20;s+=28){const a=at(s-BUSL/2),b=at(s+BUSL/2),p=[(a[0]+b[0])/2,(a[1]+b[1])/2],r=-Math.atan2((b[1]-a[1])*d,(b[0]-a[0])*d),R=OCC.rect(p[0],p[1],r,-BUSL/2,BUSL/2,-.72,.78);if(OCC.hit(R,.1,3.1,'lrpb'))continue;OCC.put(R,.1,3.1,'l');O.push({x:p[0],z:p[1],y:.15,a:r})}}}
++// 只裁標線網格。逐半平面扣掉路口，斜交時保留沒有進入交會區的車道。
++function clipLanePaint(g,first,polygons){
++  const ix=g.ix,src=ix.a.slice(first,ix.length);
++  ix.length=first;
++  function intersect(i,j,t){
++    const vertex={};
++    for(const k of g.K){
++      const w=g.at[k],d=g.d[k],values=[];
++      for(let u=0;u<w;u++)values.push(lerp(d[i*w+u],d[j*w+u],t));
++      vertex[k]=values;
++    }
++    return g.v(vertex);
++  }
++  function subtract(poly,mask,out){
++    let inside=poly;
++    for(let k=0;k<mask.length;k+=2){
++      const x=mask[k],z=mask[k+1],dx=mask[(k+2)%mask.length]-x,dz=mask[(k+3)%mask.length]-z;
++      const dist=i=>dx*(g.d.position[3*i+2]-z)-dz*(g.d.position[3*i]-x);
++      const left=[],right=[];
++      let i=inside.at(-1),a=dist(i);
++      for(const j of inside){
++        const b=dist(j);
++        if((a<0)!==(b<0)){
++          const cut=intersect(i,j,a/(a-b));
++          left.push(cut);right.push(cut);
++        }
++        (b<0?right:left).push(j);
++        i=j;a=b;
++      }
++      if(right.length>=3)out.push(right);
++      if(left.length<3)return;
++      inside=left;
++    }
++  }
++  for(let i=0;i<src.length;i+=3){
++    let parts=[[src[i],src[i+1],src[i+2]]];
++    for(const mask of polygons){
++      const next=[];
++      for(const part of parts)subtract(part,mask,next);
++      parts=next;
++      if(!parts.length)break;
++    }
++    for(const part of parts)for(let j=2;j<part.length;j++)ix.push(part[0],part[j-1],part[j]);
++  }
++}
++
+ async function buildRoads(){
+   const R=RNG(2718),DP=WD.dcP=new Decals(),DI=WD.dcI=new Decals(),mr=baseRoadMat(),mw=walkMat();
+@@ -233,6 +296,10 @@
+   const ch=new Map(),lg=(x,z)=>{const k=(x+4096>>8)+','+(z+8192>>8);let g=ch.get(k);if(!g)ch.set(k,g=LG());return g};
+   for(const e of NAV.E){if(SLICE.due())await SLICE.yield();e.flat=true;for(let k=2;k<e.p.length;k+=3)if(e.p[k]!==0){e.flat=false;break}if(!'ABCDEF'.includes(e.t))continue;const S0=e.ta,S1=e.L-e.tb;e.rs0=S0;e.rs1=S1;if(S1-S0<(S0||e.tb?3:.3))continue;const K=e.lk=laneK(e);if(/圓環/.test(e.n))K[3]&=~RF.EDGE;for(const q of PKS.get(e.i)||[])K[3]|=q>0?32768:65536;const [qa,qb]=e.st=e.ow?[0,ends(e)[1]]:ends(e);const sA=qa?qa:-1e5,sB=qb?e.L-qb:1e5,sd=e.sd=(e.i*.61803)%1;
+-    const S=[S0];for(const s of e.s)if(s>S0+.6&&s<S1-.6)S.push(s);S.push(S1);const P=[],N=[];for(const s of S){const q=eAt(e,s);P.push([q[0],q[1],q[2]]);N.push([q[3],q[4]])}if(e.dm){const g=lg(P[0][0],P[0][2]),X=[sA,sB,S0,S1],D=e.dm,c=(D.a+D.b)/2,h=(D.b-D.a)/2;ribbonGeo(g,P,N,S,D.c,K,X,sd,2);if(D.bi)for(const k of[-1,1]){const fw=k>0,Q=P.map((p,i)=>[p[0]+N[i][0]*c*k,p[1],p[2]+N[i][1]*c*k]);ribbonGeo(g,fw?Q:Q.reverse(),fw?N:N.map(n=>[-n[0],-n[1]]).reverse(),fw?S:S.map(s=>e.L-s).reverse(),h,[0,D.sn,(h*2-1)/D.sn,RF.EDGE|RF.OW|RF.BOX|(PKS.get(e.i)?.has(k)?32768:0)],fw?[-1e5,sB,S0,S1]:[-1e5,qa?e.L-qa:1e5,e.L-S1,e.L-S0],(sd+.31*k+1)%1,2)}else for(const k of[-1,1])ribbonGeo(g,P.map((p,i)=>[p[0]+N[i][0]*c*k,p[1],p[2]+N[i][1]*c*k]),N,S,h,[0,D.sn,(h*2-1)/D.sn,RF.EDGE|RF.OW|RF.BOX|(PKS.get(e.i)?.has(k)?(k>0?32768:65536):0)],X,(sd+.31*k+1)%1,2)}
+-    else ribbonGeo(lg(P[0][0],P[0][2]),P,N,S,e.w,K,[sA,sB,S0,S1],sd,2)}
++    const cuts=M.paintCuts?.[e.i];
++    const paint=lg(eAt(e,S0)[0],eAt(e,S0)[2]),first=paint.ix.length;
++    const S=[S0];for(const s of e.s)if(s>S0+.6&&s<S1-.6)S.push(s);S.push(S1);const P=[],N=[];for(const s of S){const q=eAt(e,s);P.push([q[0],q[1],q[2]]);N.push([q[3],q[4]])}if(e.dm){const g=paint,X=[sA,sB,S0,S1],D=e.dm,c=(D.a+D.b)/2,h=(D.b-D.a)/2;ribbonGeo(g,P,N,S,D.c,K,X,sd,2);if(D.bi)for(const k of[-1,1]){const fw=k>0,Q=P.map((p,i)=>[p[0]+N[i][0]*c*k,p[1],p[2]+N[i][1]*c*k]);ribbonGeo(g,fw?Q:Q.reverse(),fw?N:N.map(n=>[-n[0],-n[1]]).reverse(),fw?S:S.map(s=>e.L-s).reverse(),h,[0,D.sn,(h*2-1)/D.sn,RF.EDGE|RF.OW|RF.BOX|(PKS.get(e.i)?.has(k)?32768:0)],fw?[-1e5,sB,S0,S1]:[-1e5,qa?e.L-qa:1e5,e.L-S1,e.L-S0],(sd+.31*k+1)%1,2)}else for(const k of[-1,1])ribbonGeo(g,P.map((p,i)=>[p[0]+N[i][0]*c*k,p[1],p[2]+N[i][1]*c*k]),N,S,h,[0,D.sn,(h*2-1)/D.sn,RF.EDGE|RF.OW|RF.BOX|(PKS.get(e.i)?.has(k)?(k>0?32768:65536):0)],X,(sd+.31*k+1)%1,2)}
++    else ribbonGeo(paint,P,N,S,e.w,K,[sA,sB,S0,S1],sd,2);
++    if(cuts)clipLanePaint(paint,first,Object.values(cuts));
++  }
+   batch([...ch.values()].map(g=>g.build()),laneMat(),{ro:-3});if(FOCUS.flush)await FOCUS.flush();else if(SLICE.due())await SLICE.yield();
+   // 2. 底面與人行道（在行人穿越道處切出無障礙坡道；FOCUS.on 時依鏡頭距離由近到遠分批即時顯示）

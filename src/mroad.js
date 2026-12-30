@@ -6,14 +6,18 @@ const vn1=(x,s=0)=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return lerp(hash2(
 // 邊坡高度：給物理、植栽、桿件共用
 function bankY(x,z){const l=BKH.at(x,z);if(!l)return null;let best=null;for(const g of l){const di=(x-g.x)*g.ax+(z-g.z)*g.az,dj=(x-g.X)*g.bx+(z-g.Z)*g.bz;if(di<-.01||dj>.01)continue;const o=((x-g.x)*-g.tz+(z-g.z)*g.tx)*g.sd-g.w;if(o<.56||o>g.D.om[g.i])continue;const t=clamp(di/((di-dj)||1)),y=lerp(bkCol(g.D,g.i,o),bkCol(g.D,g.i+1,o),t);if(best===null||y>best)best=y}return best}
 function bkCol(D,i,o){const y0=D.S[i].y;let po=.62+D.hW[i]*.10+.1,py=D.hW[i];if(o<=po)return y0+(o<.62?0:py);for(let k=0;k<7;k++){const q=Math.min(MTO[k],D.om[i]),y=D.Y[i*7+k];if(o<=q)return y0+lerp(py,y,(o-po)/((q-po)||1));po=q;py=y}return y0+py}
-GND.terr=(x,z)=>{const h=TERR0(x,z),b=bankY(x,z);return b!==null&&b>h?b:h};
-function mtOcc(x,z,r,s){const l=GND.rb.at(x,z);if(l)for(const g of l){if(g.r===r&&Math.abs(r.s[g.i]-s)<42)continue;const dx=x-g.x,dz=z-g.z,t=dx*g.tx+dz*g.tz;if(t>-1.5&&t<g.l+1.5&&Math.abs(dx*-g.tz+dz*g.tx)<g.r.w+1.1)return 1}
+// 山路口轉角邊坡的高度（三角形內插），與兩側邊坡一樣併進地形高度，植栽才會長在坡面上
+const JBK=new Hash(16);
+function jbAdd(a,b,c){const D=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(D)<.01)return;JBK.add(Math.min(a[0],b[0],c[0]),Math.min(a[2],b[2],c[2]),Math.max(a[0],b[0],c[0]),Math.max(a[2],b[2],c[2]),{a,b,c,D})}
+function jbY(x,z){const l=JBK.at(x,z);if(!l)return null;let y=null;for(const{a,b,c,D}of l){const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/D,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/D;if(u<0||v<0||u+v>1)continue;const h=u*a[1]+v*b[1]+(1-u-v)*c[1];if(y===null||h>y)y=h}return y}
+GND.terr=(x,z)=>Math.max(TERR0(x,z),bankY(x,z)??-1e9,jbY(x,z)??-1e9);
+function mtOcc(x,z,r,s){if(WD.mtj.some(J=>J.has(x,z,1.2)))return 1;if(r.flare?.some(([a,b])=>s>a-2&&s<b+2))return 1;const l=GND.rb.at(x,z);if(l)for(const g of l){if(g.r===r&&Math.abs(r.s[g.i]-s)<42)continue;const dx=x-g.x,dz=z-g.z,t=dx*g.tx+dz*g.tz;if(t>-1.5&&t<g.l+1.5&&Math.abs(dx*-g.tz+dz*g.tx)<g.r.w+1.1)return 1}
   const e=NAV.sh.at(x,z);if(e)for(const g of e){if(!'ABCDEF'.includes(g.e.t))continue;const dx=x-g.x,dz=z-g.z,t=dx*g.tx+dz*g.tz;if(t>-3&&t<g.l+3&&Math.abs(dx*-g.tz+dz*g.tx)<g.w+3)return 1}
   const w=WD.walls.at(x,z);if(w)for(const g of w){if(g.bar)continue;const ex=g.X-g.x,ez=g.Z-g.z,L=ex*ex+ez*ez||1,t=clamp(((x-g.x)*ex+(z-g.z)*ez)/L);if(Math.hypot(x-g.x-ex*t,z-g.z-ez*t)<1.3)return 1}return 0}
 // 0 無 1 上邊坡 2 下邊坡 3 平緩 4 橋面
 function mtSide(r,S,sd,seed){const n=S.length,w=r.w,K=new Uint8Array(n),om=new Float32Array(n),hW=new Float32Array(n),Y=new Float32Array(n*7),A=new Float32Array(n);
   const tr=(q,o)=>TERR0(q.x+q.nx*sd*(w+o),q.z+q.nz*sd*(w+o))-q.y;
-  for(let i=0;i<n;i++){const q=S[i];let mx=13.6;if(q.k*sd>0)mx=Math.min(mx,.86/q.k*sd-w);let pv=0;for(const o of[.7,1.6,2.6,4,6,8.5,11,13.5]){if(o>mx)break;if(mtOcc(q.x+q.nx*sd*(w+o),q.z+q.nz*sd*(w+o),r,q.s)){mx=pv;break}pv=o}om[i]=mx;if(mx<1.6){K[i]=0;continue}
+  for(let i=0;i<n;i++){const q=S[i];let mx=13.6;if(q.k*sd>0)mx=Math.min(mx,.86/q.k*sd-w);let pv=0;for(const o of[.7,1.6,2.6,4,6,8.5,11,13.5]){if(o>mx)break;if(mtOcc(q.x+q.nx*sd*(w+o),q.z+q.nz*sd*(w+o),r,q.s)){mx=pv;break}pv=o}om[i]=mx;if(mx<1.6||r.mow){K[i]=0;continue}
     const a=tr(q,Math.min(mx,13.5)),b=tr(q,Math.min(mx,8)),c=tr(q,2);A[i]=a;K[i]=c<-3.4?4:a>.9||b>.6?1:a<-1.1||b<-1.2?2:3}
   const K0=K.slice();for(let i=0;i<n;i++){if(!K0[i]||K0[i]===4)continue;const c=[0,0,0,0,0];for(let j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++)c[K0[j]]++;K[i]=c[1]>=c[2]&&c[1]>=c[3]?1:c[2]>=c[3]?2:3}
   // 平緩處依彎向決定：內側低邊坡、外側護欄
@@ -105,6 +109,36 @@ async function buildMountain(){let si=0;const V=[],PO=[],RF1=[],CV=[],MR=[],DL=[
       if(prv&&![.1,.2,.3,.4,.5,.6,.7,.8,.9].some(f=>{const y=lerp(prv.y,p.y,f),l=Math.hypot(p.x-prv.x,p.z-prv.z)/41,lo=y+7.3-1.45*4*f*(1-f)*l;return GND.deckIn([[lerp(prv.x,p.x,f),lerp(prv.z,p.z,f)]],lo-4.8,y+11)||OCC.hit(OCC.circ(lerp(prv.x,p.x,f),lerp(prv.z,p.z,f),1.1),lo,y+11,'b',.01)}))for(const[o,h,rd,sg]of[[-.85,10.42,.009,1.0],[0,10.95,.009,1.0],[.85,10.42,.009,1.0],[.16,7.7,.016,1.3],[-.16,7.35,.022,1.45]]){const a=[prv.x+prv.nx*o,prv.y+h,prv.z+prv.nz*o],b=[p.x+p.nx*o,p.y+h,p.z+p.nz*o];const N=12;let pr=null;const dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz);for(let t=0;t<=N;t++){const f=t/N,sy=-4*sg*f*(1-f)*(l/41),P=[lerp(a[0],b[0],f),lerp(a[1],b[1],f)+sy,lerp(a[2],b[2],f)],sl=(b[1]-a[1])/l-4*sg*(1-2*f)/41;const T_=[dx/l,sl,dz/l];const e=[-1,1].map(m=>WR.v({position:P,normal:[0,1,0],aW:[T_[0],T_[1],T_[2],m*rd]}));if(pr)WR.quad(pr[0],e[0],e[1],pr[1]);pr=e}}
       prv=p}
     WD.mtn.push(E)}
+  // 山路口：圓角鋪面蓋掉幹道靠支線側的邊線，再畫轉角邊線、停止線、「停」
+  if(WD.mtj.length){const g=new GB({position:3,normal:3}),cw=new GB(mtAt);
+    // 往路口外側找第一個有邊坡的斷面
+    const nb=(road,sd,s,dir)=>{const E=WD.mtn.find(e=>e.r===road),D=E[sd],n=E.S.length;let i=clamp(Math.round(s/E.L*(n-1)),0,n-1);for(let t=0;t<30;t++,i+=dir){if(road.loop)i=(i+n)%n;else i=clamp(i,0,n-1);if(D.K[i]&&D.om[i]>2.5)break}return{K:D.K[i],h:D.K[i]===1?D.hW[i]:0,t:D.WT[i],ty:D.TY[i],Y:Array.from({length:7},(_,c)=>D.K[i]?D.Y[i*7+c]:-.4),om:Math.min(13.5,D.om[i]),s:E.S[i].s}};
+    for(const J of WD.mtj){const Y=(x,z)=>J.yAt(x,z);
+      const V=J.poly.map(([x,z])=>g.v({position:[x,Y(x,z)+.01,z],normal:[0,1,0]}));for(const t of T.ShapeUtils.triangulateShape(J.poly.map(p=>new T.Vector2(...p)),[])){const[a,b,c]=t.map(i=>J.poly[i]),up=(b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1])>0;g.ix.push(V[t[0]],V[t[up?1:2]],V[t[up?2:1]])}
+      // 轉角外緣一律做側裙；外側低於路面 .8 m 以上再加混凝土矮護欄（斷面同山路矮護欄）與碰撞牆
+      for(const[ci,L]of J.rims.entries()){const C=J.cor[ci],o_=J.cor[1-ci],Lq=J.q.s.at(-1);let ds=C.s-o_.s;if(J.q.loop)ds-=Math.round(ds/Lq)*Lq;
+        const a=nb(J.q,J.sd,C.s,Math.sign(ds)||1),b=nb(J.r,C.k*(J.e?-1:1),J.e?J.r.s.at(-1)-C.d:C.d,J.e?-1:1);
+        const out=i=>{const p=L[Math.max(0,i-1)],q=L[Math.min(L.length-1,i+1)],l=Math.hypot(q[0]-p[0],q[1]-p[1])||1;let nx=(q[1]-p[1])/l,nz=(p[0]-q[0])/l;if(J.has(L[i][0]+nx*.2,L[i][1]+nz*.2,0)){nx=-nx;nz=-nz}return[nx,nz]};
+        if(a.K===1||b.K===1){// 上邊坡：擋土牆＋草坡沿圓角接起兩側，外緣收在圓心附近
+          const hi=a.h>b.h?a:b,t=hi.t===2?2:hi.t,row=(x,z,nx,nz,y,f,cap)=>{const h=lerp(a.h,b.h,f),a0=h>.01?.62+h*.10+.12:.62,P=[[0,-.05],[.62,-.02],[.62+h*.10,h],[a0,h>.01?h-.05:.015]];let po=a0;for(let k=0;k<7;k++){po=Math.max(po+.02,Math.min(MTO[k],cap));P.push([po,lerp(a.Y[k],b.Y[k],f)])}return{h,u:lerp(a.s,b.s,f),p:P.map(([o,dy])=>[x+nx*o,y+dy,z+nz*o]),n:[nx,nz]}};
+          const G=L.map(([x,z],i)=>row(x,z,...out(i),Y(x,z),Math.min(1,i/12),5.6));
+          // 沿兩側道路補到原本邊坡起頭處
+          {let d0=a.s-C.s;if(J.q.loop)d0-=Math.round(d0/Lq)*Lq;const n=Math.ceil(Math.abs(d0)/1.5);for(let i=1;i<=n;i++){let v=C.s+d0*i/n;if(J.q.loop)v=(v+Lq)%Lq;const h=ribAt(J.q,v),nx=-h.tz*J.sd,nz=h.tx*J.sd;G.unshift(row(h.x+nx*J.q.w,h.z+nz*J.q.w,nx,nz,h.y,0,lerp(5.6,a.om,i/n)))}}
+          {const d1=J.e?J.r.s.at(-1)-b.s:b.s,n=Math.ceil((d1-J.cut)/1.5);for(let i=1;i<=n;i++){const m=J.at(lerp(J.cut,d1,i/n)),nx=-m.tz*C.k,nz=m.tx*C.k;G.push(row(m.x+nx*J.r.w,m.z+nz*J.r.w,nx,nz,m.y,1,lerp(5.6,b.om,i/n)))}}
+          for(let i=1;i<G.length;i++){const g0=G[i-1],g1=G[i];for(let k=0;k<g0.p.length-1;k++){const q=[g0.p[k],g1.p[k],g1.p[k+1],g0.p[k+1]],e=[0,1,2].map(j=>q[2][j]-q[0][j]),f=[0,1,2].map(j=>q[3][j]-q[1][j]);let N=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];const l=Math.hypot(...N)||1,wall=k<3,face=k===1,up=face?-(N[0]*g0.n[0]+N[2]*g0.n[1]):N[1],fl=up<0;N=N.map(v=>v/l*(fl?-1:1));
+              const type=face?t:wall?3:hi.ty,V=q.map((p,j)=>cw.v({position:p,normal:N,aB:[j===1||j===2?g1.u:g0.u,face?(j<2?.62:.62+hi.h):k+(j>1?1:0),type,face?hi.h:0]}));fl?cw.quad(V[3],V[2],V[1],V[0]):cw.quad(V[0],V[1],V[2],V[3]);if(k>2){jbAdd(q[0],q[1],q[2]);jbAdd(q[0],q[2],q[3])}}
+            const[p,q]=[g0.p[1],g1.p[1]];if(Math.min(g0.h,g1.h)>.3)WD.walls.add(p[0],p[2],q[0],q[2],{x:p[0],z:p[2],X:q[0],Z:q[2],nx:-g0.n[0],nz:-g0.n[1],y0:p[1]-2,y1:p[1]+g0.h,bar:1})}
+          continue}
+        let u=0;for(let i=1;i<L.length;i++){const[ax,az]=L[i-1],[bx,bz]=L[i],l=Math.hypot(bx-ax,bz-az);if(l<.05)continue;let nx=(bz-az)/l,nz=(ax-bx)/l;if(J.has((ax+bx)/2+nx*.2,(az+bz)/2+nz*.2,0)){nx=-nx;nz=-nz}
+          const ya=Y(ax,az),yb=Y(bx,bz);const low=Math.min(GND.terr(ax+nx*3,az+nz*3),GND.terr(bx+nx*3,bz+nz*3))<ya-.8;
+          const P=low?[[0,0],[0,.65],[.3,.65],[.3,.02],[.75,-2.4]]:[[0,0],[.7,-2.4]],flip=(bx-ax)*nz-(bz-az)*nx<0;
+          for(let k=0;k<P.length-1;k++){const[o0,h0]=P[k],[o1,h1]=P[k+1],m=Math.hypot(o1-o0,h1-h0),no=-(h1-h0)/m,ny=(o1-o0)/m,N=[nx*no,ny,nz*no];const v=[[ax,ya,az,o0,h0,u,k],[bx,yb,bz,o0,h0,u+l,k],[bx,yb,bz,o1,h1,u+l,k+1],[ax,ya,az,o1,h1,u,k+1]].map(([x,y,z,o,h,s,j])=>cw.v({position:[x+nx*o,y+h,z+nz*o],normal:N,aB:[s,j*.4,3,0]}));flip?cw.quad(v[0],v[1],v[2],v[3]):cw.quad(v[3],v[2],v[1],v[0])}
+          if(low)WD.walls.add(ax,az,bx,bz,{x:ax,z:az,X:bx,Z:bz,nx:-nx,nz:-nz,y0:Math.min(ya,yb)-2,y1:Math.max(ya,yb)+.65,bar:1});u+=l}}
+      for(const L of J.lines)for(let i=1;i<L.length;i++){const[ax,az]=L[i-1],[bx,bz]=L[i],l=Math.hypot(bx-ax,bz-az),x=(ax+bx)/2,z=(az+bz)/2;if(l>.05)dc.add(x,Y(x,z)+.022,z,Math.atan2(bz-az,bx-ax),l+.03,.15,-1,0,.3)}
+      const m=J.at(J.cut),w=J.r.w-.72,rx=m.tz,rz=-m.tx;/* 進路口方向的右側 */
+      dc.add(m.x+rx*w/2,m.y+.022,m.z+rz*w/2,Math.atan2(rz,rx),w,.4,-1,0,.3);
+      const n=J.at(J.cut+2.6);dc.add(n.x+n.tz*w/2,n.y+.022,n.z-n.tx*w/2,Math.atan2(-n.tz,-n.tx),2.8,1.1,DGL.停,0,.3)}
+    addMesh(g.build(),baseRoadMat(),{ro:-1});lod(cw,mtMat(),2.2,{cast:1})}
   dc.build(decalMat(0),-6);
   {for(let i=MR.length-1;i>=0;i--)if((V.poles||[]).some(p=>Math.hypot(p.x-MR[i].x,p.z-MR[i].z)<1.1))MR.splice(i,1);const nr=(c,A,d)=>A.some(m=>Math.abs(m.x-c.x)<d&&Math.abs(m.z-c.z)<d);for(let i=CV.length-1;i>=0;i--)if(nr(CV[i],MR,.9)||nr(CV[i],PL,.75)||nr(CV[i],V.poles||[],.6))CV.splice(i,1);const reg=(A,q,h)=>{for(const p of A)OCC.put(OCC.circ(p.x,p.z,q),p.y-.4,p.y+h,'p')};reg(V.poles||[],.24,9.6);reg(MR,.3,3.4);reg(CV,.2,2);for(const r of WD.rib.filter(q=>q.t==='M'&&q.n==='陽金公路').sort((a,b)=>b.s.at(-1)-a.s.at(-1)).slice(0,1))for(let s=M.ext.sMC/10-57.5,s_=s+116;s<=s_;s+=2){const q=mtAtS(r,s);for(let i=PL.length-1;i>=0;i--)if(Math.hypot(PL[i].x-q[0],PL[i].z-q[2])<r.w+2.4)PL.splice(i,1)}const thin=(A,d,B=[])=>{const H=new Map(),k=(x,z)=>Math.floor(x)*65536+Math.floor(z);for(const p of B)H.set(k(p.x,p.z),[...(H.get(k(p.x,p.z))||[]),p]);let w=0;for(const p of A){let ok=1;for(let i=-1;i<2&&ok;i++)for(let j=-1;j<2&&ok;j++)for(const q of H.get(k(p.x+i,p.z+j))||[])if(Math.hypot(q.x-p.x,q.z-p.z)<d){ok=0;break}if(ok){A[w++]=p;const n=k(p.x,p.z);H.has(n)?H.get(n).push(p):H.set(n,[p])}}A.length=w}; // 髮夾內側兩段護欄相接處，樁柱只留一根
    thin(PL,.8);thin(PO,.35,CV);reg(PL,.12,1);reg(PO,.1,1.1)}

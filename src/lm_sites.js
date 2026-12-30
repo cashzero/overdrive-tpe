@@ -1,11 +1,11 @@
 // ───────── 國父紀念館園區、圓山大飯店與山坡、國民革命忠烈祠、北安路沿線 ─────────
 // 尺寸依 OSM 輪廓與實景照片；各基地以公尺建模，再整組縮放（國父 .70、圓山 .75、忠烈祠 .62）放進遊戲街廓
-const SYX=ktXf(780,357,0,.70),GRX=ktXf(-1225,-2633,-.375,.75),MTX=ktXf(-609,-2531,.166,.62);
-// 圓山：平台高 12 m（世界），中軸花園較低，兩側車道等坡下到北安路
-const GRY=(u,v)=>{if(v<58)return 12;const t=clamp((v-58)/92),a=lerp(12,.5,t),c=v<84?lerp(12,6.4,(v-58)/26):lerp(6.4,.5,clamp((v-84)/66));const q=clamp((Math.abs(u)-28)/12);return lerp(c,a,q*q*(3-2*q))};
+const SYX=ktXf(780,357,0,.70),GRX=ktXf(-1302,-2616,-.375,.75),MTX=ktXf(-609,-2531,.166,.62);
+// 圓山：平台高 17 m（世界），中軸花園較低，前庭低端 10.2 m，接圓山隧道上方的聯外車道
+const GRY=(u,v)=>{if(v<58)return 17;const t=clamp((v-58)/92),a=lerp(17,10.2,clamp((v-58)/76)),c=v<84?lerp(17,12.2,(v-58)/26):lerp(12.2,10.2,clamp((v-84)/50));const q=clamp((Math.abs(u)-28)/12);return lerp(c,a,q*q*(3-2*q))};
 ktGrade(GRX,[[-60,-34],[60,-34],[60,62],[52,100],[40,150],[-30,152],[-58,100]],GRY,16);ktSite(GRX,[[-75,-45],[75,-45],[88,40],[75,150],[-60,165],[-75,60]]);
 // 八二三紀念公園與央廣所在：清掉虛構樓房
-ktSite(new T.Matrix4(),[[-1209,-2585],[-1140,-2645],[-1140,-2557],[-1171,-2531],[-1209,-2513]]);
+ktSite(new T.Matrix4(),[[-1240,-2596],[-1190,-2636],[-1140,-2645],[-1140,-2557],[-1171,-2531],[-1206,-2531],[-1240,-2546]]);
 ktGrade(MTX,[[-50,4],[50,4],[50,-212],[-50,-212]],()=>0,18);ktSite(MTX,[[-54,4],[54,4],[54,-215],[-54,-215]]);
 // 北安路沿線：俱樂部、央廣、海軍、七海園區、軍事博物館，多為 2–4 層（OSM building:levels 與街廓用途），不是一般住宅
 LMV.push([-756,-2635,-436,-2385,3],[-597.7,-2686.5,-402.7,-2491.5,4],[-326.6,-2565.9,-206.6,-2420.9,3],[-348.8,-2673.6,-228.8,-2583.6,4]);
@@ -70,7 +70,7 @@ let D_=null;
 function lmSys(){LB.X=new T.Matrix4().makeTranslation(10.5,0,0).multiply(SYX);try{syHall();D_=new KB(0,0,0);syPark()}finally{LB.X=null}}
 // ── 圓山大飯店
 const KGR={...KTP.palace,col:'#98161a',trim:'#8c1512',beam:'#3f6b5e',hi:'#d5d3c2',cell:'#8c9c84',kou:'#6f8a78',alt:'#93937f',raf:'#7c1a18',sof:'#5e1515',in:'#4a1212',tile:'#a87428',ridge:'#96601c'};
-function grHotel(){const y=16,b=new KB(0,0,0,0),D=new KB(0,0,0,0),W=104,Dp=44,P=KGR,F=11,fh=3.95,y0=y+5,yt=y0+F*fh,nx=16,nz=6;b.push(0,0,0);
+function grHotel(){const y=17/.75,b=new KB(0,0,0,0),D=new KB(0,0,0,0),W=104,Dp=44,P=KGR,F=11,fh=3.95,y0=y+5,yt=y0+F*fh,nx=16,nz=6;b.push(0,0,0);
   b.c('#b9b5a9',.7).t(17,1).prism(b.rect(0,0,W+10,Dp+10),y-6,y+.9);b.c('#a8a498',.7).t(2,1.5).cap(b.rect(0,0,W+9.4,Dp+9.4),y+.92);
   // 退縮的房間牆、落地窗
   b.c('#a98d78',.7).t(0).prism(b.rect(0,0,W-6.6,Dp-6.6),y,yt+3,{cap:0});b.c('#8d8478',.3).t(10,1.9);for(let k=0;k<4;k++){const w=k%2?Dp:W,q=(k%2?W:Dp)/2-3.25;b.push(0,0,0,k*PI/2);b.quad([-w/2+3.6,y+.9,q],[w/2-3.6,y+.9,q],[w/2-3.6,yt,q],[-w/2+3.6,yt,q]);b.pop()}
@@ -92,25 +92,27 @@ function grHotel(){const y=16,b=new KB(0,0,0,0),D=new KB(0,0,0,0),W=104,Dp=44,P=
 function grLion(b,x,z,ry,o={}){const y=ktH(x,z),pd=o.ped!==0;b.push(x,y,z,ry);if(pd){b.c('#7d766a',.85).t(17,.6).box(0,-.5,0,3.8,1.1,4.8);b.c('#746d61',.85).box(0,.6,0,3.2,2.2,4.2);b.c('#847d70',.85).t(0).box(0,2.8,0,3.6,.4,4.6)}ktLion(b,0,pd?3.2:0,0,0,{k:.95,s:x<0?-1:1,...o});b.wall(b.rect(0,0,3.8,4.8),-.5,8);b.pop()}
 function grPark(){const b=new KB(0,0,0),G=new KB(0,0,0),H=ktH;
   // 前庭與環形車道（OSM service 線形）、入口連絡
-  ktDrape(b,[[-60,40],[60,40]],24,{sm:0,col:'#8d8a82',pr:2,lift:.12,cb:0});ktDrape(b,[[7,150],[12,170]],8.4,{col:'#55554f',lift:.10,sm:0,cb:0});ktDrape(b,[[-54,50],[-50,64],[-45,84],[-36,112],[-27,132],[-12,147],[6,152],[24,145],[36,128],[42,106],[45,84],[50,64],[54,50]],8.4,{col:'#55554f',cb:0});
+  
   // 大階梯：兩道白石梯夾中央花壇
-  const yT=H(0,54)+.15,z0=57.5,z1=84,yB=H(17,z1)+.05;for(const s of[-1,1]){const x=s*18;b.c('#c2beb2',.7).t(2,1.4).steps(x,yB,(z0+z1)/2,17,yT-yB,z1-z0,44);for(const e of[-1,1]){const X=x+e*9;b.c('#d9d5c9',.65).t(17,.7);const q=(w,y,z)=>[X+w,y,z];b.quad(q(.5,yB-2,z1),q(.5,yB-2,z0),q(.5,yT+.2,z0),q(.5,yB+.2,z1));b.quad(q(-.5,yB-2,z0),q(-.5,yB-2,z1),q(-.5,yB+.2,z1),q(-.5,yT+.2,z0));b.quad(q(-.5,yB+.2,z1),q(.5,yB+.2,z1),q(.5,yT+.2,z0),q(-.5,yT+.2,z0));b.quad(q(-.5,yB-2,z1),q(.5,yB-2,z1),q(.5,yB+.2,z1),q(-.5,yB+.2,z1));ktRail(b,[[X,yB+.2,z1],[X,yT+.2,z0+.2]],{h:1.3})}ktDrape(b,[[x,84],[s*17,110],[s*15.5,132]],9.5,{col:'#c6c2b6',pr:1.2,sm:1,r:.7,lift:.14})}
+  const yT=H(0,54)+.15,z0=57.5,z1=84,yB=H(17,z1)+.05;for(const s of[-1,1]){const x=s*18;b.c('#c2beb2',.7).t(2,1.4).steps(x,yB,(z0+z1)/2,17,yT-yB,z1-z0,44);for(const e of[-1,1]){const X=x+e*9;b.c('#d9d5c9',.65).t(17,.7);const q=(w,y,z)=>[X+w,y,z];b.quad(q(.5,yB-2,z1),q(.5,yB-2,z0),q(.5,yT+.2,z0),q(.5,yB+.2,z1));b.quad(q(-.5,yB-2,z0),q(-.5,yB-2,z1),q(-.5,yB+.2,z1),q(-.5,yT+.2,z0));b.quad(q(-.5,yB+.2,z1),q(.5,yB+.2,z1),q(.5,yT+.2,z0),q(-.5,yT+.2,z0));b.quad(q(-.5,yB-2,z1),q(.5,yB-2,z1),q(.5,yB+.2,z1),q(-.5,yB+.2,z1));ktRail(b,[[X,yB+.2,z1],[X,yT+.2,z0+.2]],{h:1.3})}ktDrape(b,[[x,84],[s*17,110],[s*15.5,134.2]],9.5,{col:'#c6c2b6',pr:1.2,sm:1,r:.7,lift:.14})}
   b.zone([[-30,56],[30,56],[24,146],[-24,146]].reverse(),0,22);b.zone([[-30,146],[30,146],[30,56],[-30,56]],0,22);
   // 中央花壇：層層綠籬與花帶、花圃橢圓
   for(let i=0;i<6;i++){const z=59+i*4.2,y=H(0,z)-.1;G.c('#e8f0dc',.8).t(22,i%2?1:0).box(0,y,z,16,1.1,1.5);ktFl(G,i%2?2:3).box(0,y,z+2,15,.55,1.9)}for(const s of[-1,1])for(let i=0;i<4;i++)ktBushY(G,s*6.8,61+i*6.2,ktCone(3+hash2(i,s),.95),1);
   for(const[z,rx,rz,st]of[[96,7.6,6.4,2],[112,7.4,7.2,3],[129,7.0,6.6,2]])for(let k=0;k<3;k++){const L=[],q=1-k*.3;for(let i=0;i<=22;i++){const a=i/22*TAU,u=Math.sin(a)*rx*q,v=z+Math.cos(a)*rz*q;L.push([u,H(u,v)+.05+k*.22,v])}(k?ktFl(G,st===2?3-k%2:2+k%2):G.c('#e8f0dc',.8).t(22,0)).bar(L,k?1.6:.9,.6)}for(const z of[104,120.5])for(const u of[-6,0,6])ktBushY(G,u,z,ktBall(1.0),u?1:0);
   // 階前石座與石獅
-  {const y=H(0,141);b.c('#77736a',.8).t(2,1.5).prism(b.rect(0,141,19,4),y-1.5,y+.55).prism(b.rect(0,140,17.5,3),y+.55,y+1.0);b.c('#c79a33',.35).t(0).box(0,y+.02,143.05,3.6,.45,.06)}grLion(b,-12.5,140.5,0);grLion(b,12.5,140.5,0);
+  {const y=H(0,141);b.c('#77736a',.8).t(2,1.5).prism(b.rect(0,138.6,13,4),y-1.5,y+.55).prism(b.rect(0,137.6,11.8,3),y+.55,y+1.0);b.c('#c79a33',.35).t(0).box(0,y+.02,140.65,3.6,.45,.06)}grLion(b,-8.6,138.2,0);grLion(b,8.6,138.2,0);
   // 南洋杉、修剪大榕球、前庭灌木
-  for(const[u,v,h,r]of[[-39,46,19,3.2],[-46,52,14,2.6],[40,47,15,2.8],[33,54.5,11,2.2],[46,53,13,2.4]])ktBushY(G,u,v,ktCone(h,r),1,'#b9ccb0');for(const s of[-1,1])for(const[v,r]of[[92,3.6],[104,3.2],[117,3.0]])ktBushY(G,s*(v<100?29:27.5),v,ktBall(r),1,'#d4e2c4');for(const s of[-1,1])for(let i=0;i<7;i++)ktBushY(G,s*(24.6-i*.45),88+i*7.6,ktBall(.9),i%2);
+  for(const[u,v,h,r]of[[-38,58,19,3.2],[-39,70,14,2.6],[39,58,15,2.8],[32,55,11,2.2],[39,70,13,2.4]])ktBushY(G,u,v,ktCone(h,r),1,'#b9ccb0');for(const s of[-1,1])for(const[v,r]of[[92,3.6],[104,3.2],[117,3.0]])ktBushY(G,s*(v<100?29:27.5),v,ktBall(r),1,'#d4e2c4');for(const s of[-1,1])for(let i=0;i<7;i++)ktBushY(G,s*(24.6-i*.45),88+i*7.6,ktBall(.9),i%2);
   // 後側擋土牆
   ktWall(b,[[-60,-33],[60,-33]],{h:3,col:'#8d8576',tile:'#a8641c'});
   ktTrees([[2,190],[26,190],[26,150],[2,150]],[]);
   // 入口門樓
-  b.done();G.done(700);ktRedGate(14,161,-.08,[-14,-8.4,0-4.2,4.2,8.4,14].filter(v=>Math.abs(v)!==8.4),[[0,8.4,10.6],[-9.1,9.8,8.6],[9.1,9.8,8.6]],{y:H(14,161),k:.9,P:KGR,text:'grand',tw:6.4})}
+  b.done();G.done(700);ktRedGate(-4,168,.1,[-16.07,-4.47,4.47,16.07],[[0,8.94,13.5],[-10.27,11.6,11.2],[10.27,11.6,11.2]],{y:H(-4,168)+.1,k:.95,P:{...KGR,col:'#b01a18',beam:'#4a8a7c',kou:'#5f9486',tile:'#bd7820',ridge:'#a8611a'},text:'grand',tw:6.8});grBooth()}
+// 牌樓中間門洞的收費亭（白牆黃瓦）與兩側石獅（街景）
+function grBooth(){const b=new KB(-4,168,.1,ktH(-4,168)+.1),D=new KB(-4,168,.1,ktH(-4,168)+.1);b.push(0,-.15,0,0,1/.75);D.push(0,-.15,0,0,1/.75);ktBooth(b,D,0,-.4,PI,{L:6.4,col:'#d9b04a'});ktPav(b,D,{n:4,r:1.25,h:2.35,k:.2,y:.15,P:{...KGR,base:'#bdb9ae',col:'#eceae2',tile:'#d3a02c',ridge:'#6f7678'}});b.pop();D.pop();for(const s of[-1,1]){b.c('#a9a499',.8).t(17,.5).box(s*4.47,-.4,3.5,1.9,1.5,3);b.wall(b.rect(s*4.47,3.5,1.9,3),-.4,3.6);ktLion(b,s*4.47,1.1,3.5,0,{k:.55,col:'#8d897f',s})}b.done();D.done(420)}
 const ktBushY=(G,x,z,P,st,col)=>{G.push(0,ktH(x,z)-.12,0);ktBush(G,x,z,P,st,col);G.pop()};
 // 八二三紀念公園與中央廣播電臺（世界座標，尺寸 .75）
-function gr823(){LB.X=ktXf(-1193,-2557,0,.75);const b=new KB(0,0,0),G=new KB(0,0,0);const C=(r,z=0)=>Array.from({length:29},(_,i)=>[Math.sin(i/28*TAU)*r,z+Math.cos(i/28*TAU)*r]);ktDrape(b,C(19),3,{col:'#a5a196',pr:.8,sm:0,cb:0});for(const L of[[[0,19],[2,34]],[[-13.4,13.4],[-20,30]],[[13.4,-13.4],[34,-26]]])ktDrape(b,L,3,{col:'#a5a196',pr:.8,sm:0});
+function gr823(){LB.X=ktXf(-1218,-2572,0,.75);const b=new KB(0,0,0),G=new KB(0,0,0);const C=(r,z=0)=>Array.from({length:29},(_,i)=>[Math.sin(i/28*TAU)*r,z+Math.cos(i/28*TAU)*r]);ktDrape(b,C(19),3,{col:'#a5a196',pr:.8,sm:0,cb:0});for(const L of[[[0,19],[2,34]],[[-13.4,13.4],[-20,30]],[[13.4,-13.4],[34,-26]]])ktDrape(b,L,3,{col:'#a5a196',pr:.8,sm:0});
   b.push(0,ktH(0,0),0);b.c('#b9b5a9',.7).t(17,.6).prism(ngon(8,7),-.3,.5).prism(ngon(8,5),.5,1.1);b.c('#d2cec2',.6).t(9,1).prism(b.rect(0,0,3.4,1.6),1.1,9.2,{top:b.rect(0,0,2.7,1.2)});b.c('#6b3f32',.5).t(0).box(0,1.1,0,4.4,1.5,2.4);b.wall(ngon(8,3),0,9);b.pop();for(let i=0;i<10;i++){const a=i/10*TAU+.3;ktBushY(G,Math.sin(a)*10,Math.cos(a)*10,i%2?ktBall(1):ktCone(3,1),i%2?0:1);G.push(0,ktH(0,0),0);ktFl(G,2+i%2).box(Math.sin(a+.31)*8.4,-.05,Math.cos(a+.31)*8.4,3.4,.5,1.2,a+.31);G.pop()}b.done();G.done(500);
   LB.X=ktXf(-1159,-2607,-.16,.75);const c=new KB(0,0,0),wg=(x,z,w,d,h=14.4)=>{const y=0;c.c('#d5cfc0',.7).t(5,33+.42).prism(c.rect(x,z,w,d),y,h);c.c('#8a4a35',.75).t(0);for(const q of[3.6,7.2,10.8])if(q<h)c.prism(c.rect(x,z,w+.4,d+.4),q-.25,q+.25,{cap:0});c.c('#bdb9ad',.75).prism(c.rect(x,z,w+.8,d+.8),h-.2,h+.9);c.c('#8f8b80',.85).t(2,2).cap(c.rect(x,z,w-.6,d-.6),h+.92);c.wall(c.rect(x,z,w,d),0,h)};wg(0,0,17,46);wg(-15,17,15,13);c.c('#b4b8ba',.4).t(8).cyl(0,15,-14,.35,.12,24,8);for(const y of[20,26,32])c.box(0,y,-14,3.2,.14,.14).box(0,y,-14,.14,.14,3.2);c.done()}
 // ── 國民革命忠烈祠
@@ -135,4 +137,4 @@ function mtShrine(){const X=LB.X;
   b.done();G.done(620);
     ktGate(0,-1,0,[-13.6,-5,5,13.6],[[0,10,3.5,3.4,12.6,3.3],[-9.3,8.6,2.6,2.7,9.6,2.7],[9.3,8.6,2.6,2.7,9.6,2.7]],{k:.72,tile:'#25564a',rc:'#1f473d',panel:'#8c1f18'});
   ktTrees([[-54,6],[-18,6],[-18,34],[18,34],[18,6],[54,6],[54,-214],[-54,-214]],[[21,-66,43,-16,10],[-43,-66,-21,-16,10],[21,-88,43,-79,9],[-43,-88,-21,-79,9],[21,-115,43,-105,9],[-43,-115,-21,-105,9]],{seed:1969})}
-function lmGrand(){try{LB.X=GRX;grHotel();grPark();gr823();LB.X=MTX;LMK.fn_='lmMart';mtShrine()}finally{LB.X=null}}
+function lmGrand(){ktDrives();try{LB.X=GRX;grHotel();grPark();gr823();LB.X=MTX;LMK.fn_='lmMart';mtShrine()}finally{LB.X=null}}

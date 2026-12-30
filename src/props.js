@@ -217,7 +217,7 @@ async function buildTrees(){
   for(let i=0;i<tr.length;i+=4){const k=tr[i+2],x=tr[i]/10,z=tr[i+1]/10;const s=(tr[i+3]/100)*(k===1?1:.92),v=.8+R()*.4;if(k===3?underDeck(x,z,6.6*s):k!==1&&underDeck(x,z,3.4*s,10)||onLane(x,z,.35)||onLane(x+.4,z,.1)||onLane(x-.4,z,.1))continue;L[k].push({x,z,y:GND.berm(x,z),a:R()*TAU,s,sy:Math.max(s*(.92+R()*.18)*(k===1?1.22:1),k===1?0:.70),e:[PALT[k][0]*v,PALT[k][1]*v,PALT[k][2]*v,0]})}
   for(const[x,z,i,K]of WD.medTr||[]){const k=K??(hash2(i,2)<.6?0:3),v=.85+R()*.35,q=K===1?.95+R()*.3:.62+R()*.22;L[k].push({x,z,y:.15,a:R()*TAU,s:q,sy:Math.max(q*(1+R()*.15),.70),e:[PALT[k][0]*v,PALT[k][1]*v,PALT[k][2]*v,0]})}
   // 山道旁真樹
-  for(const r of WD.rib)if(r.t==='M')for(let i=0;i<r.p.length-1;i++){if((i&15)===0&&SLICE.due())await SLICE.yield();const p=r.p[i],n=r.nr[i],R=RNG(((p[0]*10|0)*73856093^(p[2]*10|0)*19349663)>>>0);for(let q=0;q<3;q++)for(const sd of[-1,1]){if(R()<.35)continue;const o=sd*(r.w+3.2+R()*15),t=R();const q2=r.p[i+1];const x=lerp(p[0],q2[0],t)+n[0]*o,z=lerp(p[2],q2[2],t)+n[1]*o,y=GND.terr(x,z);if(y<.5||WD.open?.(x,z))continue;if(!treeOK(x,z,y-.2,0,1.3)||!treeOK(x,z,y-.2,3,1.3))continue;{const q=(((z-M.b[1])/4|0)*WD.coverW+((x-M.b[0])/4|0))*4;if(WD.coverPx[q]>90&&R()<.85)continue;if(WD.coverPx[q+2]>90)continue}if(GND.rib(x,z,y+30,40)||nearRib(x,z,5.6))continue;const k=R()<.6?0:R()<.6?3:2,v=.62+R()*.35,s=.75+R()*.55;OCC.put(OCC.circ(x,z,.34*s),y-.2,y+3,'t');L[k].push({x,z,y:y-.2,a:R()*TAU,s,e:[v*.9,v,v*.75,0]})}}
+  for(const r of WD.rib)if(r.t==='M')for(let i=0;i<r.p.length-1;i++){if((i&15)===0&&SLICE.due())await SLICE.yield();const p=r.p[i],n=r.nr[i],R=RNG(((p[0]*10|0)*73856093^(p[2]*10|0)*19349663)>>>0);for(let q=0;q<3;q++)for(const sd of[-1,1]){if(R()<.35)continue;const o=sd*(r.w+3.2+R()*15),t=R();const q2=r.p[i+1];const x=lerp(p[0],q2[0],t)+n[0]*o,z=lerp(p[2],q2[2],t)+n[1]*o,y=GND.terr(x,z);if(y<.5||WD.open?.(x,z))continue;if(!treeOK(x,z,y-.2,0,1.3)||!treeOK(x,z,y-.2,3,1.3))continue;{const q=(((z-M.b[1])/4|0)*WD.coverW+((x-M.b[0])/4|0))*4;if(WD.coverPx[q]>90&&R()<.85)continue;if(WD.coverPx[q+2]>90)continue}if(GND.rib(x,z,y+30,40)||nearRib(x,z,5.6)||WD.mtj.some(J=>J.has(x,z,7)))continue;const k=R()<.6?0:R()<.6?3:2,v=.62+R()*.35,s=.75+R()*.55;OCC.put(OCC.circ(x,z,.34*s),y-.2,y+3,'t');L[k].push({x,z,y:y-.2,a:R()*TAU,s,e:[v*.9,v,v*.75,0]})}}
   // 遠近層都留重疊帶，用互補抖動淡化：精細→次級（d-7~d）→替身圖（D-12~D）；重疊寬度大於重填延遲
   for(const l of L)for(let i=l.length-1;i>=0;i--)if((M.nox||[]).some(q=>Math.hypot(q[0]-l[i].x,q[1]-l[i].z)<.8))l.splice(i,1);WD.trees=L;const d=Q.tree,D=Q.det*.58,f0=[0,0,d-7,d],f1=[d-7,d,D-12,D],lm0=leafMat({k:'0',f:f0}),lm1=leafMat({k:'1',f:f1}),bk0=barkMat(f0),bk1=barkMat(f1);
   ['camphor','luan','gum'].forEach((k,i)=>{const l=L[[0,2,3][i]],n1=Math.max(1,d-16);new Inst(G[k].b0,bk0,l,{dist:d,max:130,cast:1,sort:1});new Inst(G[k].l0,lm0,l,{dist:d,max:130,cast:1,extra:1,sort:1});new Inst(G[k].b1,bk1,l,{near:n1,dist:D,max:700});new Inst(G[k].l1,lm1,l,{near:n1,dist:D,max:520,cast:1,extra:1,sort:1})});
@@ -264,7 +264,7 @@ async function buildProps(){clearStreet();if(SLICE.due())await SLICE.yield();
   WD.colS=[];for(const l of L0)WD.colS.push([l,.2,'lamp0']);for(const l of L1)WD.colS.push([l,.18,'lamp1']);WD.geoL={lamp0:lampG,lamp1};WD.colS.push(...(WD.colS_m||[]));
   // 高架路燈、反光導標
   const LH=[];for(const r of WD.rib){if(DECK2(r.t))for(let s=17;s<r.s.at(-1)-6;s+=36){let i=0;while(r.s[i+1]<s)i++;const p=r.p[i],n=r.nr[i];if(r.tn&&(r.tn[i]||r.tn[i+1])||p[1]-GND.terr(p[0],p[2])<2)continue;for(const sd of r.n==='建國高架道路'?[1]:[1,-1]){let o=sd*(Math.max(ribW(r,s),ribW(r,r.s[i]),ribW(r,r.s[i+1]))+.24);for(let t=0;t<4&&GND.rib(p[0]+n[0]*(o-sd*.18),p[2]+n[1]*(o-sd*.18),p[1]+1,1);t++)o+=sd*.1;const x=p[0]+n[0]*o,z=p[2]+n[1]*o,q=GND.rib(x,z,p[1]+2,1.6,r);if([q,GND.rib(x+n[0]*.36,z+n[1]*.36,p[1]+2,1.6,r),GND.rib(x-n[0]*.36,z-n[1]*.36,p[1]+2,1.6,r)].some(u=>u&&Math.abs(u.y-p[1])<3.5))continue;const up=GND.rib(p[0]+n[0]*sd*r.w*.5,p[2]+n[1]*sd*r.w*.5,p[1]+11,0,r);if(up&&up.y>p[1]+2)continue;const c=OCC.circ(x,z,.16);if(OCC.hit(c,p[1]+1.1,p[1]+8.4,'blpa')||p[1]<4.8&&onLane(x,z,.4))continue;let bad=0;for(const k of[-.55,0,.8,1.6,2.4,3.2]){const h=GND.rib(p[0]+n[0]*(o-sd*k),p[2]+n[1]*(o-sd*k),p[1]+10.5,.55,r);if(h&&h.y>p[1]+(k<=0?-4.2:.6)){bad=1;break}}{const h=GND.rib(p[0]+n[0]*(o-sd*.4),p[2]+n[1]*(o-sd*.4),p[1]+2,1,r);if(h&&Math.abs(h.y-p[1])<2)bad=1}for(const d of[-.7,.7]){const h=GND.rib(x+n[1]*d,z-n[0]*d,p[1]+10.5,.55,r);if(h&&h.y>p[1]+.6)bad=1}if(bad)continue;OCC.put(c,p[1]+1,p[1]+8.4,'p');(LH.m??=[]).push({x,y:p[1]+.93,z,a:-Math.atan2(-n[1]*sd,-n[0]*sd)});WD.lampL.push([p[0],p[2],4,p[1]]);break}}
-    else if(r.t==='M')for(let s=20,k=0;s<r.s.at(-1);s+=38,k++){let i=0;while(r.s[i+1]<s)i++;const p=r.p[i],sd=k%2?1:-1,o=sd*(r.w+.7);const n=r.nr[i];L1.push({});L1.pop();LH.m??=[];const ml=mtLamp(r,s,sd),mo=ml?sd*(r.w+ml[0]):o;const lx=p[0]+n[0]*mo,lz=p[2]+n[1]*mo;if((M.nox||[]).some(q=>Math.hypot(q[0]-lx,q[1]-lz)<.8))continue;const ly=ml?ml[1]:p[1]-.1,lc=OCC.circ(lx,lz,.34);if(mcSpan(r,s)||GND.rib(lx,lz,p[1],3,r)||OCC.hit(lc,ly+.1,ly+7.5,'blrp')||onLane(lx,lz,.1))continue;OCC.put(lc,ly,ly+7.5,'p');LH.m.push({x:p[0]+n[0]*mo,y:ml?p[1]-p[1]+ml[1]:p[1]-.1,z:p[2]+n[1]*mo,a:-Math.atan2(-n[1]*sd,-n[0]*sd)});WD.lampL.push([p[0]+n[0]*(o-sd*2),p[2]+n[1]*(o-sd*2),4,p[1]])}}
+    else if(r.t==='M')for(let s=20,k=0;s<r.s.at(-1);s+=38,k++){let i=0;while(r.s[i+1]<s)i++;const p=r.p[i],sd=k%2?1:-1,o=sd*(ribW(r,s)+(r.flare?.some(([a,b])=>s>a-2&&s<b+2)?1.7:.7));const n=r.nr[i];L1.push({});L1.pop();LH.m??=[];const ml=mtLamp(r,s,sd),mo=ml?sd*(r.w+ml[0]):o;const lx=p[0]+n[0]*mo,lz=p[2]+n[1]*mo;if(WD.mtj.some(J=>J.has(lx,lz,2.5))||(M.nox||[]).some(q=>Math.hypot(q[0]-lx,q[1]-lz)<.8))continue;const ly=ml?ml[1]:p[1]-.1,lc=OCC.circ(lx,lz,.34);if(mcSpan(r,s)||GND.rib(lx,lz,p[1],3,r)||OCC.hit(lc,ly+.1,ly+7.5,'blrp')||onLane(lx,lz,.1))continue;OCC.put(lc,ly,ly+7.5,'p');LH.m.push({x:p[0]+n[0]*mo,y:ml?p[1]-p[1]+ml[1]:p[1]+(r.mow&&sd<0?.02:-.1),z:p[2]+n[1]*mo,a:-Math.atan2(-n[1]*sd,-n[0]*sd)});WD.lampL.push([p[0]+n[0]*(o-sd*2),p[2]+n[1]*(o-sd*2),4,p[1]])}}
   new Inst(lampG,propMat(),LH,{dist:Q.det*2.2,max:120,cast:1});new Inst(lamp1,propMat(),LH.m,{dist:Q.det*1.4,max:120,cast:1});
   // 號誌：升級中英雙語懸掛路名牌（含方位／編號大道副標）＋四燈／五燈箭頭號誌＋大型行車倒數顯示器＋懸臂附掛禁制／指示圓牌（8 款）
   const names=M.names,nC=12,nR=Math.max(1,Math.ceil(names.length/nC)),cwN=340,chN=92,nm=mkC(nC*cwN,nR*chN),ng=nm.getContext('2d');
@@ -338,7 +338,7 @@ async function buildProps(){clearStreet();if(SLICE.due())await SLICE.yield();
   TX.regSign=new T.CanvasTexture(rgC);TX.regSign.colorSpace=T.SRGBColorSpace;TX.regSign.anisotropy=GL.aniso;
   // 依路口等級分為三燈(S3)、四燈附倒數(S4)、五燈附倒數(S5)
   const S3=[],S4=[],S5=[];
-  WD.sig=new Map();for(const[node,ei,side]of M.sig){const e=NAV.E.find(q=>q.i===ei);if(!e)continue;const atB=side!==0&&e.b===node?1:e.a===node?0:1;const q={},tr=(atB?e.tb:e.ta);NAV.at(e,atB?e.L-tr-1.2:tr+1.2,q);const d=atB?1:-1;const fx=q.tx*d,fz=q.tz*d;const ax=Math.abs(fx)>Math.abs(fz)?0:1;const rx=-fz,rz=fx;const o=e.w+.9;
+  WD.sig=new Map();for(const[node,ei,side]of M.sig){const e=NAV.E.find(q=>q.i===ei);if(!e)continue;const atB=side!==0&&e.b===node?1:e.a===node?0:1;if(e.ow&&!atB)continue;const q={},tr=(atB?e.tb:e.ta);NAV.at(e,atB?e.L-tr-1.2:tr+1.2,q);const d=atB?1:-1;const fx=q.tx*d,fz=q.tz*d;const ax=Math.abs(fx)>Math.abs(fz)?0:1;const rx=-fz,rz=fx;const o=e.w+.9;
     const adjC=NAV.adj[node].filter(k=>k.e!==e&&'ABCD'.includes(k.e.t));
     const oth=adjC.sort((a,b)=>b.e.w-a.e.w)[0]||NAV.adj[node].find(k=>k.e!==e);const ni=Math.max(0,names.indexOf(oth?.e.n));WD.sig.set(node*2+ax,1);
     // 判讀橫向道路單行方向與路口車道轉向限制（避免「禁止左轉」與「左轉綠箭頭」矛盾）
@@ -363,17 +363,17 @@ async function buildProps(){clearStreet();if(SLICE.due())await SLICE.yield();
     else if('ABD'.includes(e.t)||(e.t==='C'&&(e.w>=5.2||trnHasL||othMaj)))mode=4;
     const leadL=hash2(node*3.7+ei,ax*11+2)<.5?1:0;
     // 桿位：對向遠端人行道上，逐步往外找到不在任何車道內的點；找不到就退回近端路口
-    let X=null;const free=(x,z)=>{if(GND.walk(x,z)<.1)return false;if(OCC.hit(OCC.circ(x,z,.28),0,6.6,'blrps')||OCC.hit(OCC.rect(x,z,Math.atan2(fx,fz)+PI,-.3,5.85,-.35,.55),4.8,6.8,'blrpa'))return false;const l=NAV.sh.at(x,z);if(l)for(const s of l){const dx=x-s.x,dz=z-s.z,t=clamp(dx*s.tx+dz*s.tz,0,s.l);if(Math.hypot(dx-s.tx*t,dz-s.tz*t)<s.w+.25)return false}return true};
+    let X=null;const free=(x,z)=>{if(GND.walk(x,z)<.1)return false;if(OCC.hit(OCC.circ(x,z,.42),0,6.6,'blrps')||OCC.hit(OCC.rect(x,z,Math.atan2(fx,fz)+PI,-5.85,.3,-.35,.55),4.8,6.8,'blrpa'))return false;const l=NAV.sh.at(x,z);if(l)for(const s of l){const dx=x-s.x,dz=z-s.z,t=clamp(dx*s.tx+dz*s.tz,0,s.l);if(Math.hypot(dx-s.tx*t,dz-s.tz*t)<s.w+.25)return false}return true};
     for(const [f0,f1] of [[tr+4,tr*2+22],[-1,-9]]){const st=Math.sign(f1-f0);for(let f=f0;(f1-f)*st>=0&&!X;f+=st)for(const oo of[o,o+.8,o+1.8,o+3]){const x=q.x+rx*oo+fx*f,z=q.z+rz*oo+fz*f;if(free(x,z)){X=[x,z];break}}if(X)break}
-    if(!X)continue;OCC.put(OCC.circ(X[0],X[1],.44),0,6.4,'p');OCC.put(OCC.rect(X[0],X[1],Math.atan2(fx,fz)+PI,-.2,5.75,-.1,.4),5.2,6.6,'a');
+    if(!X)continue;OCC.put(OCC.circ(X[0],X[1],.44),0,6.4,'p');OCC.put(OCC.rect(X[0],X[1],Math.atan2(fx,fz)+PI,-5.75,.2,-.1,.4),5.2,6.6,'a');
     const rec={x:X[0],z:X[1],y:.12,a:Math.atan2(fx,fz)+PI,e:[node,ax,ni,sc*8+leadL*4+noLeft*2]};
     (mode===5?S5:mode===4?S4:S3).push(rec)}
   // 快速道路上的平面路口號誌（主線方向恆綠，流量不在此停等）
-  for(const[x,z,y,a,nm]of M.xs||[]){OCC.put(OCC.circ(x,z,.44),y,y+6.4,'p');OCC.put(OCC.rect(x,z,a,-.2,5.75,-.1,.4),y+5.2,y+6.6,'a');S3.push({x,z,y,a,e:[0,0,Math.max(0,names.indexOf(nm)),5*8+1]})}
+  for(const[x,z,y,a,nm]of M.xs||[]){OCC.put(OCC.circ(x,z,.44),y,y+6.4,'p');OCC.put(OCC.rect(x,z,a,-5.75,.2,-.1,.4),y+5.2,y+6.6,'a');S3.push({x,z,y,a,e:[0,0,Math.max(0,names.indexOf(nm)),5*8+1]})}
   // 局部座標：+Z 面向來車、懸臂朝 +X；支援台北實景三燈／四燈（含左轉保護綠箭頭）／五燈（左、直、右綠箭頭）＋大型行車倒數顯示器＋懸臂圓牌（全懸臂元件下緣皆 >= 5.25m）
   const mkArm=mode=>{
     const PO='#636b6e',PO2='#4e5558',HS='#1a2c24',HS2='#243a30',VS='#111416',CB='#949b98',CB2='#7b827f',CBD='#5f6664';
-    const armY=x=>x<1.45?lerp(5.92,6.24,clamp((x-.08)/1.37)):lerp(6.24,6.30,clamp((x-1.45)/4.17));
+    const armY=u=>{const x=Math.abs(u);return x<1.45?lerp(5.92,6.24,clamp((x-.08)/1.37)):lerp(6.24,6.30,clamp((x-1.45)/4.17))};
     const headParts=(cx,lenses,sp=.38)=>{
       const n=lenses.length,bw=n*sp+.20,hw=bw/2,modW=sp-.014;
       const hangXs=n<=3?[-.40,.40]:n===4?[-.54,.54]:[-.72,.72];
@@ -419,8 +419,8 @@ async function buildProps(){clearStreet();if(SLICE.due())await SLICE.yield();
     const L4=[[5,'#ff2c1e'],[4,'#ffb422'],[6,'#18f68c'],[13,'#18f68c']];
     const L5=[[5,'#ff2c1e'],[4,'#ffb422'],[6,'#18f68c'],[13,'#18f68c'],[14,'#18f68c']];
     // 依三／四／五燈配置懸臂各附掛件座標，確保彼此零干涉且下緣皆 >= 5.25m
-    const rx=mode===5?.68:mode===4?.70:.76,ry=mode===5?5.70:5.64;
-    const nx=mode===5?2.00:mode===4?3.04:3.30,ny=mode===5?5.70:5.50,nw=mode===5?1.74:mode===4?1.88:1.98;
+    const rx=mode===5?-.68:mode===4?-.70:-.76,ry=mode===5?5.70:5.64;
+    const nx=mode===5?-2.00:mode===4?-3.04:-3.30,ny=mode===5?5.70:5.50,nw=mode===5?1.74:mode===4?1.88:1.98;
     const P=[
       // 基礎法蘭盤、地腳螺栓與補強肋
       [PG.cyl(.225,.225,.042,0,0,0,16),PO2,.44],
@@ -435,12 +435,12 @@ async function buildProps(){clearStreet();if(SLICE.due())await SLICE.yield();
       [PG.box(.10,.29,.012,0,.64,-.150),PO,.44],
       // 懸臂承重法蘭座、雙層套箍與加強板
       [PG.cyl(.134,.130,.36,0,5.74,0,20),PO2,.44],
-      [PG.box(.055,.32,.24,.13,5.92,0),PO2,.44],
-      [PG.box(.18,.045,.14,.18,6.12,0),PO2,.44],
-      [PG.box(.18,.045,.14,.18,5.78,0),PO2,.44],
+      [PG.box(.055,.32,.24,-.13,5.92,0),PO2,.44],
+      [PG.box(.18,.045,.14,-.18,6.12,0),PO2,.44],
+      [PG.box(.18,.045,.14,-.18,5.78,0),PO2,.44],
       // 弧形懸臂鋼管與端蓋
-      [PG.tube([[.08,5.92,0],[1.45,6.24,0],[5.62,6.30,0]],.074,14,18),PO,.42],
-      [PG.cyl(.078,.062,.04,0,0,0,14).rotateZ(-PI/2).translate(5.62,6.30,0),PO2,.44],
+      [PG.tube([[-.08,5.92,0],[-1.45,6.24,0],[-5.62,6.30,0]],.074,14,18),PO,.42],
+      [PG.cyl(.078,.062,.04,0,0,0,14).rotateZ(PI/2).translate(-5.62,6.30,0),PO2,.44],
       // 號誌控制箱（雙抱箍、不鏽鋼烤漆箱、斜頂防雨蓋、門板、把手、鉸鏈、百葉、警示標示）
       ...[1.12,1.64].map(y=>[PG.cyl(.152,.152,.042,0,y,0,18),PO2,.42]),
       [PG.box(.46,.90,.29,0,1.40,.06),CB,.50],
@@ -455,23 +455,23 @@ async function buildProps(){clearStreet();if(SLICE.due())await SLICE.yield();
       [PG.box(.11,.11,.008,-.11,1.46,.224),'#e6ae18',.48],
       [PG.box(.02,.055,.010,-.11,1.47,.226),'#16181a',.55],
       // 車行號誌箱（3 燈雙組／4 燈雙組＋大型行車倒數／5 燈全箭頭主燈＋大型行車倒數）
-      ...(mode===3?[...headParts(1.92,L3,.40),...headParts(4.74,L3,.40)]
-        :mode===4?[...headParts(2.02,L4,.38),...headParts(4.18,L4,.38),...cdBox(5.36)]
-        :[...headParts(4.00,L5,.38),...cdBox(5.36)]),
+      ...(mode===3?[...headParts(-1.92,L3,.40),...headParts(-4.74,L3,.40)]
+        :mode===4?[...headParts(-2.02,L4,.38),...headParts(-4.18,L4,.38),...cdBox(-5.36)]
+        :[...headParts(-4.00,L5,.38),...cdBox(-5.36)]),
       // 行人號誌箱（雙橫管緊貼固定於主桿、上下兩格模組箱、四邊斜切防眩罩、上格倒數 LED emk=8、下格小綠人／小紅人 LED emk=9）
       ...[2.72,3.12].flatMap(y=>[
         [PG.cyl(.136,.136,.042,0,y,0,18),PO2,.44],
         [PG.cyl(.022,.022,.20,0,0,0,10).rotateZ(PI/2).translate(0,y,.02),PO,.44]
       ]),
-      [PG.box(.30,.33,.15,-.20,3.09,.085),HS,.56],
-      [PG.box(.30,.33,.15,-.20,2.73,.085),HS,.56],
-      [PG.box(.31,.024,.16,-.20,2.91,.085),HS2,.54],
-      [PG.box(.31,.022,.16,-.20,3.26,.085),HS2,.54],
-      [PG.box(.31,.022,.16,-.20,2.56,.085),HS2,.54],
-      [PG.boxVisor(.275,.29,.095,.030,.010).translate(-.20,3.09,.160),VS,.62],
-      [PG.boxVisor(.275,.29,.095,.030,.010).translate(-.20,2.73,.160),VS,.62],
-      [new T.PlaneGeometry(.245,.255).translate(-.20,3.09,.165),'#0d1012',.15,8],
-      [new T.PlaneGeometry(.245,.255).translate(-.20,2.73,.165),'#0d1012',.15,9],
+      [PG.box(.30,.33,.15,.20,3.09,.085),HS,.56],
+      [PG.box(.30,.33,.15,.20,2.73,.085),HS,.56],
+      [PG.box(.31,.024,.16,.20,2.91,.085),HS2,.54],
+      [PG.box(.31,.022,.16,.20,3.26,.085),HS2,.54],
+      [PG.box(.31,.022,.16,.20,2.56,.085),HS2,.54],
+      [PG.boxVisor(.275,.29,.095,.030,.010).translate(.20,3.09,.160),VS,.62],
+      [PG.boxVisor(.275,.29,.095,.030,.010).translate(.20,2.73,.160),VS,.62],
+      [new T.PlaneGeometry(.245,.255).translate(.20,3.09,.165),'#0d1012',.15,8],
+      [new T.PlaneGeometry(.245,.255).translate(.20,2.73,.165),'#0d1012',.15,9],
       // 路名牌（中英雙語）：雙支吊桿＋懸臂抱箍＋鋁框背板＋貼圖正面 (emk=7)，下緣 >= 5.25m 保留車道淨空
       ...[nx-nw*.38,nx+nw*.38].flatMap(x=>{const ay=armY(x);return[
         [PG.cyl(.086,.086,.048,0,0,0,14).rotateZ(PI/2).translate(x+.024,ay,0),PO2,.44],

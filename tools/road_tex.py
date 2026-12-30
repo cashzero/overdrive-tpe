@@ -76,6 +76,8 @@ if 'm' in ONLY:
         E(.40,.13,.075);L(.09,(.41,.25),(.44,.56),(.66,.56),(.76,.84));L(.07,(.42,.38),(.62,.38));d.arc([.16*N,.40*N,.66*N,.92*N],25,250,fill=255,width=int(.07*N))
     cells.append(poly(fn=wh))
     cells.append(poly([(.05,.05),(.95,.05),(.5,.95)],fn=lambda d:d.polygon([(N*x,N*y) for x,y in((.21,.15),(.79,.15),(.5,.77))],fill=0))) # 52 讓路線
+    # 53、54 車道縮減標線（設置規則第 188 條之 1 附圖，單位公分，外框 220×435；53 向左、54 向右）
+    dl=[(x/220,y/435) for x,y in((0,0),(115,60),(115,145),(220,330),(220,435),(115,250),(115,335))];cells+=[poly(dl),poly([(1-x,y) for x,y in dl])]
     print('cells',len(cells));sheet=np.zeros((2048,2048),np.float32)
     for k,c in enumerate(cells):
         b=np.asarray(c)>127;sd=(nd.distance_transform_edt(b)-nd.distance_transform_edt(~b))/4;v=np.clip(.5+sd/20,0,1);v=v.reshape(256,4,256,4).mean((1,3));sheet[(k//8)*256:(k//8)*256+256,(k%8)*256:(k%8)*256+256]=v

@@ -5,7 +5,7 @@ const SPDL={A:15,B:15,C:12.5,D:14.5,E:7,K:22,J:25,M:12.5,T:16,R:13,Q:12,F:5};
 // 一般車不可使用，公車有專用道就走專用道。仁愛路逆向專用道不在 laneOff 的車道內，順向車本來就不會開到。
 const busLane=e=>{if(e.bl!==undefined)return e.bl;const D=e.dm;return e.bl=D?D.cf||D.bi&&!D.bus?null:-1:'ABCD'.includes(e.t)&&laneK(e)[3]&RF.BUS?0:null};
 const isBus=k=>TRK[k].body==='bus',mayUse=(k,e,lane)=>lane!==busLane(e)||isBus(k);
-function lanePos(e,d,s,lane,q={}){const S=d>0?s:e.L-s;NAV.at(e,S,q);const o=lane<0?e.dm.c/2:laneOff(e,lane)-edSh(e,S)/2;const tx=q.tx*d,tz=q.tz*d;q.x-=tz*o;q.z+=tx*o;q.tx=tx;q.tz=tz;const a=NAV.at(e,S-1.5,_nA),b=NAV.at(e,S+1.5,_nB);q.gr=(b.y-a.y)/3*d;return q}
+function lanePos(e,d,s,lane,q={}){const S=d>0?s:e.L-s;NAV.at(e,S,q);let o=lane<0?e.dm.c/2:laneOff(e,lane)-edSh(e,S)/2;if(e.lb)o=lbW(e,S,o*d)*d;const tx=q.tx*d,tz=q.tz*d;q.x-=tz*o;q.z+=tx*o;q.tx=tx;q.tz=tz;const a=NAV.at(e,S-1.5,_nA),b=NAV.at(e,S+1.5,_nB);q.gr=(b.y-a.y)/3*d;return q}
 const _nA={},_nB={},_lp={};
 // 車流行駛點：取前後兩點平均，把路線折點磨圓
 const _lA={},_lB={};
@@ -38,7 +38,7 @@ function pickType(e){
 }
 // 匝道從路中升降時佔掉的車道：該段改走最近的空車道；整個方向都被佔就視為不通
 const _lkM=new Map(),_lkQ={};
-function laneTaken(e,d){const K=e.i*2+(d>0?1:0);let a=_lkM.get(K);if(a)return a;a=[];_lkM.set(K,a);if(!'ABCDE'.includes(e.t))return a;for(let ln=busLane(e)===-1?-1:0;ln<RLN(e);ln++)for(let s=2;s<e.L-1&&!a[ln];s+=3){const q=lanePos(e,d,s,ln,_lkQ);for(const g of GND.rb.at(q.x,q.z)||[]){if(!XWY(g.r.t))continue;const dx=q.x-g.x,dz=q.z-g.z,t=dx*g.tx+dz*g.tz;if(t<-1||t>g.l+1||Math.abs(dx*-g.tz+dz*g.tx)>g.w+1.2)continue;const h=g.y+(g.y1-g.y)*clamp(t/g.l)-q.y;if(h>.45&&h<4.7){a[ln]=1;break}}}return a}
+function laneTaken(e,d){const K=e.i*2+(d>0?1:0);let a=_lkM.get(K);if(a)return a;a=[];_lkM.set(K,a);if(!'ABCDE'.includes(e.t)){for(let ln=0;ln<RLN(e);ln++)if(!lnFit(e,ln))a[ln]=1;return a}for(let ln=busLane(e)===-1?-1:0;ln<RLN(e);ln++)if(lbX(e,d,ln))a[ln]=1;else for(let s=2;s<e.L-1&&!a[ln];s+=3){const q=lanePos(e,d,s,ln,_lkQ);for(const g of GND.rb.at(q.x,q.z)||[]){if(!XWY(g.r.t))continue;const dx=q.x-g.x,dz=q.z-g.z,t=dx*g.tx+dz*g.tz;if(t<-1||t>g.l+1||Math.abs(dx*-g.tz+dz*g.tx)>g.w+1.2)continue;const h=g.y+(g.y1-g.y)*clamp(t/g.l)-q.y;if(h>.45&&h<4.7){a[ln]=1;break}}}return a}
 // 可行駛的車道中離目標最近的一條；k 為車種。公車優先回到專用道。
 const freeLane=(e,d,ln,k)=>{const a=laneTaken(e,d),B=busLane(e);if(B!==null&&isBus(k)&&!a[B])return B;let b=null,v=99;for(let i=0;i<RLN(e);i++){if(!mayUse(k,e,i))continue;const c=Math.abs(i-ln)+(a[i]?20:0);if(c<v){v=c;b=i}}return b??ln};
 // 一般車能走的車道全被佔就視為不通。
@@ -393,7 +393,7 @@ const PARK={H:null,near:[],lx:1e9,lz:1e9};
 const CPK={H:null,near:[],lx:1e9,lz:1e9};
 function buildParked(){const P=M.park||[],R=RNG(77),H=CPK.H=new Map(),ids=Object.keys(FLEET).filter(k=>TRL[k]&&!FLEET[k].bike&&!FLEET[k].heavy&&FLEET[k].hz<2.5);CPK.ids=ids;
   const col=['#e9e9e6','#d9dadb','#22262b','#3b3f44','#8d9195','#b9bcbf','#6b1f1f','#2b3f63','#f2f2ef','#4a4d50'];
-  for(let i=0;i<P.length;i+=5){if(!P[i+4]||P[i+3]===4)continue;const x=P[i]/10,z=P[i+1]/10,t=P[i+2]/1000,k=ids[R()*ids.length|0],b=[FLEET[k].hx*2,0,FLEET[k].hz*2],c=Math.cos(t),s=Math.sin(t),j=(R()-.5)*.3;const d={y:P[i+3]===5?.15:0,x:x+c*j,z:z+s*j,a:PI/2-t+(R()-.5)*.03+(P[i+3]>1&&R()<.35?PI:0),k,c:new T.Color(col[R()*col.length|0]),pv:R()*997|0};
+  for(let i=0;i<P.length;i+=5){if(!P[i+4]||P[i+3]===4)continue;const x=P[i]/10,z=P[i+1]/10,t=P[i+2]/1000,k=[ids[R()*ids.length|0],'wish','canter'][P[i+4]-1]||ids[0]/* 2 計程車、3 貨車 */,b=[FLEET[k].hx*2,0,FLEET[k].hz*2],c=Math.cos(t),s=Math.sin(t),j=(R()-.5)*.3;const d={y:P[i+3]>=5?drvY(x,z)??.15:0,x:x+c*j,z:z+s*j,a:PI/2-t+(R()-.5)*.03+(P[i+3]>1&&R()<.35&&P[i+3]<6?PI:0),k,c:new T.Color(col[R()*col.length|0]),pv:R()*997|0};if(P[i+4]===2)d.c.set(FLEET.wish.color||'#ffbc08');
     const q=(d.x/32+4096|0)*8192+(d.z/32+8192|0);let l=H.get(q);if(!l)H.set(q,l=[]);l.push(d);
     const w=b[0]/2-.05,L=b[2]/2-.05,C=[[L,-w],[L,w],[-L,w],[-L,-w]].map(([u,v])=>[d.x+c*u-s*v,d.z+s*u+c*v]);for(let n=0;n<4;n++){const a=C[n],e=C[(n+1)%4],m=Math.hypot(e[0]-a[0],e[1]-a[1])||1;WD.walls.add(a[0],a[1],e[0],e[1],{x:a[0],z:a[1],X:e[0],Z:e[1],nx:(e[1]-a[1])/m,nz:-(e[0]-a[0])/m,y0:-1,y1:1.35})}}}
 function drawParked(c){const R=Math.min(Q.det*1.5,230);if(Math.hypot(c.x-CPK.lx,c.z-CPK.lz)>9){CPK.lx=c.x;CPK.lz=c.z;const N=CPK.near=[],S=R+9;for(let i=(c.x-S)/32+4096|0;i<=((c.x+S)/32+4096|0);i++)for(let j=(c.z-S)/32+8192|0;j<=((c.z+S)/32+8192|0);j++){const l=CPK.H.get(i*8192+j);if(l)for(const d of l)if(Math.hypot(d.x-c.x,d.z-c.z)<S)N.push(d)}N.sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z));if(N.length>420)N.length=420}
