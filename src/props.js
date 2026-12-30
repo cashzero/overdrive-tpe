@@ -490,6 +490,25 @@ async function buildProps(){clearStreet();if(SLICE.due())await SLICE.yield();
     ];
     return PG.mergeUV(P)};
   const arm3=mkArm(3),arm4=mkArm(4),arm5=mkArm(5);
+  // 行人號誌點陣圖，由左到右：走路 7 格（面向左、依序循環）＋站立小紅人。
+  // 走路 7 格依台北實拍動畫（Wikimedia Commons「Walkingman.gif」）對齊燈珠取樣；站立小紅人沿用原本造型改成點陣。
+  const PED_ART=`
+    .....##......... .....##......... ......##........ ......##........ ......##........ ......##........ .....##......... .......##.......
+    ....####........ ....####........ .....####....... .....####....... .....####....... .....####....... ....####........ ......####......
+    .....##......... .....##......... ......##........ ......##........ ......##........ ......##........ .....##......... ......####......
+    ......##........ ......##........ .......##....... .......##....... .......##....... .......##....... ......##........ .......##.......
+    ......####...... ......####...... .......###...... .......###...... .......##....... .......###...... ......###....... .....######.....
+    ......###.#..... ......###.#..... .......##.#..... .......##.#..... .......###...... .......###...... ......####...... .....######.....
+    ......###..#.... .....#.##..#.... ......####.#.... ......####.#.... .......##.#..... .......###...... ......###.#..... ....#.####.#....
+    .....#.##....... ....#..##..#.... .....#..##.#.... .....#..##.#.... ........###..... ........##...... .......##.#..... ....#.####.#....
+    .......###...... .......###...... ........###..... ........###..... ........##...... ........##...... .......###...... ....#.####.#....
+    .......#.#...... .......#.#...... ........#.#..... ........#.#..... ........##...... ........##...... .......#.#...... ......####......
+    ......#...###... ......#...###... .......#...#.... .......#..#..... .......#.#...... ........##...... ......#...#..... ......#..#......
+    ......#......#.. ......#......#.. ......#.....#... ......#....##... .......#..#..... .........#...... ......#....#.... ......#..#......
+    ....###......... ......#.....#... .......##....#.. .......##...#... ........#..#.... .........#...... ....###.....##.. ......#..#......
+    ................ ....##.......... ........#...##.. ........##.##... .........#.#.... .........#...... .............#.. ......#..#......
+    ................ ................ .......##....... .......###...... ........##...... ........##...... ................ .....##..##.....`.trim().split('\n').map(r=>r.trim().split(' '));
+  const PED=PED_ART[0].flatMap((_,f)=>PED_ART.map(r=>parseInt(r[f].replace(/\./g,'0').replace(/#/g,'1'),2)));
   // 共用 LED 透鏡、方向箭頭（左／直／右）與台灣行人小綠人／7 段倒數 GLSL 片段
   const SIG_FN=`
     float sigLed(vec2 p){
@@ -525,30 +544,15 @@ async function buildProps(){clearStreet();if(SLICE.due())await SLICE.yield();
       if((m&64)!=0)e=min(e,sdSeg(p,vec2(-.26,0.),vec2(.26,0.),w));
       return smoothstep(.045,-.01,e);
     }
-    float pedIcon(vec2 uv,float walk,float ph){
-      vec2 p=(uv-.5)*2.;
-      float d=1e3;
-      if(walk>.5){
-        // 台灣經典走路小綠人（雙腿與雙臂依 ph 週期擺動）
-        float s=sin(ph),c=cos(ph);
-        d=min(d,length(p-vec2(.04,.58))-.15);
-        d=min(d,sdSeg(p,vec2(.02,.40),vec2(-.02,-.06),.085));
-        d=min(d,sdSeg(p,vec2(.01,.32),vec2(.01+.34*s,.08+.06*c),.062));
-        d=min(d,sdSeg(p,vec2(.01,.32),vec2(.01-.32*s,.06-.06*c),.062));
-        d=min(d,sdSeg(p,vec2(-.02,-.06),vec2(.02+.34*s,-.44),.070));
-        d=min(d,sdSeg(p,vec2(.02+.34*s,-.44),vec2(-.06+.42*s,-.76),.064));
-        d=min(d,sdSeg(p,vec2(-.02,-.06),vec2(-.02-.30*s,-.44),.070));
-        d=min(d,sdSeg(p,vec2(-.02-.30*s,-.44),vec2(-.12-.36*s,-.76),.064));
-      }else{
-        // 站立小紅人
-        d=min(d,length(p-vec2(0.,.58))-.15);
-        d=min(d,sdSeg(p,vec2(0.,.38),vec2(0.,-.08),.095));
-        d=min(d,sdSeg(p,vec2(-.20,.32),vec2(-.24,-.12),.062));
-        d=min(d,sdSeg(p,vec2(.20,.32),vec2(.24,-.12),.062));
-        d=min(d,sdSeg(p,vec2(-.10,-.08),vec2(-.11,-.76),.072));
-        d=min(d,sdSeg(p,vec2(.10,-.08),vec2(.11,-.76),.072));
-      }
-      return smoothstep(.035,-.015,d);
+    // 行人號誌 LED 點陣：燈珠固定在 16×16 格，動作只靠整格換圖，不做連續內插
+    const int PED[${PED.length}]=int[${PED.length}](${PED});
+    float pedBit(int f,ivec2 c){return c.x<0||c.x>15||c.y<0||c.y>14?0.:float((PED[f*15+c.y]>>(15-c.x))&1);}
+    // f：格號（0–6 走路、7 站立）；cpp：每個螢幕像素跨幾顆燈珠，遠看時改用雙線性涵蓋率，避免閃爍
+    float pedIcon(vec2 uv,int f,float cpp){
+      vec2 q=vec2(uv.x,1.-uv.y)*16.-vec2(0.,.5),b=q-.5,w=fract(b);ivec2 i=ivec2(floor(b));
+      float m=mix(mix(pedBit(f,i),pedBit(f,i+ivec2(1,0)),w.x),mix(pedBit(f,i+ivec2(0,1)),pedBit(f,i+ivec2(1,1)),w.x),w.y);
+      float dot_=pedBit(f,ivec2(floor(q)))*smoothstep(.52,.26,length(fract(q)-.5));
+      return mix(max(dot_,m*.26),m*.85,smoothstep(.22,.55,cpp));
     }
   `;
   const sm=propMat('sig',{side:T.DoubleSide,u:{tNm:{value:TX.names},tRg:{value:TX.regSign}},
@@ -567,7 +571,8 @@ async function buildProps(){clearStreet();if(SLICE.due())await SLICE.yield();
       else if((emk>7.5&&emk<9.5)||(emk>11.5&&emk<12.5))diffuseColor.rgb=vec3(.020,.024,.027);
       else if((emk>2.5&&emk<6.5)||emk>12.5){float r=length(vQ);diffuseColor.rgb=vC.rgb*(.07+.05*smoothstep(.95,.2,r))+vec3(.010);}
       else if(emk>1.5&&emk<2.5)diffuseColor.rgb=vC.rgb*.96;`,
-    emi:`if(emk>6.5&&emk<7.5)totalEmissiveRadiance+=diffuseColor.rgb*(.38*uNight+uHLi*smoothstep(.76,.98,dot(normalize(vWP-uHLp),uHLd))*.85/(1.+dot(vWP-uHLp,vWP-uHLp)*.0014));
+    emi:`float ledC=max(fwidth(vQ.x),fwidth(vQ.y))*16.;
+      if(emk>6.5&&emk<7.5)totalEmissiveRadiance+=diffuseColor.rgb*(.38*uNight+uHLi*smoothstep(.76,.98,dot(normalize(vWP-uHLp),uHLd))*.85/(1.+dot(vWP-uHLp,vWP-uHLp)*.0014));
       else if(emk>9.5&&emk<10.5)totalEmissiveRadiance+=diffuseColor.rgb*(.20*uNight+uHLi*smoothstep(.74,.985,dot(normalize(vWP-uHLp),uHLd))*1.08/(1.+dot(vWP-uHLp,vWP-uHLp)*.0014));
       else if(emk>10.5&&emk<11.5){metalnessFactor=.55;}
       else if(emk>1.5&&emk<2.5)totalEmissiveRadiance+=vC.rgb*uHLi*smoothstep(.78,.985,dot(normalize(vWP-uHLp),uHLd))*.95/(1.+dot(vWP-uHLp,vWP-uHLp)*.0015);
@@ -615,9 +620,11 @@ async function buildProps(){clearStreet();if(SLICE.due())await SLICE.yield();
         }else{
           float rush=isG&&rem<4.5?1.:0.;
           float blk=rush>.5?step(.38,fract(uTime*3.2)):1.;
-          float ic=pedIcon(vQ,isG?1.:0.,uTime*mix(5.2,10.5,rush));
+          // 走路每秒 8 格，最後 4.5 秒加快為每秒 16 格；以本燈的綠燈秒數計格，每次綠燈都從第 0 格開始
+          int fr=isG?int(mod(floor(t*8.+max(0.,4.5-rem)*8.),7.)):7;
+          float ic=pedIcon(vQ,fr,ledC);
           vec3 col=isG?vec3(.12,1.,.52):vec3(1.,.16,.10);
-          totalEmissiveRadiance+=col*ic*blk*px*mix(4.4,7.4,uNight);
+          totalEmissiveRadiance+=mix(col,vec3(1.),ic*.22)*ic*blk*mix(4.4,7.4,uNight);
         }
       }`});
   new Inst(arm3,sm,S3,{dist:Q.det*1.8,max:120,cast:1,extra:1});
