@@ -50,6 +50,14 @@ const SK={sum:0,mul:1,t:0,ty:new Set(),lab:'',dr:0,near:new Map(),total:0,
     if(sp>15)for(const a of TRF.a){if(a.mode===2||a.dist>a.D.hz+4)continue;const dx=a.x-c.p.x,dz=a.z-c.p.z;if(Math.abs(a.y-c.p.y)>2)continue;const al=dx*c.f.x+dz*c.f.z,lt=Math.abs(dx*c.l.x+dz*c.l.z)-c.d.hx-a.D.hx;const rv=Math.hypot(c.v.x-(a.vx||0),c.v.z-(a.vz||0));if(Math.abs(al)<a.D.hz+1&&lt>0&&lt<1.0&&rv>12&&!(this.near.get(a.id)>U.uTime.value)){this.near.set(a.id,U.uTime.value+6);const on=(a.vx||0)*c.v.x+(a.vz||0)*c.v.z<0;this.add('near',on?260:140,on?'逆向驚險超越':lt<.45?'極限擦身':'驚險擦身');AUD.ui('near')}}
     if(this.near.size>80)this.near.clear();
     if(this.sum>0){this.t-=dt;if(this.t<=0){const s=Math.round(this.sum*this.mul);PRO.d.skill+=s;PRO.addXP(s*.05);PRO.addCR(s*.08);HUD.skillEnd(s);if(s>(PRO.d.best.skill||0)){PRO.d.best.skill=s}this.reset()}HUD.skill()}}};
+// 撞飛騎士：依騎士從被撞處到停下來的距離給獎金，同一波撞飛的人合併結算
+const FLY={n:0,far:0,cr:0,t:0,
+  land(d,m){if(d.from!==GAME.car||GAME.state!=='play'||m<CR.prizeMin)return;this.n++;this.far=Math.max(this.far,m);this.cr+=RAGDOLL.prize(m);this.t=0},
+  reset(){this.n=this.far=this.cr=this.t=0},
+  step(dt){if(!this.n)return;this.t+=dt;if(this.t<6&&RAGDOLL.list.some(d=>d.from===GAME.car&&!d.landed))return;
+    const m=Math.round(this.far*10)/10,nb=m>(PRO.d.best.fly||0);if(nb)PRO.d.best.fly=m;PRO.addCR(this.cr);
+    UI.sign(`撞飛 ${m.toFixed(1)} 公尺`,`${this.n>1?this.n+' 人　':''}+$${num(this.cr)}${nb?'　新紀錄':''}`,3);AUD.ui('cp');this.reset()}};
+RAGDOLL.onLand=(d,m)=>FLY.land(d,m);
 // ───────── 賽事 ─────────
 const MAIN=e=>'ABCDM'.includes(e.t),FAST=e=>'ABCDKJRQ'.includes(e.t);
 const EVS=[

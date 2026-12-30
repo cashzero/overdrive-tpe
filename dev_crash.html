@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>撞機車測試場 · 盆地狂飆</title>
+<style>
+:root{--sign:#0b5d3b;--signd:#084a2f;--w:#f6f7f2;--dim:#a9b5b0;--line:#2b3836;--pn:#10191a;--am:#ffb020;--car:#338ced;--bike:#e76624;--rider:#00a888;--b:'Noto Sans TC','Microsoft JhengHei UI','Microsoft JhengHei',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b1110;color:var(--w);font:500 14px/1.45 var(--b);font-variant-numeric:tabular-nums}
+body{display:grid;grid-template:minmax(0,1fr) auto/284px minmax(0,1fr)}
+button,select,input{font:inherit;color:inherit}
+button,select{background:#1b2726;border:1px solid #3a4a47;border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover{background:#263533}
+:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--am);cursor:pointer;height:20px}
+input[type=checkbox]{accent-color:var(--am);width:16px;height:16px}
+
+/* 左側：情境與參數 */
+#side{grid-row:1/3;background:var(--pn);border-right:1px solid var(--line);overflow-y:auto;padding:14px;display:grid;gap:16px;align-content:start}
+h1{font-size:19px;font-weight:900;line-height:1.2;background:var(--sign);border-radius:6px;padding:10px 12px;box-shadow:inset 0 0 0 2px var(--sign),inset 0 0 0 3.5px var(--w)}
+#scenes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#scenes button{text-align:left;padding:8px 10px}
+#scenes button[aria-pressed=true]{background:var(--sign);border-color:var(--w)}
+#desc{color:var(--dim);min-height:2.9em}
+.f{display:grid;gap:3px}.f>span{display:flex;justify-content:space-between}.f output{font-weight:700}
+.f select{width:100%}
+.ck{display:flex;gap:8px;align-items:center;cursor:pointer}
+fieldset{border:0;display:grid;gap:11px}
+#share{justify-self:start}
+
+/* 畫面 */
+#view{position:relative;min-width:0;min-height:0;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#gl:active{cursor:grabbing}
+#cams{position:absolute;left:12px;top:12px;display:flex;gap:4px;flex-wrap:wrap}
+.seg button{background:#10191ae0}.seg button[aria-pressed=true]{background:var(--w);color:#10191a;border-color:var(--w)}
+#menu{display:none}
+#msg{position:absolute;inset:0;display:grid;place-content:center;background:#0b1110;font-size:18px;text-align:center;padding:24px}#msg[hidden]{display:none}
+#nums{position:absolute;right:12px;top:12px;width:232px;background:#10191ae6;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+#nums table{width:100%;border-collapse:collapse}#nums td{padding:2px 0}#nums td:last-child{text-align:right;font-weight:700;white-space:nowrap}#nums small{color:var(--dim);font-weight:500}
+
+/* 時間軸 */
+#bar{grid-column:2;background:var(--pn);border-top:1px solid var(--line);padding:10px 14px 8px;display:grid;gap:8px;min-width:0}
+#ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#play{min-width:74px;background:var(--am);border-color:var(--am);color:#1a1200;font-weight:900}#play:hover{background:#ffc04d}
+#clock{min-width:112px;font-weight:700;margin:0 4px}
+.lg{margin-left:auto;display:flex;gap:14px;align-items:center}.lg span{display:flex;gap:6px;align-items:center}.lg i{width:16px;height:3px;border-radius:2px}
+#plot{position:relative;height:128px;touch-action:none;cursor:col-resize;outline-offset:0}
+#plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#plot text{fill:var(--dim);font:500 12px var(--b)}
+#head{position:absolute;top:0;bottom:18px;width:2px;margin-left:-1px;background:var(--w);pointer-events:none}
+#tip{position:absolute;top:2px;background:#0b1110f2;border:1px solid #3a4a47;border-radius:6px;padding:5px 9px;pointer-events:none;white-space:nowrap;font-size:13px}#tip[hidden]{display:none}
+#tip div{display:flex;gap:7px;align-items:center}#tip i{width:9px;height:9px;border-radius:50%}#tip b{margin-left:auto;padding-left:12px}
+#tbl{max-height:150px;overflow:auto}#tbl[hidden]{display:none}#tbl table{border-collapse:collapse;width:100%}#tbl th,#tbl td{text-align:right;padding:3px 10px;border-bottom:1px solid var(--line)}#tbl th{position:sticky;top:0;background:var(--pn);font-weight:700}
+@media(max-width:820px){
+  body{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}#bar{grid-column:1;padding:8px 10px}
+  #side{position:fixed;inset:0 auto 0 0;width:min(300px,88vw);z-index:5;transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s}#side.on{transform:none;visibility:visible}
+  #menu{display:block;background:var(--sign)}#nums{top:auto;bottom:10px;right:10px;width:200px;font-size:12px;padding:6px 10px}#plot{height:92px}.lg{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){#side{transition:none}}
+</style>
+</head>
+<body>
+<aside id="side" aria-label="測試設定">
+  <h1>撞機車測試場</h1>
+  <div id="scenes" role="group" aria-label="情境"></div>
+  <p id="desc"></p>
+  <fieldset>
+    <label class="f"><span>汽車</span><select id="car"></select></label>
+    <label class="f"><span>機車</span><select id="bike"></select></label>
+    <label class="f"><span>汽車車速<output id="vO"></output></span><input type="range" id="v" min="5" max="160" step="5"></label>
+    <label class="f"><span>機車車速<output id="bO"></output></span><input type="range" id="b" min="0" max="100" step="5"></label>
+    <label class="f"><span>左右偏移<output id="offO"></output></span><input type="range" id="off" min="-1.4" max="1.4" step=".05"></label>
+    <label class="ck"><input type="checkbox" id="brake">撞擊後煞車</label>
+  </fieldset>
+  <fieldset>
+    <label class="ck"><input type="checkbox" id="dbg">顯示碰撞體與受力</label>
+    <label class="ck"><input type="checkbox" id="trail">顯示軌跡</label>
+  </fieldset>
+  <button id="share">複製這個設定的連結</button>
+</aside>
+<main id="view">
+  <canvas id="gl"></canvas>
+  <div id="cams"><button id="menu" aria-expanded="false" aria-controls="side">設定</button><span class="seg" id="cam" role="group" aria-label="鏡頭"></span></div>
+  <section id="nums" aria-label="撞擊結果"><table><tbody></tbody></table></section>
+  <div id="msg">載入車輛與路面…</div>
+</main>
+<section id="bar" aria-label="播放與時間軸">
+  <div id="ctl">
+    <button id="play">播放</button><button id="again">重播</button>
+    <button id="prev" aria-label="上一格" title="上一格（←）">◀︎</button><button id="next" aria-label="下一格" title="下一格（→）">▶︎</button>
+    <span id="clock"></span>
+    <span class="seg" id="spd" role="group" aria-label="播放速度"></span>
+    <button id="tb" aria-expanded="false" aria-controls="tbl">數據表</button>
+    <span class="lg" id="lg"></span>
+  </div>
+  <div id="plot" tabindex="0" role="slider" aria-label="時間軸" aria-valuemin="0"><svg></svg><div id="head"></div><div id="tip" hidden></div></div>
+  <div id="tbl" hidden></div>
+</section>
+<script src="src/vendor.js"></script><script src="src/core.js"></script><script src="src/gfx.js"></script><script src="src/tex.js"></script><script src="src/woods.js"></script><script src="src/roadside.js"></script><script src="src/world.js"></script><script src="src/road.js"></script><script src="src/props.js"></script><script src="src/fleet.js"></script><script src="src/cars.js"></script><script src="src/physics.js"></script><script src="src/traffic.js"></script><script src="src/crash.js"></script><script src="src/fx.js"></script>
+<script src="tools/crash_scenes.js"></script>
+<script>
+// 先把整段撞擊算完並錄下來，再依時間軸播放；播放只讀紀錄，不會影響物理結果。
+const P={scene:'rear',car:'altis',bike:'duke',v:60,b:30,off:0,brake:1};
+const S={t:0,play:true,spd:'auto',cam:'all',yaw:2.25,pitch:.2,zoom:1,dbg:false,trail:false,ready:false,fx:0};
+const CARSEL=['altis','modelY','rav4','carrera','bus','truck'],SPD={auto:'自動慢放','1':'1×','.25':'¼×','.1':'⅒×'},CAMS={all:'全景',rider:'騎士',bike:'機車',car:'汽車',spot:'撞擊點'};
+const SER=[['car','汽車'],['bike','機車'],['rider','騎士']];
+const E3=new T.Euler(),M4=new T.Matrix4(),Q1=new T.Quaternion(),Q2=new T.Quaternion(),V1=V3(),ONE=V3(1,1,1);
+let view=null,rec=null,LN=null,TR=null,rail=null,bays=null;
+for(const k in P){const q=urlq.get(k);if(q!=null)P[k]=typeof P[k]==='number'?+q:q}
+
+// ── 試車道：路面、標線、緣石、人行道、綠籬、路樹、護欄都用遊戲本身的產生器與材質
+async function buildTrack(){
+  const HW=6.2,Z0=-120,Z1=200,n=(Z1-Z0)/10;
+  M={trees:[],lamps:[],med:[],scoot:[],park:[],b:[-400,-400],tl:100,nox:[]};WD.lod??=[];WD.rib??=[];GND.berm=()=>.15;
+  const Pp=[],N=[],Sx=[];for(let i=0;i<=n;i++){Pp.push([0,.004,Z0+i*10]);N.push([-1,0]);Sx.push(i*10)}
+  const g=LG();ribbonGeo(g,Pp,N,Sx,HW,[0,3,3.5,RF.OW|RF.EDGE],[-1e5,1e5,-1e5,1e5],.37,4);addMesh(g.build(),laneMat(),{ro:-3});
+  const slab=(x0,x1,y,mat)=>{const g=new GB({position:3,normal:3});for(let z=Z0;z<Z1;z+=40){const v=[[x0,z],[x0,z+40],[x1,z+40],[x1,z]].map(([x,q])=>g.v({position:[x,y,q],normal:[0,1,0]}));g.quad(...v)}addMesh(g.build(),mat,{ro:2})};
+  slab(-HW-.6,HW+.6,0,baseRoadMat());const wm=walkMat(),lm=lawnMat(),kg=new GB({position:3,normal:3,aP:4});
+  for(const s of[-1,1]){const R=[];for(let i=0;i<=n;i++)R.push({x:s*(HW+.5),z:Z0+i*10,nx:-s,nz:0,mx:-s,mz:0,u:i*10});kerbRun(kg,s>0?R:R.reverse().map((p,i)=>({...p,u:i*10})),0,null,()=>1,s*7+9);
+    slab(s>0?HW+.66:-HW-4.2,s>0?HW+4.2:-HW-.66,.15,wm);slab(s>0?HW+4.2:-260,s>0?260:-HW-4.2,.14,lm)}
+  const km=kerbMat();km.side=T.DoubleSide;addMesh(kg.build(),km,{ro:1});
+  const H=new Hedges();for(const s of[-1,1])for(let z=Z0+6;z<Z1-30;z+=30){const pts=[];for(let k=0;k<=24;k++)pts.push({x:s*(HW+4.9),z:z+k,nx:-s,nz:0});H.run(pts,.9,.85,.12,0)}H.build();
+  for(const s of[-1,1])for(let z=Z0+12;z<Z1;z+=15)M.trees.push(s*(HW+7.4)*10,(z+(s>0?0:7))*10,(z/15|0)%3?0:2,96);
+  GND.rib=()=>null;NAV.sh={at:()=>null,near:()=>[]};woods=()=>null;await buildTrees(); // 試車道沒有地形與其他道路，遠山森林不需要
+  // 護欄（撞向護欄情境）
+  {const g=new GB({position:3,normal:3});for(let z=-30;z<60;z+=2){const at=(t,o,h)=>[-6.1-o,h,z+t*2];wBeam(g,at,[-1,0,0],[1,0,0],true,z,z+2,at)}
+    rail=addMesh(g.build(),patch(new T.MeshStandardMaterial({color:0xaeb4b6,metalness:.75,roughness:.42,side:T.DoubleSide}),{key:'rail',base:'max(vWP.y-1.,0.)'}),{cast:1})}
+  bays={}}
+// 機車格白線：依情境的停放位置畫
+function bayLines(){for(const k in bays)bays[k].forEach(m=>m.visible=k===P.scene);if(!LAB.parked.length||bays[P.scene])return;
+  const L=LAB.parked,D=new Decals(),a=L[0].z,b=L.at(-1).z,st=L[1].z-a,x=L[0].x,y=.016;for(const o of[-1.02,1.02])D.add(x+o,y,(a+b)/2,Math.PI/2,b-a+st+.06,.06,-1,0,.35);for(let i=0;i<=L.length;i++)D.add(x,y,a+(i-.5)*st,0,2.04,.06,-1,0,.35);
+  const k=new Set(GL.scene.children);D.build(decalMat(0),-2);bays[P.scene]=GL.scene.children.filter(o=>!k.has(o))}
+
+// ── 紀錄取樣
+const at=(t,f)=>{const R=rec,k=clamp(f-t.f0,0,t.d.length/t.w-1),i=Math.floor(k),j=Math.min(i+1,t.d.length/t.w-1);return{d:t.d,a:i*t.w,b:j*t.w,s:k-i}};
+const mix=(q,i)=>q.d[q.a+i]+(q.d[q.b+i]-q.d[q.a+i])*q.s;
+const qAt=(q,i,o)=>o.set(...q.d.slice(q.a+i,q.a+i+4)).slerp(Q2.set(...q.d.slice(q.b+i,q.b+i+4)),q.s);
+const alive=(t,f)=>f>=t.f0&&f<t.f0+t.d.length/t.w;
+const kind=k=>rec.T.filter(t=>t.kind===k);
+function focusPos(k,f,o){const m=t=>t&&at(t,f),bk=kind('bike')[0],dl=kind('doll')[0],ag=kind('agent')[0];let q,i=0;
+  if(k==='car')q=m(rec.car);else if(k==='rider'&&dl&&f>=dl.f0){q=m(dl);i=7}else if(bk&&f>=bk.f0){q=m(bk);i=9}else if(ag&&f<ag.f0+ag.d.length/6)q=m(ag);else if(LAB.parked[0]){const e=bk?.o.src||LAB.parked[0];return o.set(e.x,.5,e.z)}else q=m(rec.car);
+  return o.set(mix(q,i),Math.max(.4,mix(q,i+1)),mix(q,i+2))}
+const F1=V3(),F2=V3(),F3=V3(),FT=V3();
+// 鏡頭目標取前後 0.2 秒的平均，純由時間決定，拖曳時間軸不會飄
+function target(f){let D=0;FT.set(0,0,0);let sx=0;const W=S.cam==='spot'?1:9;for(let k=0;k<W;k++){const g=clamp(f+(k-(W-1)/2)*6,0,rec.n-1);
+    if(S.cam==='spot'){const e=rec.ev.find(e=>e.k==='wake');e?F1.set(e.x,.7,e.z):focusPos('bike',g,F1);FT.copy(F1);sx=7;break}
+    if(S.cam==='all'){focusPos('bike',g,F1);focusPos('rider',g,F2);focusPos('car',g,F3);const D0=F1.distanceTo(F2),w=clamp((D0-4)/7),d=lerp(D0,4,w),c=clamp(F3.distanceTo(F1),0,9)*(1-w*.6);F1.lerp(F2,.5+.5*w); /* 人車離得太遠時改跟著騎士，不對著中間的空地 */F1.lerp(F3,.22*(1-w)*Math.min(1,9/Math.max(F3.distanceTo(F1),.1)));sx+=(6.5+d*.75+c*.35)/W}
+    else{focusPos(S.cam,g,F1);sx+=(S.cam==='car'?7.5:4.6)/W}
+    FT.addScaledVector(F1,1/W)}return sx}
+
+// ── 依紀錄擺放所有物件
+function pose(f){
+  const R=rec,cam=GL.cam.position,c=at(R.car,f),D=FLEET[P.car],br=mix(c,9);BLOB.count=0;TRQ.begin();
+  const x=mix(c,0),y=mix(c,1),z=mix(c,2);qAt(c,3,Q1);
+  if(view){view.root.position.set(x,y,z);view.root.quaternion.copy(Q1);view.wheels([0,1,2,3].map(i=>({sus:0,sp:mix(c,i<2?8:9)*1,st:i<2?mix(c,7):0})));view.u.uLt.value.set(0,0,mix(c,10),0);view.root.updateMatrixWorld();FXs.carM=view.root.matrixWorld}
+  else TRQ.add(P.car,M4.compose(V1.set(x,y,z),Q1,ONE),new T.Color(D.col),mix(c,8),mix(c,7),0,mix(c,10),0,0,0);
+  E3.setFromQuaternion(Q1,'YXZ');blob(x,y,z,E3.y,D.hx,D.hz);
+  for(const t of R.T){const o=t.o;
+    if(t.kind==='agent'){if(!alive(t,f))continue;const q=at(t,f);E3.set(0,mix(q,3),0,'YXZ');M4.makeRotationFromEuler(E3).setPosition(mix(q,0),mix(q,1),mix(q,2));TRQ.add(o.k,M4,o.col,q.d[q.a+4],0,1,0,0,Math.hypot(mix(q,0)-cam.x,mix(q,2)-cam.z),o.id*7);blob(mix(q,0),0,mix(q,2),mix(q,3),o.D.hx,o.D.hz)}
+    else if(t.kind==='bike'&&f>=t.f0){const q=at(t,f);qAt(q,3,Q1);M4.makeRotationFromQuaternion(Q1).setPosition(mix(q,0),mix(q,1),mix(q,2));const d=Math.hypot(mix(q,0)-cam.x,mix(q,2)-cam.z);if(o.ag)TRQ.addBare(o.ag.k,M4,o.col,mix(q,7),mix(q,8),1,0,0,d,o.ag.id*7);else TRQ.add(o.key,M4,o.col,mix(q,7),mix(q,8),0,0,0,d,o.pv);
+      if(mix(q,10)<.85){E3.setFromQuaternion(Q1,'YXZ');blob(mix(q,9),0,mix(q,11),E3.y,.52,o.S.d.hz)}}
+    else if(t.kind==='doll'){const on=f>=t.f0,v=o.vis,q=at(t,f);v.body.visible=on;if(v.head)v.head.visible=on&&f>=t.pop;const h=t.helm??=v.helm;if(!on){h.visible=false;continue}
+      const bx=mix(q,0),by=mix(q,1),bz=mix(q,2);v.body.position.set(bx,by,bz);const loose=t.pop!=null&&f>=t.pop;if(!loose){h.visible=true;h.position.set(bx,by,bz)}
+      for(let i=0;i<11;i++){V1.set(mix(q,i*7)-bx,mix(q,i*7+1)-by,mix(q,i*7+2)-bz);qAt(q,i*7+3,Q1);v.body.skeleton.bones[i].matrixWorld.compose(V1,Q1,ONE);if(!loose)h.skeleton.bones[i].matrixWorld.compose(V1,Q1,ONE);if(i===2&&v.head)v.head.matrix.compose(V1.set(mix(q,14),mix(q,15),mix(q,16)),Q1,ONE)}}
+    else if(t.kind==='prop'){const on=f>=t.f0;if(!o.helm)o.m.visible=on;if(!on)continue;const q=at(t,f);o.m.visible=true;o.m.position.set(mix(q,0),mix(q,1),mix(q,2));qAt(q,3,Q1);if(o.m.isSkinnedMesh)o.m.skeleton.bones[2].matrixWorld.compose(V1.set(0,0,0),Q1,ONE);else o.m.quaternion.copy(Q1)}}
+  const hit=new Set(R.T.filter(t=>t.kind==='bike'&&f>=t.f0&&t.o.src).map(t=>t.o.src));
+  for(const d of LAB.parked)if(!hit.has(d)){E3.set(0,d.a,-.156,'YXZ');M4.makeRotationFromEuler(E3).setPosition(d.x,0,d.z);TRQ.add(d.k,M4,d.c,0,d.st,0,0,0,Math.hypot(d.x-cam.x,d.z-cam.z),d.pv);blob(d.x,0,d.z,d.a,.4,.9)}
+  TRQ.end();BLOB.instanceMatrix.needsUpdate=true;BLOB.visible=BLOB.count>0;overlay(f)}
+
+// ── 碰撞體、接觸力、軌跡
+function lines(max,op=1){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(max*6),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(max*6),3));const m=new T.LineSegments(g,new T.LineBasicMaterial({vertexColors:true,depthTest:false,transparent:true,opacity:op}));m.frustumCulled=false;m.renderOrder=980;m.userData.noH=1;m.n=0;m.max=max;GL.scene.add(m);
+  m.put=(a,b,c,d,e,f,k)=>{if(m.n>=max)return;const i=m.n++*6;g.attributes.position.array.set([a,b,c,d,e,f],i);g.attributes.color.array.set([k[0],k[1],k[2],k[0],k[1],k[2]],i)};m.end=()=>{g.setDrawRange(0,m.n*2);g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true;m.visible=m.n>0};return m}
+const CK={car:[.06,.30,1.6],bike:[1.9,.30,.05],rider:[0,.85,.45],force:[2.4,1.5,.1]};
+function ring(L,x,y,z,r,k){for(let a=0;a<3;a++)for(let i=0;i<12;i++){const p=i/12*TAU,q=(i+1)/12*TAU,c=(t,u)=>u===a?0:(u===(a+1)%3?Math.cos(t):Math.sin(t))*r;L.put(x+c(p,0),y+c(p,1),z+c(p,2),x+c(q,0),y+c(q,1),z+c(q,2),k)}}
+// 汽車外殼：把求解用的深度圖畫成網格
+function hullLines(id){const h=carHull(id),o=[],step=Math.max(2,Math.round(.2/h.c));for(let i=0;i<h.nx;i+=step)for(let k=0;k<h.nz;k+=step){const a=h.top[k*h.nx+i];if(a<0)continue;for(const[di,dk]of[[step,0],[0,step]]){if(i+di>=h.nx||k+dk>=h.nz)continue;const b=h.top[(k+dk)*h.nx+i+di];if(b<0)continue;o.push([i*h.c-h.hx,a,k*h.c+h.z0,(i+di)*h.c-h.hx,b,(k+dk)*h.c+h.z0])}}return o}
+const HL={};
+function overlay(f){LN.n=0;TR.n=0;
+  if(S.dbg){const c=at(rec.car,f),A=V3(mix(c,0),mix(c,1),mix(c,2));qAt(c,3,Q1);const a=V3(),b=V3();for(const l of HL[P.car]??=hullLines(P.car)){a.set(l[0],l[1],l[2]).applyQuaternion(Q1).add(A);b.set(l[3],l[4],l[5]).applyQuaternion(Q1).add(A);LN.put(a.x,a.y,a.z,b.x,b.y,b.z,CK.car)}
+    for(const t of rec.T){if(f<t.f0)continue;const q=at(t,f);if(t.kind==='bike'){qAt(q,3,Q1);for(const p of t.o.S.pts){a.set(p[0],p[1],p[2]).applyQuaternion(Q1);const x=a.x+mix(q,9),y=a.y+mix(q,10),z=a.z+mix(q,11),r=.02;LN.put(x-r,y,z,x+r,y,z,CK.bike);LN.put(x,y-r,z,x,y+r,z,CK.bike);LN.put(x,y,z-r,x,y,z+r,CK.bike)}}
+      if(t.kind==='doll')for(const p of t.o.sp){qAt(q,p.i*7+3,Q1);a.set(p.x,p.y,p.z).applyQuaternion(Q1);ring(LN,a.x+mix(q,p.i*7),a.y+mix(q,p.i*7+1),a.z+mix(q,p.i*7+2),p.r,CK.rider)}}
+    const C=rec.ct[Math.round(f)]||[];for(let i=0;i<C.length;i+=7){const l=Math.min(1.6,C[i+6]*.12+.05);LN.put(C[i],C[i+1],C[i+2],C[i]+C[i+3]*l,C[i+1]+C[i+4]*l,C[i+2]+C[i+5]*l,CK.force)}}
+  if(S.trail){const tr=(t,i,k)=>{if(!t)return;const n=t.d.length/t.w,m=Math.min(n-1,f-t.f0);for(let j=0;j+4<=m;j+=4)TR.put(t.d[j*t.w+i],t.d[j*t.w+i+1],t.d[j*t.w+i+2],t.d[(j+4)*t.w+i],t.d[(j+4)*t.w+i+1],t.d[(j+4)*t.w+i+2],k)};kind('bike').forEach(t=>tr(t,9,CK.bike));kind('doll').forEach(t=>tr(t,7,CK.rider))}
+  LN.end();TR.end()}
+
+// ── 模擬
+const FXL=[];
+async function start(){S.ready=false;await need(P.car);if(P.car!==S.vcar){view?.dispose();view=CARS[P.car]&&CARLIB[P.car]?new CarView(P.car,{cube:!!GL.cube}):null;S.vcar=P.car;if(view){view.setPaint(FLEET[P.car].col);GL.scene.add(view.root)}}
+  FX.P.length=0;FXL.length=0;LAB.reset({...P});rec=LAB.rec;S.t=0;S.fx=0;S.ready=true;rail.visible=!!LAB.S.wall;bayLines();LAB.simulate(30);link();ui();chart()}
+// 安全帽脫落：找出是哪位騎士的
+function link(){for(const t of rec.T)if(t.kind==='prop'&&t.o.helm&&!t.link){t.link=1;const d=rec.T.find(q=>q.kind==='doll'&&q.o.vis.head&&q.pop==null);if(d){d.pop=t.f0;d.helm??=t.o.m}}}
+// 火花在模擬當下記錄，播放經過該時間才噴
+const spark0=()=>{const f=FX.spark;FX.spark=(...a)=>{FXL.push([LAB.t,a])};FX.spark0=f};
+const hitT=()=>rec.ev.find(e=>e.k==='wake')?.t??-1,endT=()=>(rec.n-1)*rec.h;
+async function need(){} // 車輛一次載完
+let last=0;
+function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;if(!S.ready)return;step(dt)}
+function step(dt){
+  if(!rec.done){LAB.simulate(9);link();ui();if(rec.done||now5())chart()}
+  if(S.play){const h=hitT(),k=S.spd==='auto'?(h>0&&S.t>h-.12&&S.t<h+.75?.22:1):+S.spd,T1=endT();const n=Math.min(T1,S.t+dt*k);let sdt=n-S.t;S.t=n;while(S.fx<FXL.length&&FXL[S.fx][0]<=S.t)FX.spark0(...FXL[S.fx++][1]);FX.step(sdt);if(rec.done&&S.t>=T1-1e-6){S.play=false;btns()}}else FX.step(0);
+  draw()}
+let _n5=0;const now5=()=>(_n5=(_n5+1)%6)===0;
+function seek(t){S.t=clamp(t,0,endT());FX.P.length=0;S.fx=FXL.findIndex(f=>f[0]>S.t);if(S.fx<0)S.fx=FXL.length;if(!S.play)draw()}
+function draw(){const f=S.t/rec.h,R=target(f)*S.zoom*Math.max(1,1.25/GL.cam.aspect),c=GL.cam;{const h=Math.cos(S.pitch)*R,sx=Math.sin(S.yaw)*h,x=FT.x+sx,k=Math.abs(x)>8&&Math.abs(sx)>.1?clamp((Math.sign(sx)*8-FT.x)/sx,.35,1):1; // 不退進兩側的綠籬與路樹；退不了的距離改成升高
+    c.position.set(FT.x+sx*k,Math.max(.25,FT.y+Math.sin(S.pitch)*R+(1-k)*h*.45),FT.z+Math.cos(S.yaw)*h*k)}c.lookAt(FT);c.updateMatrixWorld();
+  U.uTime.value+=.016;pose(f);fillInst(c.position,INSTD.dirty);INSTD.dirty=false;FX.flushGlow();if(view&&GL.cube&&(S.cf=(S.cf||0)+1)%2===0)stepCube(V1.copy(view.root.position).setY(.9),[view.root]);renderFrame(.016);head()}
+
+// ── 時間軸圖表：三條速度曲線，共用同一個時間座標
+const PL={l:34,r:52,t:8,b:18};
+const px=t=>PL.l+(PL.w-PL.l-PL.r)*t/PL.T,py=v=>PL.t+(PL.h-PL.t-PL.b)*(1-v/PL.V);
+function chart(){const el=$('#plot');PL.w=el.clientWidth;PL.h=el.clientHeight;PL.T=Math.max(rec.done?endT():Math.max(endT(),6),1);const sp=rec.sp;let mx=20;for(const v of sp)if(v>mx)mx=v;PL.V=Math.ceil(mx/20)*20;
+  let h='';for(let i=0;i<=2;i++){const v=PL.V*i/2;h+=`<line x1="${PL.l}" x2="${PL.w-PL.r}" y1="${py(v)}" y2="${py(v)}" stroke="#2b3836"/><text x="${PL.l-6}" y="${py(v)+4}" text-anchor="end">${v}</text>`}
+  for(let t=0;t<=PL.T;t+=PL.T>7?2:1)h+=`<text x="${px(t)}" y="${PL.h-2}" text-anchor="middle">${t} 秒</text>`;
+  const w=hitT();if(w>0)h+=`<line x1="${px(w)}" x2="${px(w)}" y1="${PL.t}" y2="${PL.h-PL.b}" stroke="#a9b5b0" stroke-dasharray="3 3"/><text x="${px(w)-5}" y="${PL.t+9}" text-anchor="end">撞擊</text>`;
+  const ends=[];SER.forEach(([k,n],i)=>{if(Number.isNaN(sp[i]))return;let d='';for(let f=0;f<rec.n;f+=2)d+=(d?'L':'M')+px(f*rec.h).toFixed(1)+' '+py(sp[f*3+i]).toFixed(1);h+=`<path d="${d}" fill="none" stroke="var(--${k})" stroke-width="2" stroke-linejoin="round"/>`;});
+  $('#plot svg').innerHTML=h;$('#lg').innerHTML='<small style="color:var(--dim)">速度（公里／時）</small>'+SER.filter((_,i)=>!Number.isNaN(sp[i])).map(([k,n])=>`<span><i style="background:var(--${k})"></i>${n}</span>`).join('');el.setAttribute('aria-valuemax',endT().toFixed(1));if(!$('#tbl').hidden)table()}
+function head(){$('#head').style.left=px(S.t)+'px';$('#clock').textContent=S.t.toFixed(2)+' ／ '+endT().toFixed(2)+' 秒';const e=$('#plot');e.setAttribute('aria-valuenow',S.t.toFixed(2));e.setAttribute('aria-valuetext',S.t.toFixed(2)+' 秒')}
+function tip(t){const f=clamp(Math.round(t/rec.h),0,rec.n-1),b=$('#tip');b.innerHTML=`<div>${(f*rec.h).toFixed(2)} 秒</div>`+SER.map(([k,n],i)=>{const v=rec.sp[f*3+i];return Number.isNaN(v)?'':`<div><i style="background:var(--${k})"></i>${n}<b>${v.toFixed(0)} km/h</b></div>`}).join('');b.hidden=false;const x=px(t),w=b.offsetWidth;b.style.left=(x+w+16>PL.w?x-w-12:x+12)+'px'}
+function table(){let h='<table><thead><tr><th>時間（秒）</th>'+SER.map(s=>`<th>${s[1]}（km/h）</th>`).join('')+'</tr></thead><tbody>';for(let t=0;t<=endT()+1e-6;t+=.25){const f=Math.min(rec.n-1,Math.round(t/rec.h));h+=`<tr><td>${t.toFixed(2)}</td>`+[0,1,2].map(i=>{const v=rec.sp[f*3+i];return`<td>${Number.isNaN(v)?'—':v.toFixed(1)}</td>`}).join('')+'</tr>'}$('#tbl').innerHTML=h+'</tbody></table>'}
+
+// ── 介面
+const seg=(el,o,cur,fn)=>{el.innerHTML='';for(const k in o){const b=document.createElement('button');b.textContent=o[k];b.dataset.k=k;b.onclick=()=>{fn(k);for(const q of el.children)q.setAttribute('aria-pressed',q.dataset.k===k)};b.setAttribute('aria-pressed',k===cur);el.append(b)}};
+const btns=()=>{$('#play').textContent=S.play?'暫停':'播放'};
+function ui(){const s=LAB.s,bk=LAB.parked.length?CRASH.bikes.filter(b=>!b.idle&&b.b.R[4]<.7).length:0,has=LAB.agents.length>0,n=(v,d=1)=>v.toFixed(d);
+  const hv=Math.max(0,...kind('doll').map(t=>t.o.hv||0)),hel=rec.ev.some(e=>e.k==='helmet');
+  const L=[['汽車減速',n(s.carDv*3.6)+' <small>km/h</small>'],['機車滑行距離',n(s.bikeDist)+' <small>公尺</small>'],['機車最高速',n(s.bikeTop,0)+' <small>km/h</small>']];
+  if(has)L.push(['騎士落點距離',n(s.riderDist)+' <small>公尺</small>'],['騎士頭部最高',n(s.riderMax,2)+' <small>公尺</small>'],['騎士最高速',n(s.riderTop,0)+' <small>km/h</small>'],['安全帽',hel?'脫落':'未脫落'],['撞飛獎金','<small>$</small>'+s.land.reduce((a,m)=>a+RAGDOLL.prize(m),0).toLocaleString()]);if(bk)L.push(['倒下的停放機車',bk+' <small>台</small>']);
+  L.push(['每 1/60 秒運算',n(rec.ms/Math.max(rec.n,1)*2,2)+' <small>毫秒</small>']);$('#nums tbody').innerHTML=L.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
+function sync(){const sc=LAB.scenes[P.scene];$('#desc').textContent=sc.d;for(const b of $('#scenes').children)b.setAttribute('aria-pressed',b.dataset.k===P.scene);for(const k of['v','b','off'])$('#'+k).value=P[k];$('#car').value=P.car;$('#bike').value=P.bike;$('#brake').checked=!!P.brake;$('#vO').textContent=P.v+' km/h';$('#bO').textContent=P.b+' km/h';$('#offO').textContent=P.off?Math.abs(P.off).toFixed(2)+' 公尺'+(P.off>0?'（左）':'（右）'):'置中';$('#b').disabled=!sc.b;$('#bike').disabled=!sc.bikes}
+let _rt=0;const rerun=(d=0)=>{sync();clearTimeout(_rt);_rt=setTimeout(()=>{S.play=true;btns();start()},d)};
+const YAW={swipe:-2.3,wall:.85,domino:2.45,park:2.5};
+const pick=k=>{const s=LAB.scenes[k];S.yaw=YAW[k]??2.25;S.pitch=.2;S.zoom=1;Object.assign(P,{scene:k,v:s.v,b:s.b,off:s.off||0});rerun()};
+function wire(){for(const k in LAB.scenes){const b=document.createElement('button');b.textContent=LAB.scenes[k].n;b.dataset.k=k;b.onclick=()=>pick(k);$('#scenes').append(b)}
+  for(const k of CARS_OK)$('#car').add(new Option(FLEET[k].n,k));for(const k of BIKES)$('#bike').add(new Option(FLEET[k].n,k));
+  for(const k of['v','b','off'])$('#'+k).oninput=e=>{P[k]=+e.target.value;rerun(180)};for(const k of['car','bike'])$('#'+k).onchange=e=>{P[k]=e.target.value;rerun()};$('#brake').onchange=e=>{P.brake=+e.target.checked;rerun()};
+  $('#dbg').onchange=e=>{S.dbg=e.target.checked};$('#trail').onchange=e=>{S.trail=e.target.checked};
+  $('#share').onclick=async e=>{const u=location.origin+location.pathname+'?'+new URLSearchParams(P);try{await navigator.clipboard.writeText(u);e.target.textContent='已複製連結'}catch{prompt('複製這個連結',u)}setTimeout(()=>e.target.textContent='複製這個設定的連結',1600)};
+  seg($('#cam'),CAMS,S.cam,k=>S.cam=k);seg($('#spd'),SPD,S.spd,k=>S.spd=k);
+  const toggle=()=>{if(!S.play&&S.t>=endT()-1e-3)seek(0);S.play=!S.play;btns()},fr=d=>{S.play=false;btns();seek(S.t+d/60)};
+  $('#play').onclick=toggle;$('#again').onclick=()=>{seek(0);S.play=true;btns()};$('#prev').onclick=()=>fr(-1);$('#next').onclick=()=>fr(1);
+  $('#tb').onclick=e=>{const o=$('#tbl').hidden;$('#tbl').hidden=!o;e.target.setAttribute('aria-expanded',o);if(o)table();resize()};
+  $('#menu').onclick=e=>{const o=$('#side').classList.toggle('on');e.target.setAttribute('aria-expanded',o)};
+  addEventListener('keydown',e=>{if(e.key==='Escape')$('#side').classList.remove('on');if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}else if(e.key==='ArrowRight'){e.preventDefault();fr(1)}else if(e.key==='ArrowLeft'){e.preventDefault();fr(-1)}else if(e.key==='r'||e.key==='R')$('#again').click()});
+  const pl=$('#plot'),tx=e=>clamp((e.clientX-pl.getBoundingClientRect().left-PL.l)/(PL.w-PL.l-PL.r))*PL.T;pl.onpointerdown=e=>{pl.setPointerCapture(e.pointerId);S.play=false;btns();seek(tx(e))};pl.onpointermove=e=>{const t=Math.min(tx(e),endT());tip(t);if(pl.hasPointerCapture(e.pointerId))seek(t)};pl.onpointerleave=()=>$('#tip').hidden=true;
+  const cv=$('#gl'),pt=new Map();cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);if(matchMedia('(max-width:820px)').matches)$('#side').classList.remove('on')};cv.onpointerup=cv.onpointercancel=e=>pt.delete(e.pointerId);
+  cv.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;const gap=()=>{const[a,b]=[...pt.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};if(pt.size===2){const g=gap();pt.set(e.pointerId,[e.clientX,e.clientY]);S.zoom=clamp(S.zoom*g/Math.max(gap(),1),.35,4);return}S.yaw-=(e.clientX-p[0])*.007;S.pitch=clamp(S.pitch+(e.clientY-p[1])*.005,-.02,1.5);pt.set(e.pointerId,[e.clientX,e.clientY])};
+  cv.addEventListener('wheel',e=>{e.preventDefault();S.zoom=clamp(S.zoom*Math.exp(e.deltaY*.001),.35,4)},{passive:false});
+  new ResizeObserver(()=>{resize();if(rec)chart()}).observe($('#view'))}
+let CARS_OK=[];
+(async()=>{
+  // 畫布不是滿版：遊戲的 resize 以視窗為準，這裡改用畫布所在區塊的大小
+  const box=$('#view');Object.defineProperty(window,'innerWidth',{get:()=>S.boot?box.clientWidth:document.documentElement.clientWidth,configurable:true});Object.defineProperty(window,'innerHeight',{get:()=>S.boot?box.clientHeight:document.documentElement.clientHeight,configurable:true});S.boot=1;
+  initGfx();GL.cam.fov=36;GL.cam.updateProjectionMatrix();U.uLFr.value.w=0;U.uAmb.value=0;setTimeOfDay(9.5,.2,1);updateSky(true);
+  await buildTexturesCore();await buildTexturesRoad();await buildTexturesTrees();LAB.flat();await buildTrack();initCube();buildBlob();$('#msg').textContent='載入車輛…';await loadTraffic();initFX();spark0();FXs.mb=0;FXs.spd=0;
+  CARS_OK=fleetOrder.filter(k=>!FLEET[k].bike&&!FLEET[k].trl&&TRL[k]);if(!CARS_OK.includes(P.car))P.car='altis';if(!BIKES.includes(P.bike))P.bike='duke';if(!LAB.scenes[P.scene])P.scene='rear';CR.keep=true;LN=lines(24000,.85);TR=lines(6000,.95);
+  wire();const s=LAB.scenes[P.scene];S.yaw=YAW[P.scene]??2.25;if(!urlq.get('v'))P.v=s.v;if(!urlq.get('b'))P.b=s.b;if(!urlq.get('off'))P.off=s.off||0;sync();btns();await start();$('#msg').hidden=true;window.READY=1;requestAnimationFrame(tick)
+})().catch(e=>{window.err=e.stack||e.message;$('#msg').hidden=false;$('#msg').textContent='載入失敗：'+e.message;console.error(e)});
+</script>
+</body></html>

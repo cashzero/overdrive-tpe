@@ -3,7 +3,7 @@
 import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import zlib from 'node:zlib';import {fileURLToPath} from 'node:url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const SI=process.argv.indexOf('--src'),SRC=SI>0?path.resolve(process.argv[SI+1]):ROOT+'/src';
-const FILES=[...fs.readFileSync(ROOT+'/index.dev.html','utf8').matchAll(/src="src\/(\w+)\.js"/g)].map(m=>m[1]).filter(f=>!/^(cars|traffic|fx|game|hud|audio|main|start)$/.test(f));
+const FILES=[...fs.readFileSync(ROOT+'/index.dev.html','utf8').matchAll(/src="src\/(\w+)\.js"/g)].map(m=>m[1]).filter(f=>!/^(cars|traffic|crash|fx|game|hud|audio|main|start)$/.test(f));
 function png(buf){let p=8,W,H,ct,d=[];while(p<buf.length){const n=buf.readUInt32BE(p),t=buf.toString('latin1',p+4,p+8),b=buf.subarray(p+8,p+8+n);if(t==='IHDR'){W=b.readUInt32BE(0);H=b.readUInt32BE(4);ct=b[9];if(b[8]!==8||b[12])throw Error('png')}else if(t==='IDAT')d.push(b);p+=12+n}
   const c={0:1,2:3,4:2,6:4}[ct],r=zlib.inflateSync(Buffer.concat(d)),S=W*c,o=new Uint8ClampedArray(W*H*4);let pr=new Uint8Array(S);for(let y=0;y<H;y++){const f=r[y*(S+1)],l=new Uint8Array(r.subarray(y*(S+1)+1,(y+1)*(S+1)));for(let i=0;i<S;i++){const a=i>=c?l[i-c]:0,b=pr[i],e=i>=c?pr[i-c]:0;let v=0;if(f===1)v=a;else if(f===2)v=b;else if(f===3)v=a+b>>1;else if(f===4){const q=a+b-e,x=Math.abs(q-a),yy=Math.abs(q-b),z=Math.abs(q-e);v=x<=yy&&x<=z?a:yy<=z?b:e}l[i]=l[i]+v&255}
     for(let x=0;x<W;x++){const k=(y*W+x)*4;if(c>=3){o[k]=l[x*c];o[k+1]=l[x*c+1];o[k+2]=l[x*c+2];o[k+3]=c===4?l[x*c+3]:255}else{o[k]=o[k+1]=o[k+2]=l[x*c];o[k+3]=c===2?l[x*c+1]:255}}pr=l}return{width:W,height:H,data:o}}

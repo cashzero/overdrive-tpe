@@ -587,7 +587,7 @@ for(const [id,d] of Object.entries(FLEET)){
 
 // 車庫與預覽按車系相鄰排列，新款在前。賽事也標明多世代車款的年份。
 const fleetSeries={};
-for(const [id,d] of Object.entries(FLEET))(fleetSeries[d.series]??=[]).push(id);
+for(const [id,d] of Object.entries(FLEET)){d.fid=id;(fleetSeries[d.series]??=[]).push(id)} // fid：車款代號，carSpec 複製後仍在，撞擊外殼用
 for(const ids of Object.values(fleetSeries)){
   ids.sort((a,b)=>FLEET[b].year-FLEET[a].year);
   for(const id of ids){

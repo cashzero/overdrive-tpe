@@ -64,8 +64,8 @@ const GAME={state:'boot',tod:15.6,todRate:1/115,car:null,view:null,riv:[],lights
       c.down=2.6;c.downSide=side;
       c.v.y=Math.max(c.v.y,1.1+clamp(j*.18,0,3.2));
       c.w.addScaledVector(c.f,side*clamp(4.2+j*.35,4.2,9.5));
-      const rootPos=c.root();
-      RAGDOLL.spawnRider({id:c.id,col:this.view?.u?.uP1?.value,x:rootPos.x,y:rootPos.y,z:rootPos.z,q:c.q,ovx:c.v.x,ovz:c.v.z,dvx:-c.f.x*j*.55,dvz:-c.f.z*j*.55,hvx:ag?.vx??0,hvz:ag?.vz??0,fx:c.f.x,fz:c.f.z,side});
+      // 車被擋下來，人依原本的速度繼續往前飛
+      const r=c.root();RAGDOLL.spawnRider({id:c.id,col:this.view?.u?.uP1?.value,x:r.x,y:r.y,z:r.z,q:c.q,vx:c.v.x+c.f.x*j*.8,vy:.4,vz:c.v.z+c.f.z*j*.8});
     }},
   // 壓過伸縮縫：前後軸各一下，聲音、鏡頭與手把同步；左右輪只算一次
   joint(c,q,i){const a=i>>1,t=U.uTime.value,k=c.jT??=[[],[]];if(!c.W[i].on||k[a][0]===q&&t-k[a][1]<.5)return;k[a]=[q,t];const v=q.k*sstep(1.5,24,c.spd);if(v<.05)return;AUD.joint(v,a);CAM.jk=v*(a?.8:1);CAM.jt=0;rumble(v*.22,v*.5,50)},
@@ -324,7 +324,7 @@ function dynLights(add){const nt=U.uNight.value;for(const a of TRF.a){if(a.dist>
 let _last=0,_acc=0,_fps=60,_ft=0;
 function frame(now){requestAnimationFrame(frame);const raw=(now-_last)/1000;_last=now;let dt=clamp(raw,.001,.1);_fps=lerp(_fps,1/Math.max(raw,.001),.05);GAME.fps=_fps;try{tick(dt)}catch(e){if(!GAME.err){GAME.err=1;console.error(e.stack||e)}}}
 function tick(dt){readInput();const play=GAME.state==='play',run=play&&!GAME.paused;const c=GAME.car;const sdt=run?dt*GAME.ts:0;
-  if(run){if(GAME.rw)GAME.stepRewind(dt);else{_acc+=sdt;let n=0;while(_acc>=H&&n++<14){GAME.sim(H);_acc-=H}if(n>=14)_acc=0;GAME.rewT+=sdt;if(GAME.rewT>.05){GAME.rewT=0;GAME.rec()}stepTraffic(Math.min(sdt,.05),c,GAME.all||[c]);RAGDOLL.step(Math.min(sdt,.05),GAME.all||[c]);stepDebris(sdt);EV.step(sdt);SK.step(sdt);PRO.step(sdt);GPS.step(sdt)}}
+  if(run){if(GAME.rw)GAME.stepRewind(dt);else{_acc+=sdt;let n=0;while(_acc>=H&&n++<14){GAME.sim(H);_acc-=H}if(n>=14)_acc=0;GAME.rewT+=sdt;if(GAME.rewT>.05){GAME.rewT=0;GAME.rec()}stepTraffic(Math.min(sdt,.05),c,GAME.all||[c]);RAGDOLL.step(Math.min(sdt,.05),GAME.all||[c],clamp(_acc/H));stepDebris(sdt);EV.step(sdt);SK.step(sdt);FLY.step(sdt);PRO.step(sdt);GPS.step(sdt)}}
   const al=GAME.rw?1:clamp(_acc/H);U.uTime.value+=run||GAME.state==='title'||GAME.state==='garage'?dt:GAME.state==='photo'?0:dt*.0;
   // 時間與天氣
   if((run||GAME.state==='title')&&SET.tod==='auto'&&!GAME.ev?.fixT)GAME.tod=DAY.step(GAME.tod,dt*GAME.todRate);WX.step(run?dt:0);GAME.tod=DAY.c(GAME.tod);setTimeOfDay(GAME.tod,WX.over,WX.haze);updateSky();

@@ -23,7 +23,7 @@ Object.assign(globalThis,{
 Object.defineProperty(globalThis,'localStorage',{value:{getItem:noop,setItem:noop}});
 const nativeFetch=fetch;
 globalThis.fetch=async path=>String(path).startsWith('blob:')?nativeFetch(path):new Response(readFileSync(path));
-for(const name of ['vendor','core','tex','gfx','woods','world','fleet','cars','physics','traffic','game','hud','main'])
+for(const name of ['vendor','core','tex','gfx','woods','world','fleet','cars','physics','traffic','crash','game','hud','main'])
   vm.runInThisContext(read('src/'+name+'.js'),{filename:name+'.js'});
 
 GL.scene=new T.Scene();GL.aniso=4;
@@ -1057,57 +1057,67 @@ console.log('OK rear bumper visible at both follow distances');
   TRF.a.push(bike);
   const hitter=new Car(FLEET.altis);
   hitter.place(bike.x-0.2,0,bike.z-3.8,0,22);
+  // 平地；真正的地面查詢需要整張地圖
+  const prevQ=GND.q;GND.q=(x,z,yh,o={})=>Object.assign(o,{y:0,nx:0,ny:1,nz:0,surf:0,ro:0,jn:null,rb:null});
   let hitFired=false;
   hitter.onHit=()=>{hitFired=true};
-  // 步進直到碰撞觸發
-  for(let i=0;i<30&&!bike.down;i++){
-    hitter.p.z+=hitter.v.z*(1/60);
-    stepTraffic(1/60,hitter,[hitter]);
-  }
+  const v0=hitter.v.z;
+  // 撞擊由 crash.js 的 3D 求解決定，順序與 main.js 相同：車流、汽車、撞擊
+  const tickCrash=()=>{
+    hitter.v.z*=bike.down?.97:1;hitter.p.addScaledVector(hitter.v,1/60);
+    stepTraffic(1/60,hitter,[hitter]);RAGDOLL.step(1/60,[hitter],1);
+  };
+  for(let i=0;i<30&&!bike.down;i++)tickCrash();
   assert(bike.down===1&&bike.mode===2,'NPC scooter should fall when hit');
   assert(hitFired,'collision callback should fire on scooter impact');
   assert.equal(RIDERS.list.length,1,'rider should be ejected on impact');
-  const rider=RIDERS.list[0];
-  assert(rider.v.y>2.0&&rider.w.length()>1.0,'ejected rider launches upward with tumble');
-  const initArmX=rider.j.aLX[0],initKneeX=rider.j.kLX[0];
-  let maxRiderY=rider.p.y,maxBikeY=bike.bp.y,riderFaded=false;
-  for(let i=0;i<600;i++){
-    bike.dyn(1/60);
-    RIDERS.step(1/60,[hitter]);
+  const lost=(v0-hitter.v.z)*hitter.m;
+  assert(lost>250&&lost<4000,'car loses the momentum the scooter gains '+lost);
+  const rider=RIDERS.list[0],knee=rider.J.map(j=>[...j.r]);
+  assert(rider.B.length===11&&rider.vis.body.isSkinnedMesh&&rider.vis.helm.isSkinnedMesh,'rider keeps its original model on an 11-part skeleton');
+  let maxRiderY=0,maxBikeY=0,riderFaded=false,bent=0,sep=0;
+  for(let i=0;i<780;i++){
+    tickCrash();
     if(RIDERS.list.includes(rider)){
-      maxRiderY=Math.max(maxRiderY,rider.p.y);
+      maxRiderY=Math.max(maxRiderY,rider.B[2].y);
+      rider.J.forEach((j,k)=>{if(!j.lo)return;bent=Math.max(bent,Math.hypot(...j.r.map((v,q)=>v-knee[k][q])));sep=Math.max(sep,j.sep);
+        j.r.forEach((v,q)=>assert(v>j.lo[q]-.7&&v<j.hi[q]+.7,`joint ${k} axis ${q} beyond its range ${v}`))});
       if(rider.alpha<1&&rider.alpha>0)riderFaded=true;
     }
     maxBikeY=Math.max(maxBikeY,bike.bp.y);
   }
-  assert(maxRiderY>1.55,'rider flies into an arc before landing '+maxRiderY);
-  assert(rider.p.y<.65&&rider.p.y>=.10,'rider lands cleanly on ground '+rider.p.y);
-  assert(Math.abs(rider.j.aLX[0]-initArmX)>.25&&Math.abs(rider.j.kLX[0]-initKneeX)>.3,'rider limbs animate out of riding pose');
-  assert(riderFaded&&!RIDERS.list.includes(rider)&&!rider.rig.root.parent,'rider fades out and is removed after ragdoll finishes');
-  assert.equal(RAGDOLL.M.denim.opacity,1,'shared ragdoll material stays opaque');
-  assert(rider.p.toArray().every(Number.isFinite)&&rider.q.toArray().every(Number.isFinite),'rider finite state');
+  assert(maxRiderY>1.3&&maxRiderY<6,'rider head height during the crash '+maxRiderY);
+  assert(rider.p.y<.65&&rider.p.y>.02,'rider lands cleanly on ground '+rider.p.y);
+  assert(bent>.5&&sep<.12,`limbs bend (${bent}) without coming apart (${sep})`);
+  assert(riderFaded&&!RIDERS.list.includes(rider)&&!rider.vis.body.parent,'rider fades out and is removed after ragdoll finishes');
+  assert.equal(RAGDOLL.M.black.opacity,1,'shared ragdoll material stays opaque');
+  assert(rider.p.toArray().every(Number.isFinite),'rider finite state');
   const bikeUp=V3(0,1,0).applyQuaternion(bike.bq);
-  assert(Math.abs(bikeUp.y)<.45,'fallen scooter rests on its side, up.y='+bikeUp.y);
-  assert(bike.bp.y<.55&&bike.bp.y>.15,'fallen scooter rests on ground, bp.y='+bike.bp.y);
+  assert(Math.abs(bikeUp.y)<.6,'fallen scooter rests on its side, up.y='+bikeUp.y);
+  assert(bike.bp.y<.6&&bike.bp.y>.1&&bike.bRest,'fallen scooter rests on ground, bp.y='+bike.bp.y);
   assert(bike.bp.toArray().every(Number.isFinite)&&bike.bq.toArray().every(Number.isFinite),'bike finite state');
   TRQ.begin();
-  drawTraffic(V3(0,2,5));
+  drawTraffic(V3(bike.x,2,bike.z+5));
   TRQ.end();
   assert(TRL.duke.bareIm[0].m.count+TRL.duke.bareIm[1].m.count===1,'fallen scooter draws bare mesh');
   assert(TRL.duke.im[0].m.count+TRL.duke.im[1].m.count===0,'fallen scooter does not draw seated rider mesh');
-  // 驗證行人也可共用 RAGDOLL 系統（含步態起勢、雨傘飛脫與落地後漸漸淡出）
-  const pedR=RAGDOLL.spawn({kind:'ped',x:2,y:0,z:3,yaw:1,hvx:14,hvz:2,hx:1,hz:3,umbrella:[.1,.2,.3]});
+  // 行人共用同一套求解：車頭實際撞上站立的人，雨傘脫手，落地後淡出
+  RAGDOLL.clear();TRF.a.length=0;hitter.place(0,0,0,0,14);
+  RAGDOLL.step(1/60,[hitter],1);
+  const pedR=RAGDOLL.spawn({kind:'ped',x:.2,y:0,z:hitter.d.hz+.1,yaw:1,hvx:0,hvz:14,hx:0,hz:0,umbrella:[.1,.2,.3]});
   assert(pedR&&pedR.kind==='ped'&&RAGDOLL.props.length>=1,'pedestrian ragdoll spawns via shared RAGDOLL');
-  let maxPedY=pedR.p.y,pedFaded=false;
-  for(let i=0;i<600;i++){
-    RAGDOLL.step(1/60,[hitter]);
+  let maxPedY=0,maxPedV=0,pedFaded=false;
+  for(let i=0;i<780;i++){
+    hitter.v.z*=.97;hitter.p.addScaledVector(hitter.v,1/60);RAGDOLL.step(1/60,[hitter],1);
     if(RAGDOLL.list.includes(pedR)){
-      maxPedY=Math.max(maxPedY,pedR.p.y);
+      maxPedY=Math.max(maxPedY,pedR.B[2].y);maxPedV=Math.max(maxPedV,pedR.B[1].vz);
       if(pedR.alpha<1&&pedR.alpha>0)pedFaded=true;
     }
   }
-  assert(maxPedY>1.5&&pedR.p.y<.5&&pedR.p.toArray().every(Number.isFinite),'pedestrian ragdoll arc & landing');
+  assert(maxPedV>6&&maxPedV<26&&maxPedY<5,'pedestrian is carried by the bonnet '+maxPedV+' '+maxPedY);
+  assert(pedR.p.y<.6&&pedR.p.toArray().every(Number.isFinite),'pedestrian landing '+pedR.p.y);
   assert(pedFaded&&!RAGDOLL.list.includes(pedR)&&RAGDOLL.props.length===0,'pedestrian & umbrella fade out after rest');
+  GND.q=prevQ;
   RAGDOLL.clear();TRF.a=prevTrf;TRF.on=prevOn;
   console.log('OK scooter crash & shared pedestrian ragdoll physics');
 }

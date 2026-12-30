@@ -812,9 +812,9 @@ function fleetLamp(g,d){
   }
   return {h:center(4),t:center(5)};
 }
-// 從含騎士的機車網格中依連通元件分離出純空車幾何（保留前後輪、龍頭轉向與燈具）。
-function stripBikeRider(geo,d,player){
-  const p=geo.attributes.position,nm=geo.attributes.normal,am=geo.attributes.aM;
+// 依連通元件找出機車網格裡的騎士，回傳 頂點編號→是否為騎士。
+function bikeRiderMask(geo,d,player){
+  const p=geo.attributes.position,am=geo.attributes.aM;
   const aw=player?geo.attributes.aW:null,ah=player?null:geo.attributes.aH;
   const idx=geo.index.array,nv=p.count,par=new Int32Array(nv);
   for(let i=0;i<nv;i++)par[i]=i;
@@ -850,11 +850,18 @@ function stripBikeRider(geo,d,player){
     );
     if(isSleeve||isGlove||isBody)rider.add(r);
   }
+  return i=>rider.has(find(i));
+}
+// 分離出純空車幾何（保留前後輪、龍頭轉向與燈具）；騎士部分由 crash.js 綁骨架使用。
+function stripBikeRider(geo,d,player){
+  const p=geo.attributes.position,nm=geo.attributes.normal,am=geo.attributes.aM;
+  const aw=player?geo.attributes.aW:null,ah=player?null:geo.attributes.aH;
+  const idx=geo.index.array,nv=p.count,isRider=bikeRiderMask(geo,d,player);
   const map=new Int32Array(nv).fill(-1),kept=[];
   let cnt=0;
   for(let i=0;i<idx.length;i+=3){
     const a=idx[i],b=idx[i+1],c=idx[i+2];
-    if(rider.has(find(a)))continue;
+    if(isRider(a))continue;
     for(const v of [a,b,c])if(map[v]<0)map[v]=cnt++;
     kept.push(map[a],map[b],map[c]);
   }
