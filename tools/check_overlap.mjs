@@ -2,7 +2,7 @@
 // 取得實際三角形與擺放座標後逐對比對。 用法：node tools/check_overlap.mjs [--fix] [--json out.json]
 import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import zlib from 'node:zlib';import {fileURLToPath} from 'node:url';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),JI=process.argv.indexOf('--json'),PI_=process.argv.indexOf('--part'),PART=PI_>0?process.argv[PI_+1]:'';
-// 預設三部分（road 車道、solid 固體互比、tri 三角形）同一行程做完，只建模一次；--part 可只跑其中一項
+// 預設四部分（road 車道、solid 固體互比、tri 三角形、paint 路面標線；--part paint 只建到道路，最快）同一行程做完，只建模一次；--part 可只跑其中一項
 let FAIL=false;{const e=console.error;console.error=(...a)=>{FAIL=true;e(...a)}}
 const FILES=['vendor','core','gfx','tex','woods','roadside','world','road','mroad','landmarks','lm_kit','lm_cks','lm_sites','lm_temples','lm_station','lm_axis','lm_ximen','lm_corner','lm_dealers','lm_lot','lm_retail','lm_miramar','lm_expo','lm_xinsheng','lm_xinyi','lm_songyan','airport','props','signs_data','hwy_data','guide','hwy','city','people'];
 function png(buf){let p=8,W,H,ct,d=[];while(p<buf.length){const n=buf.readUInt32BE(p),t=buf.toString('latin1',p+4,p+8),b=buf.subarray(p+8,p+8+n);if(t==='IHDR'){W=b.readUInt32BE(0);H=b.readUInt32BE(4);ct=b[9];if(b[8]!==8||b[12])throw Error('png')}else if(t==='IDAT')d.push(b);p+=12+n}
@@ -18,7 +18,7 @@ const ctx={console,setTimeout,clearTimeout,performance,TextDecoder,TextEncoder,B
 {const b=process.argv.indexOf('--box'),bs=process.argv.indexOf('--boxes');
   if(bs>0){ctx.MAPBOXES=process.argv[bs+1].split(';').map(s=>s.split(',').map(Number));ctx.MAPBOX=[Math.min(...ctx.MAPBOXES.map(q=>q[0])),Math.min(...ctx.MAPBOXES.map(q=>q[1])),Math.max(...ctx.MAPBOXES.map(q=>q[2])),Math.max(...ctx.MAPBOXES.map(q=>q[3]))];ctx.MAPHARD=!process.argv.includes('--soft')}
   else if(b>0){ctx.MAPBOX=process.argv[b+1].split(',').map(Number);ctx.MAPBOXES=[ctx.MAPBOX];ctx.MAPHARD=!process.argv.includes('--soft')}}
-ctx.PPLON=process.argv.includes('--people');/* 遊戲已無行人，預設不檢查 */ctx.window=ctx.self=ctx.globalThis=ctx;vm.createContext(ctx);
+ctx.PAINTONLY=PART==='paint';ctx.PPLON=process.argv.includes('--people');/* 遊戲已無行人，預設不檢查 */ctx.window=ctx.self=ctx.globalThis=ctx;vm.createContext(ctx);
 const src=FILES.map(f=>fs.readFileSync(`${ROOT}/src/${f}.js`,'utf8')).join('\n;\n');
 const RUN=`
 ;const __TAG=[];let __cur='';{const a=GL.scene=new T.Scene(),o=a.add.bind(a);a.add=(...m)=>{for(const x of m){x.userData.tag=__cur;__TAG.push(x)}return o(...m)}}
@@ -26,10 +26,12 @@ Object.assign(GL,{r:__any,aniso:1,W:1600,H:900,cam:new T.PerspectiveCamera(60,1.
 Object.setPrototypeOf(TX,new Proxy({},{get:(t,k)=>typeof k!=='string'?undefined:/^(signHA|signVA|postA)$/.test(k)?Array.from({length:256},()=>new T.Color(1,1,1)):new T.Texture()}));
 __out=(async()=>{const R=async(n,f)=>{__cur=n;const t=performance.now();try{await f();(globalThis.__tm??={})[n]=performance.now()-t|0}catch(e){console.error('建構失敗 '+n+': '+(e.stack||e).split('\\n').slice(0,4).join(' | '));throw e}};
  LMK.lb=[];{const d=LB.prototype.done;LB.prototype.done=function(v){const m=d.call(this,v);LMK.lb.push({m,fn:LMK.fn_});return m}}
- let cv;await R('map',async()=>{cv=await loadMap(()=>{})});await R('ribbons',()=>buildRibbons());await R('terrain',()=>buildTerrain(cv));await R('landmarks',()=>buildLandmarks(0));await R('roads',()=>buildRoads());await R('city',()=>buildCity());await R('water',()=>buildWater());await R('bridges',()=>buildBridges());await R('mountain',()=>buildMountain());
+ const PAINT=[];if(typeof Decals!=='undefined'){const d=Decals.prototype.add;Decals.prototype.add=function(x,y,z,a,l,w,c,k){if(this===WD.dcP)PAINT.push([x,z,a,l,w,c,k||0,y]);return d.apply(this,arguments)}}
+ let cv;await R('map',async()=>{cv=await loadMap(()=>{})});await R('ribbons',()=>buildRibbons());await R('terrain',()=>buildTerrain(cv));await R('landmarks',()=>buildLandmarks(0));await R('roads',()=>buildRoads());if(!globalThis.PAINTONLY){await R('city',()=>buildCity());await R('water',()=>buildWater());await R('bridges',()=>buildBridges());await R('mountain',()=>buildMountain())}
+ if(globalThis.PAINTONLY)return{PAINT,M,WD,GND,NAV,LMK,INST,RW,RM,T,TAG:__TAG};
  await R('hills',()=>buildLandmarks(1));await R('props',()=>buildProps());await R('furniture',()=>buildStreetFurniture());await R('front',()=>buildFront());await R('trees',()=>buildTrees());
  const ppl=[];if(globalThis.PPLON)await R('people',()=>{PPL.stops();PPL.grid();for(const g of PPL.eg)for(const sd of[1,-1])ppl.push(PPL.side(g.e,sd))});
- return{PPL,ppl,M,WD,GND,NAV,LMK,INST,RW,RM,T,TAG:__TAG,MTN,Q,mtOcc}})();`;
+ return{PAINT,PPL,ppl,M,WD,GND,NAV,LMK,INST,RW,RM,T,TAG:__TAG,MTN,Q,mtOcc}})();`;
 {const ord=t=>[...t.matchAll(/\b(buildRibbons|buildTerrain|buildLandmarks|buildRoads|buildCity|buildWater|buildBridges|buildMountain|buildProps|buildStreetFurniture|buildFront|buildTrees)\((\w*)\)/g)].map(m=>m[1]+(m[1]==='buildLandmarks'?m[2]:'')).join(' ');const a=ord(fs.readFileSync(path.join(ROOT,'src/main.js'),'utf8').split('\n').filter(l=>/await pg\(/.test(l)).join('\n')),b=ord(RUN);if(a!==b){console.error('建模順序與 main.js 不一致\n main:    '+a+'\n checker: '+b);process.exit(2)}}
 const t0=performance.now();vm.runInContext(src+RUN,ctx,{filename:'game.js'});const G=await ctx.__out;const {M,WD,GND,NAV,LMK,INST,RM,T}=G;console.log(JSON.stringify(ctx.__tm));console.log(`建模完成 ${(performance.now()-t0|0)} ms，網格 ${G.TAG.length}、實例群 ${INST.length}`);
 // --digest 檔：只建模，把全部網格頂點、實例、建物、裁切統計做成指紋後結束。改效能時用來證明場景逐位元不變（比對兩個檔案）
@@ -51,6 +53,20 @@ function pen(A,B){let m=1e9;for(const[P,Q]of[[A,B],[B,A]])for(let i=0;i<P.length
 const inP=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 const convex=P=>{if(P.length===3)return[P];let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],c=P[(i+2)%P.length],k=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(Math.abs(k)<1e-6)continue;if(s&&Math.sign(k)!==s)return T.ShapeUtils.triangulateShape(P.map(p=>new T.Vector2(...p)),[]).map(t=>t.map(i=>P[i]));s=Math.sign(k)}return[P]};
 const OUT=new Map,seen=new Set;const rep=(k,a,b,d,x,z,y,kill)=>{const id=k+'|'+a+'|'+b;if(seen.has(id))return;seen.add(id);let l=OUT.get(k);if(!l)OUT.set(k,l=[]);l.push({a,b,d:+d.toFixed(2),x:+x.toFixed(1),z:+z.toFixed(1),y:+(y||0).toFixed(1),kill})};
+const TESTS={road:[],solid:[],tri:[],paint:[]};
+// ───── 路面標線（平面貼花，立體比對看不到）：兩條穿越道互相橫切＝有一條畫錯地方；畫進島與人行道的標線會被蓋住，只列數量
+if(!PART||PART==='paint'){const {PAINT}=G,isBar=q=>q[5]===-1&&q[6]===0&&q[3]>1.5&&q[3]<4&&q[4]>.3&&q[4]<.5&&Math.abs(q[7])<.1,quad=q=>{const c=Math.cos(q[2]),s=Math.sin(q[2]),h=q[3]/2,w=q[4]/2;return[[-h,-w],[h,-w],[h,w],[-h,w]].map(([u,v])=>[q[0]+u*c-v*s,q[1]+u*s+v*c])};
+  const B=PAINT.filter(q=>Math.abs(q[7])<.1);{const e=B.find(isBar);if(e){TESTS.paint.push('TEST-斜向枕木紋');const t=[...e];t[2]+=1;t.id='TEST-斜向枕木紋';B.push(t)}}
+  const H=new Hash(8),L=B.filter(isBar).map((q,i)=>({i,id:q.id||'枕木紋'+q[0].toFixed(1)+','+q[1].toFixed(1),a:q[2],P:quad(q)}));for(const o of L){o.bb=bbox(o.P);H.add(o.bb,o)}
+  // 只看成排的枕木紋：旁邊有同方向、並排的另一根（V 形槽化線是前後錯開的，不算）
+  const mid=o=>[(o.P[0][0]+o.P[2][0])/2,(o.P[0][1]+o.P[2][1])/2];for(const o of L){const[x,z]=mid(o),c=Math.cos(o.a),s=Math.sin(o.a);o.row=!!o.id&&String(o.id).startsWith('TEST')||H.q([o.bb[0]-1,o.bb[1]-1,o.bb[2]+1,o.bb[3]+1]).some(p=>{if(p===o||Math.abs(Math.sin(o.a-p.a))>.03)return false;const[X,Z]=mid(p),u=(X-x)*c+(Z-z)*s,v=-(X-x)*s+(Z-z)*c;return Math.abs(u)<.12&&Math.abs(v)>.6&&Math.abs(v)<1.1})}
+  // 斜交路口的兩條穿越道會在轉角相接，只有末端幾根重疊（目前最多 14 筆）；整條橫切過去才算錯（市府前那次 45 筆）。CX：每 40 m 一群的重疊筆數
+  const CX=[];for(const o of L)for(const p of H.q(o.bb))if(p.i>o.i&&o.row&&p.row&&Math.abs(Math.sin(o.a-p.a))>.17&&pen(o.P,p.P)>.1){if(p.id==='TEST-斜向枕木紋'||o.id==='TEST-斜向枕木紋'){rep('穿越道互相交疊',o.id,p.id,pen(o.P,p.P),o.bb[0],o.bb[1],0);continue}let g=CX.find(g=>Math.hypot(g.x-o.bb[0],g.z-o.bb[1])<40);if(!g)CX.push(g={x:o.bb[0],z:o.bb[1],n:0});g.n++}
+  for(const g of CX)if(g.n>16)rep('穿越道互相交疊','路口'+g.x.toFixed(0)+','+g.z.toFixed(0),g.n+'筆',g.n,g.x,g.z,0);console.log('穿越道在轉角相接（參考）',CX.filter(g=>g.n<=16).sort((a,b)=>b.n-a.n).map(g=>g.n+'@'+g.x.toFixed(0)+','+g.z.toFixed(0)).join(' '));let nB=0,nW=0;
+  for(const q of B){if(q.id||q[5]!==-1||q[6]!==0||q[3]<1)continue;const c=Math.cos(q[2]),s=Math.sin(q[2]),n=Math.max(2,Math.ceil(q[3]/.5));let k=0;for(let i=0;i<=n;i++){const u=(i/n-.5)*(q[3]-.3);if(GND.walk(q[0]+u*c,q[1]+u*s)>.05)k++}const d=q[3]*k/(n+1);if(d>.8)isBar(q)?nB++:nW++}
+  console.log('路面標線',B.length,'筆，枕木紋',L.length,'；被島或人行道蓋住的（參考）枕木紋',nB,'白線',nW);
+  if(PART==='paint'){if(!TESTS.paint.length&&!ctx.MAPBOX||TESTS.paint.length&&![...OUT.values()].flat().some(q=>String(q.a).startsWith('TEST')||String(q.b).startsWith('TEST')))console.error('標線檢查自測失敗');let n=0;const O={};for(const[k,l]of OUT){O[k]=l.filter(q=>!/^TEST/.test(q.a)&&!/^TEST/.test(q.b)).sort((a,b)=>b.d-a.d);n+=O[k].length;console.log(String(O[k].length).padStart(6),k,'｜',O[k].slice(0,8).map(q=>`${q.a} 深${q.d} @${q.x},${q.z}`).join('；'))}
+    if(JI>0)fs.writeFileSync(process.argv[JI+1],JSON.stringify(O));console.log(`標線問題 ${n} 處，${(performance.now()-t0)/1000|0} 秒${FAIL?'；檢查未完整執行':''}`);process.exit(FAIL?2:n?1:0)}}
 // ───── 固體：建物、地標牆體、實例切片
 const S=[],SH=new Hash(12);const BXS=ctx.MAPBOXES&&ctx.MAPBOXES.map(b=>[b[0]-40,b[1]-40,b[2]+40,b[3]+40]);const BX=ctx.MAPBOX&&[ctx.MAPBOX[0]-40,ctx.MAPBOX[1]-40,ctx.MAPBOX[2]+40,ctx.MAPBOX[3]+40];const inBX=bb=>!BXS||BXS.some(b=>!(bb[2]<b[0]||bb[0]>b[2]||bb[3]<b[1]||bb[1]>b[3]));const addS=o=>{o.bb=bbox(o.P);if(BX&&!String(o.id).startsWith('TEST')&&!inBX(o.bb))return;o.i=S.length;S.push(o);SH.add(o.bb,o)};
 WD.blds.forEach((b,i)=>{b.i_=i;for(const P of convex(b.P))addS({P,y0:b.by+b.y0,y1:b.by+b.h,c:'建物',id:i,o:b})});
@@ -74,7 +90,7 @@ for(let i=0;i<(M.park||[]).length;i+=5){if(!M.park[i+4]||M.park[i+3]===4)continu
 // 行人：走道（左右兩列＋肩寬）與站立者
 let nLoop=0,nPed=0;const {PPL,ppl}=G;if(ctx.PPLON){const cir=(x,z,r)=>Array.from({length:8},(_,i)=>[x+Math.cos(i*.785)*r,z+Math.sin(i*.785)*r]);const st=(q,id)=>{nPed++;addS({P:cir(q.x,q.z,.28),y0:q.y+.1,y1:q.y+1.85,c:'行人',id})};PPL.st.forEach((q,i)=>st(q,'候車'+i));ppl.forEach((s,i)=>{s.st.forEach((q,k)=>st(q,'路人'+i+'-'+k));s.loops.forEach((l,k)=>{nLoop++;nPed+=l.P.length;const id='走道'+i+'-'+k,W=PPL.LANE+.30,y0=Math.min(...l.p.map(q=>q[1]))+.1;for(let j=0;j<l.p.length;j++){const a=l.p[j],b=l.p[j+1];if(!j||!b)addS({P:cir(a[0],a[2],W),y0,y1:y0+1.75,c:'行人走道',id});if(!b)break;const d=Math.hypot(b[0]-a[0],b[2]-a[2])||1,nx=-(b[2]-a[2])/d*W,nz=(b[0]-a[0])/d*W;addS({P:[[a[0]+nx,a[2]+nz],[b[0]+nx,b[2]+nz],[b[0]-nx,b[2]-nz],[a[0]-nx,a[2]-nz]],y0,y1:y0+1.75,c:'行人走道',id})}})})}
 // ───── 自我測試：植入已知重疊，抓不到就代表檢查器失效
-const TESTS={road:[],solid:[],tri:[]};try{const sq=(x,z,h)=>[[x-h,z-h],[x+h,z-h],[x+h,z+h],[x-h,z+h]],ctr=o=>[(o.bb[0]+o.bb[2])/2,(o.bb[1]+o.bb[3])/2],pick=c=>S.find(o=>o.c===c),put=(part,id,c,x,z,h,y0,y1)=>{if(BX&&!inBX([x-h,z-h,x+h,z+h]))return;TESTS[part].push(id);addS({P:sq(x,z,h),y0,y1,c,id})};
+try{const sq=(x,z,h)=>[[x-h,z-h],[x+h,z-h],[x+h,z+h],[x-h,z+h]],ctr=o=>[(o.bb[0]+o.bb[2])/2,(o.bb[1]+o.bb[3])/2],pick=c=>S.find(o=>o.c===c),put=(part,id,c,x,z,h,y0,y1)=>{if(BX&&!inBX([x-h,z-h,x+h,z+h]))return;TESTS[part].push(id);addS({P:sq(x,z,h),y0,y1,c,id})};
  const e=NAV.E.find(e=>e.t==='E'&&e.L>60)||NAV.E.find(e=>'CDBA'.includes(e.t)&&e.L>60&&Math.abs(e.p?.[0]?.[1]??0)<1),q=NAV.at(e,e.L/2,{});put('road','TEST-機車在車道','機車',q.x,q.z,.4,q.y+.05,q.y+1.1);const h=WD.rib.find(r=>r.t==='J'),hp=h.p[h.p.length>>1];put('road','TEST-柱在高架','路燈單臂',hp[0]+3,hp[2],.3,hp[1],hp[1]+4);{const S=Object.entries(WD.goreS||{}).find(([k])=>k.endsWith(',0'))?.[1],q=S?.[S.length>>1];if(q){const k=1.4/q[3];put('road','TEST-水桶壓出槽化線','防撞水桶',q[1][0]-(q[2][0]-q[1][0])*k,q[1][2]-(q[2][2]-q[1][2])*k,.3,q[1][1]+.02,q[1][1]+.9)}}
  for(const[c,nc,hh]of[['樟樹冠','路燈單臂',.12],['欒樹冠','直招',.1],['水塔','天線',.5],['直招','橫招',.4],['路燈雙臂','變電箱',.4],['候車亭','機車',.5],['機車','郵筒',.4]]){const o=pick(c);if(o){const[x,z]=ctr(o);put('solid','TEST-'+nc+'在'+c,nc,x,z,hh,o.y0+.1,o.y1)}}
  {const o=pick('行人走道');if(o){const[x,z]=ctr(o);put('solid','TEST-花台在走道','花台',x,z,.3,o.y0,o.y0+.6)}}

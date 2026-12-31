@@ -131,6 +131,17 @@ const laneK=e=>{const t=e.t,m=e.m,n=RLN(e);if(e.dm&&e.dm.bus)return[0,1,e.dm.c-.
 // ── 貼花：標字、箭頭、孔蓋
 const DGL={慢:0,停:1,公:2,車:3,專:4,用:5,禁:6,行:7,機:8,左:9,彎:10,待:11,轉:12,區:13,讓:14,優:15,先:16,右:17,直:18,高:19,架:20,往:21,大:23,台:24,北:25,宜:26,路:27,學:29,校:30,臨:31,moto:48,bike:49,ped:50,yield:52,dia:47,up:42,left:43,right:44,upleft:45,upright:46};for(let i=0;i<10;i++)DGL[i]=32+i;
 const DSZ=[1.3,1.3,1.3,1.3,1.3,1.3,.8,.8,1.6,1.6,1,3,2,.6,.6,1.4];
+// 對角線行人穿越道：實地是兩條交叉的走道，只畫白色邊線（2026-12-31 衛星圖逐口核對）。
+// 市府路×松高路實地也有，但遊戲裡和基隆路併成同一個五岔路口，沒有完整的四個轉角，所以不畫
+const XDIAG=[['市府路','松壽路'],['松智路','松壽路'],['松智路','松高路'],['松仁路','松壽路']];
+function diagCross(DP){for(const[ra,rb]of XDIAG){const n=PLACE.jn(ra,rb);if(!n)continue;
+  // 四個轉角＝相鄰兩條枕木紋內側邊的交點；只有一條時取它的端點
+  const C=[[],[],[],[]];let f=null;for(const[x,z,a,w]of M.cw){const X=x/10,Z=z/10,dx=n.x-X,dz=n.z-Z;if(Math.hypot(dx,dz)>34)continue;const tx=Math.cos(a),tz=Math.sin(a),sg=dx*tx+dz*tz>0?1:-1;f??=[tx,tz];for(const sd of[-1,1]){const px=X-tz*sd*w/20+tx*sg*1.9,pz=Z+tx*sd*w/20+tz*sg*1.9,u=(px-n.x)*f[0]+(pz-n.z)*f[1],v=-(px-n.x)*f[1]+(pz-n.z)*f[0];C[u>0?(v>0?0:3):v>0?1:2].push([px,pz,-tz,tx])}}
+  const K=C.map(l=>{for(let i=1;i<l.length;i++){const p=l[0],q=l[i],d=p[2]*q[3]-p[3]*q[2];if(Math.abs(d)<.5)continue;const t=((q[0]-p[0])*q[3]-(q[1]-p[1])*q[2])/d;return[p[0]+p[2]*t,p[1]+p[3]*t]}return l[0]});
+  if(K.some(p=>!p)){PLACE.miss('對角線穿越道轉角 '+ra+'×'+rb);continue}
+  const D=[[K[0],K[2]],[K[1],K[3]]].map(([p,q])=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]);return{p,l,x:(q[0]-p[0])/l,z:(q[1]-p[1])/l}}),[A,B]=D,dt=A.x*B.z-A.z*B.x,t=((B.p[0]-A.p[0])*B.z-(B.p[1]-A.p[1])*B.x)/dt,cx=A.p[0]+A.x*t,cz=A.p[1]+A.z*t,H=1.5;
+  for(const[d,o]of[[A,B],[B,A]]){const k=-d.x*o.z+d.z*o.x,e=(cx-d.p[0])*d.x+(cz-d.p[1])*d.z,c=d.x*o.x+d.z*o.z;for(const s of[-H,H]){const g=[(H-s*c)/k,(-H-s*c)/k].sort((a,b)=>a-b);
+    for(const[r,sg,mx]of[[g[1],1,d.l-e],[g[0],-1,e]]){const P=v=>[cx-d.z*s+d.x*v,cz+d.x*s+d.z*v];let v=r;while(Math.abs(v)<mx+1.2){const q=P(v+sg*.15);if(GND.walk(...q)>.05)break;v+=sg*.1}const L=Math.abs(v-r);if(L<.5)continue;const q=P((r+v)/2);DP.add(q[0],.0125,q[1],Math.atan2(d.z,d.x),L,.20,-1,0,.18)}}}}}
 class Decals{constructor(){this.m=new Map()}
   g(x,z){const k=(x+4096>>8)+','+(z+8192>>8);let g=this.m.get(k);if(!g)this.m.set(k,g=new GB({position:3,normal:3,aU:4,aT:4}));return g}
   // 中心、行進方向角 a（文字頂端朝前）、長（沿行進）、寬；o＝只畫 60 cm 格子的一部分時，該部分中心在格內的 [橫, 縱]
@@ -386,10 +397,9 @@ async function buildRoads(){
     if(R()<.8)for(let s=e.rs0+R()*30;s<e.rs1;s+=18+R()*60)DI.on(e,s,(R()-.5)*1.6*e.w,1,2+R()*1.6,1.4+R()*.8,76,0,.2);
     // 落葉：路樹旁的側溝
     if('ABC'.includes(t))for(let s=e.rs0+R()*12;s<e.rs1;s+=7+R()*(t==='B'?9:22)){const sd=R()<.5?-1:1;DI.on(e,s,sd*(R()<.7?e.w-.25-R()*.3:m>1?m-.1:e.w-.3),R()<.5?1:-1,1.2+R()*.8,1.0+R()*.5,79,0,.2)}}
-  // 枕木紋：寬 .40、淨距 .45（信義計畫區主要路口統一採高辨識度綠底行人穿越道）
-  for(const[x,z,a,w]of M.cw){const X=x/10,Z=z/10,A=a+PI/2,W=w/10,cs=Math.cos(A),sn=Math.sin(A),inXY=X>730&&X<1300&&Z>160&&Z<620,g=inXY||hash2(x,z)<.10,wr=inXY?.10:.15+.6*hash2(z,x),n=Math.floor((W-1.5)/.85);if(g)DP.add(X,.0105,Z,a,3.2,W-1.3,-1,3,wr*.8);for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.85;DP.add(X+cs*o,.012,Z+sn*o,a,3.2,.40,-1,0,wr)}}
-  // 信義商圈指標性對角線行人穿越道（松智路 × 松壽路，101／南山／A11／威秀四岔路口）
-  {let X=944.5,Z=455.5,d=60;for(const q of NAV.N){const x=q.x??q[0],z=q.z??q[1],k=Math.hypot(x-944.5,z-455.5);if(k<d&&NAV.adj[NAV.N.indexOf(q)].length>3){d=k;X=x;Z=z}}const L=25,n=Math.floor(L/.85),G=Math.atan2(10.9,7.3);for(const ang of[G-PI/2,-G-PI/2]){const A=ang+PI/2,cs=Math.cos(A),sn=Math.sin(A);DP.add(X,.0108,Z,ang,2.6,L,-1,3,.08);for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.85;DP.add(X+cs*o,.0125,Z+sn*o,ang,2.6,.38,-1,0,.10)}}}
+  // 枕木紋：寬 .40、淨距 .45（信義計畫區 9 處路口衛星圖核對過，全是白色、沒有綠底）
+  for(const[x,z,a,w]of M.cw){const X=x/10,Z=z/10,A=a+PI/2,W=w/10,cs=Math.cos(A),sn=Math.sin(A),inXY=PLACE.zn(X,Z)===1,g=!inXY&&hash2(x,z)<.10,wr=inXY?.10:.15+.6*hash2(z,x),n=Math.floor((W-1.5)/.85);if(g)DP.add(X,.0105,Z,a,3.2,W-1.3,-1,3,wr*.8);for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.85;DP.add(X+cs*o,.012,Z+sn*o,a,3.2,.40,-1,0,wr)}}
+  diagCross(DP);
   // 路口導引線、巷口網狀線
   for(let v=0;v<NAV.N.length;v++){const A=NAV.adj[v];if(A.length<3)continue;const big=A.filter(q=>q.e.lk&&'ABD'.includes(q.e.t));
     for(let i=0;i<big.length;i++)for(let j=i+1;j<big.length;j++){const a=big[i].e,b=big[j].e;if(a.t!==b.t||!a.st)continue;const pe=(e)=>{const at=e.a===v;const tr=at?e.ta:e.tb;return{tr,q:eAt(e,at?tr+.8:e.L-tr-.8),d:at?1:-1}};const p=pe(a),q=pe(b);if(p.tr<5||q.tr<5)continue;const ta=[p.q[4]*p.d,-p.q[3]*p.d],tb=[q.q[4]*q.d,-q.q[3]*q.d];if(ta[0]*tb[0]+ta[1]*tb[1]>-.93)continue;const[m,n,lw]=a.lk;

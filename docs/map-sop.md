@@ -147,6 +147,7 @@ PLAN=1 .venv/bin/python tools/landmarks_plan.py out.png -3300 -700 -300 1900    
 - **出入口審查**：重建後跑 `tools/port_audit.py`，列出每個落地口接的街道、空隙，以及最近的 OSM 出入口。只有核定封閉的端點可以是「✗無」；「無名連絡道」是有接上的。
 - **改線靠近地標前先量外框**：`LMDUMP=檔案.json node tools/check_overlap.mjs --lmfix` 會輸出每個地標模型的佔地點，先算好淨距再重建。
 - 每次都要查「斷頭」：只有地圖邊緣或施工封閉處可以有，其餘都是沒接上。
+- **共用程式不可寫死路口座標或分區範圍**，一律用 `PLACE`（路名、分區標記），換地圖後跑 `node tools/check_anchors.mjs` 和 `node tools/check_overlap.mjs --part paint`；規則與案例見 [map-anchors.md](map-anchors.md)。
 - 地標程式裡寫死的座標很容易漏換。漏掉時會出現橫越數百公尺的梁或三角形，重疊檢查會報「地標模型×車道」；先找寫死的數字，不要去移動道路。
 - 分隔島之間不到 1.5 m 的縫，會讓橋墩帽梁誤判成可以跨越。淨空取樣間距要小於 0.5 m。
 
@@ -379,7 +380,7 @@ bash tools/l4_run.sh data/work/map_l3_t.json data/work/hf_l3_t.bin
 bash tools/promote.sh                    # 先備份再同步；程式三方合併，有衝突就整批不動
 ```
 
-同步後在正式目錄重新打包，並開打包版確認。別人在正式版改的程式會保留，不要整個目錄蓋過去。
+同步後先在正式目錄跑 `node tools/check_anchors.mjs` 和 `node tools/check_overlap.mjs --part paint`，兩項都過才重新打包，並開打包版確認。別人在正式版改的程式會保留，不要整個目錄蓋過去。
 
 ### 水岸要跟著路走
 
