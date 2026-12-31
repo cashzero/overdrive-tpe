@@ -23,6 +23,7 @@ const LIGHT_POST=`
   #ifdef NO_SVF
   svf=mix(svf,1.,.35);
   #endif
+  if(min(wuv.x,wuv.y)<.002||max(wuv.x,wuv.y)>.998)svf=1.;/* 範圍外沒有資料，不可沿用邊緣值 */
   svf=mix(1.,svf,uAmb);
   reflectedLight.indirectDiffuse*=mix(svf*.70+.30,svf*.88+.12,uNight)*mix(vec3(1.74,1.40,.98),vec3(1.24,1.03,.80),uNight);reflectedLight.indirectDiffuse+=material.diffuseColor*uSunC*max(uSun.y,0.)*(1.-svf)*.052*vec3(1.,.92,.80);reflectedLight.indirectSpecular*=mix(svf,1.,.25);
   // 路燈/霓虹光場
@@ -81,7 +82,7 @@ function initGfx(){
   const cv=$('#gl');const r=GL.r=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',reversedDepthBuffer:true,stencil:false});
   r.outputColorSpace=T.LinearSRGBColorSpace;r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.info.autoReset=false;r.autoClear=false;r.debug.checkShaderErrors=false; /* 啟動完成後一次檢查，避免逐一同步等待 */
   GL.rev=r.capabilities.reversedDepthBuffer===true;GL.aniso=Math.min(8,r.capabilities.getMaxAnisotropy());
-  GL.scene=new T.Scene();GL.cam=new T.PerspectiveCamera(62,1,.25,14000);
+  GL.scene=new T.Scene();GL.cam=new T.PerspectiveCamera(62,1,.25,30000);
   GL.sun=new T.SunLight(0xffffff,4);GL.sun.castShadow=true;GL.sun.shadow.mapSize.set(Q.sh,Q.sh);GL.sun.shadow.camera.far=Q.shFar;GL.sun.shadow.camera.near=.5;GL.sun.shadow.bias=-.0004;GL.sun.shadow.normalBias=.11;GL.sun.shadow.radius=1.6;U.uShR.value.set(Q.shFar*.8,Q.shFar*.98);GL.scene.add(GL.sun);
   // 噪聲貼圖
   {const n=256,d=new Uint8Array(n*n*4),R=RNG(9);const oct=[];for(const f of[4,8,16,32,64]){const g=new Float32Array(f*f*2).map(()=>R());oct.push([f,g])}
