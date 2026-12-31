@@ -10,6 +10,7 @@
 |---|---|
 | 開發中（改完 `src/` 或 `assets/` 重新整理即可） | 在專案根目錄開靜態伺服器，瀏覽 `map_view.html` |
 | 單一檔案，雙擊即開 | `node tools/build_mapview.mjs` → `dist/map-view.html`（約 35 MB，載入約一分鐘） |
+| 分檔版（發佈到 Artifact 用） | `node tools/build_mapview.mjs --web dist/map-web` → `dist/map-web/`；網頁上 `#` 視角不會帶進網址，不能用來分享位置 |
 | 看 `data/work/v2` 副本裡的地圖（尚未同步到正式目錄） | 在專案根目錄執行 `node tools/build_mapview.mjs --root data/work/v2 --out dist/map-view-v2.html` |
 
 網址加 `?q=ultra`／`mid`／`low` 可換畫質（預設 `high`）。
