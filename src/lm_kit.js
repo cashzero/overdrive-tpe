@@ -311,7 +311,7 @@ function ktWalk(b,D,P,o={}){const{w=5,h=3.5,col='#b58a80',sp=6,post='#8c7468'}=o
   for(let k=0;k<N;k++){const p=A(k),q=A(k+1);b.c(col,.5).t(8,.8).quad([0,p[0],p[1]],[l,p[0],p[1]],[l,q[0],q[1]],[0,q[0],q[1]]);b.c('#d8cfc6',.7).t(0).quad([l,p[0]-.1,p[1]],[0,p[0]-.1,p[1]],[0,q[0]-.1,q[1]],[l,q[0]-.1,q[1]])}
   for(const s of[-1,1])b.c('#d5cdc4',.6).t(0).box(l/2,h,s*R,l,.4,.35);for(let j=0;j<=m;j++){const x=lerp(.4,l-.4,j/m);for(const s of[-1,1]){b.c(post,.7).t(2,.8).box(x,0,s*R,.55,h,.55);b.wall([[x-.3,s*R+.3],[x+.3,s*R+.3],[x+.3,s*R-.3],[x-.3,s*R-.3]],0,h)}for(let k=0;k<N;k++){const p=A(k),q=A(k+1);D.c('#d5cdc4',.6).t(0).bar([[x,p[0]+.02,p[1]],[x,q[0]+.02,q[1]]],.3,.14)}}b.pop();D.pop()}return b}
 // 舊函式一次蓋多棟時，跳過座標落在 P（[x,z]，容許 r 公尺）的那幾棟
-function ktSkip(f,P,r=4){const L=LB;LB=class extends L{static get X(){return L.X}static set X(v){L.X=v}constructor(x,z,ry,y){super(x,z,ry,y);this.no_||=P.some(p=>Math.hypot(p[0]-x,p[1]-z)<r)}done(...a){return this.no_?this:super.done(...a)}wall(...a){return this.no_?this:super.wall(...a)}zone(...a){return this.no_?this:super.zone(...a)}};try{f()}finally{LB=L}}
+function ktSkip(f,P,r=4){const L=LB;LB=class extends L{static get X(){return L.X}static set X(v){L.X=v}constructor(x,z,ry,y){super(x,z,ry,y);this.no_||=P.some(p=>Math.hypot(p[0]-x,p[1]-z)<r)}done(...a){return this.no_?this:super.done(...a)}wall(...a){return this.no_?this:super.wall(...a)}zone(...a){return this.no_?this:super.zone(...a)}text(...a){return this.no_?this:super.text(...a)}};try{f()}finally{LB=L}}
 // 替某條路加中央分隔島：n 路名、w 島寬、z0–z1 為島的世界 z 範圍（只支援近南北向的直線路段）；路網建立前執行
 const KTM=[],ktMedian=(n,w,x0,x1,z0,z1)=>KTM.push({n,w,x0,x1,z0,z1});
 // 拿掉某條路（世界座標範圍內）不存在的分隔島

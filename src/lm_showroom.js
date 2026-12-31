@@ -290,8 +290,6 @@ dealer_bj_ford(S){const C=srOpen(S,{col:'#9a978e',t:[25,.4]}),{b,D}=C,x0=-20.5,x
 
 // Nissan 裕信濱江（街景 2025-04，濱江街 213 號）：銀色鋁板五層、整排推窗，紅色方框入口與紅柱，右側維修入口
 dealer_bj_nissan2(S){srNissan(S,{x0:-19.6,xs:10.6,x1:19.6,z0:-9.4,z1:1.0,nF:4})},
-// Nissan 民族東路：實地查無此展間（街景該處是中古車行），沿用同一套品牌外觀的低樓層版，屬虛構
-dealer_bj_nissan(S){srNissan(S,{x0:-19,xs:19,x1:19,z0:-11.6,z1:-.6,nF:1})},
 
 // 國都 Lexus 濱江服務廠（街景 2025-04，濱江街 235–251 號）：白色格子樓房深窗，深藍黑門楣，左側玻璃捲門、右側車道口
 dealer_bj_lexus(S){const C=srOpen(S,{col:'#a19f98',t:[25,.32]}),{b,D}=C,x0=-17.5,xm=10,x1=17.5,z0=-10.8,z1=-.4,WH='#dde1e3';
