@@ -1,13 +1,13 @@
 # 公園
 
 ## 檔案
-- `src/parks_data.js`：產生檔，不要手改。`PARK_AREAS` 是地圖色塊（76 塊），`PARK_SITES` 是立體公園配置（39 座）。
+- `src/parks_data.js`：產生檔，不要手改。`PARK_SITES` 是立體公園配置（39 座）。地圖上不標示公園（2026-12-31 使用者決定）。
 - `tools/parks_build.py`：由 OSM、衛星圖與 `assets/map.json` 算出上面的資料，約 70 秒。
   `data/work/v2_all/.venv/bin/python tools/parks_build.py data/work/parks_1231`（venv 與資料夾都在主目錄的 `data/work`，不進 git）。
-- `tools/parks_fix.json`：逐座例外（`skip` 不做、`flat` 只上色、`noplay` 沒有遊戲場、`water`／`hall`／`lawn` 以衛星圖像素指定、`fence` 臨路為鐵欄杆、`garden` 大園區）。
+- `tools/parks_fix.json`：逐座例外（`skip` 不做、`flat` 不做立體、`noplay` 沒有遊戲場、`water`／`hall`／`lawn` 以衛星圖像素指定、`fence` 臨路為鐵欄杆、`garden` 大園區）。
 - `src/lm_parks.js`：共用元件與建置。遊具 `pkTower`／`pkSwing`／`pkSpring`、遊戲場 `pkPlay`、座椅 `pkBench`、涼亭 `pkShelter`、公廁 `pkWC`、球場 `pkCourt`、圍牆 `pkFence`、園名石 `pkSign`。
 - `src/lm_garden.js`：植物園、士林官邸、客家文化公園的館舍，依 `bl` 第三欄的樣式名呼叫；溫室 `gdGreen`、斜屋頂平房 `gdLodge`、荷花池 `gdLotus` 可重用。
-- `src/hud.js` 的 `MAPA`：小地圖與全圖的公園、水池、機場範圍、停機坪、滑行道、跑道色塊。
+- `src/hud.js` 的 `MAPA`：小地圖與全圖的機場範圍、停機坪、滑行道、跑道色塊；機場不影響遊戲，配色只要看得出來，不要明顯。
 
 ## 改地圖之後
 道路、人行道或建物位置有變時要重跑 `parks_build.py`，再跑重疊檢查。`rm` 用建物首點座標比對，建物資料變了就會失效。
@@ -17,4 +17,4 @@
 - `parks_build.py` 的輸出會在每座後面列出「推定」項目（OSM 與衛星圖看不出來、依版面補上的廣場、遊戲場、涼亭或步道）。
 - 館舍立面依衛星圖屋頂與既有知識製作，沒有近距離街景可對。
 - 國立歷史博物館在遊戲中會落在南海路車道上，沒有做。
-- 民族公園在花博工地圍籬內，只有地圖色塊。
+- 民族公園在花博工地圍籬內，沒有做。

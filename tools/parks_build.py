@@ -1,4 +1,4 @@
-"""公園資料產生器：OSM 公園邊界與內部設施 → 遊戲座標 → src/parks_data.js（PARK_AREAS 地圖色塊、PARK_SITES 立體公園）
+"""公園資料產生器：OSM 公園邊界與內部設施 → 遊戲座標 → src/parks_data.js（PARK_SITES 立體公園；地圖不標示公園）
 用法（在專案根目錄）：<v2_all 的 .venv/bin/python> tools/parks_build.py 工作夾 [總覽圖.png]
   工作夾需有 inpark.pkl（公園內部的 OSM 步道／球場／水池／設施）與 sat/（衛星圖，選用，用來讀樹冠位置；只供判讀，不進專案）
 做法：phi() 換算 → 用四周同名街道的實際位移校正 → 扣掉車道、人行道、地標與高架 → 剩下的就是公園。逐座的手動指定寫在 FIX。"""
@@ -82,11 +82,7 @@ def flat(F):
     p=np.array(F.buffer(2).exterior.coords);x0,z0,x1,z1=F.bounds;X,Z=np.meshgrid(np.arange(x0,x1,4),np.arange(z0,z1,4));k=contains_xy(F,X.ravel(),Z.ravel());h=np.r_[terr(p[:,0],p[:,1]),terr(X.ravel()[k],Z.ravel()[k])];return float(h.min()),float(h.max())
 r1=lambda L:[round(float(v),1) for p in L for v in p[:2]]
 KIND={'凱歌堂':'chapel','腊葉館':'herb','新蘭亭':'pav','慈雲亭':'pav','八角亭':'oct'}      # 指定樣式的館舍（src/lm_garden.js）
-areas=[];sites=[];seen=[]
-def area(g):
-    g=g.buffer(-1).buffer(1)
-    for q in getattr(g,'geoms',[g]):
-        if q.geom_type=='Polygon' and q.area>150: q=q.simplify(.8);areas.append({'r':[r1(q.exterior.coords[:-1])]+[r1(h.coords[:-1]) for h in q.interiors if Polygon(h).area>60]})
+sites=[];seen=[]
 for a in A:
     t=a[1];n=t.get('name','')
     if t.get('leisure')!='park' or not n or SKIP.search(n) or not rings(a[2]): continue
@@ -103,7 +99,7 @@ for a in A:
     h0,h1=flat(F);nb=sum(B[i].intersects(F) for i in BT.query(F));wild=bool(WILD.search(n)) or P.area>60000 or h1-h0>1.2
     gd=fx.get('garden')
     if gd:      # 兩座大園區：地圖塗整塊，立體只做平緩的部分
-        seen.append(F);area(F)
+        seen.append(F)
         if 'maxh' in fx:
             x0,z0,x1,z1=F.bounds;X,Z=np.meshgrid(np.arange(x0,x1,2.),np.arange(z0,z1,2.));from scipy import ndimage as ni
             H=ni.map_coordinates(HF,[(Z-M['b'][1])/G_,(X-M['b'][0])/G_],order=1);F=big(F.intersection(unary_union([box(a_-1.01,b_-1.01,a_+1.01,b_+1.01) for a_,b_ in zip(X[H<fx['maxh']],Z[H<fx['maxh']])])).buffer(-4).buffer(4)).simplify(.6)
@@ -111,10 +107,10 @@ for a in A:
                 k_,q=fx['add'];la,lo,m=SAT[k_];o=I.real(la,lo);v=Polygon(f([(o[0]+(x-600)*m/1200,o[1]+(y-600)*m/1200) for x,y in q])+dv);v=affinity.scale(v,1.9,1.9).buffer(4);F=big(F.union(v).union(LineString([v.centroid,F.intersection(v.buffer(30)).representative_point()]).buffer(5))).simplify(.6)
             h0,h1=flat(F)
         wild=False;print('園區',n,'立體範圍',round(F.area),'地形',round(h0,1),round(h1,1))
-    if fx.get('flat'): seen.append(F);area(F);print('只上色',n,fx.get('note'));continue
+    if fx.get('flat'): seen.append(F);print('不做立體',n,fx.get('note'));continue
     if wild or F.area<700:
         if nb: F=F.difference(unary_union([B[i].buffer(5) for i in BT.query(F)]).buffer(0)).buffer(-5).buffer(5)      # 有建物佔住的部分不上色
-        if not F.is_empty and F.area>300: seen.append(F);area(F);print('只上色',n,round(F.area),'地形',round(h0,1),round(h1,1))
+        if not F.is_empty and F.area>300: seen.append(F);print('不做立體',n,round(F.area),'地形',round(h0,1),round(h1,1))
         continue
     rm=[];cut=[]
     for i in BT.query(F):
@@ -127,7 +123,7 @@ for a in A:
         if F.is_empty: continue
         F=big(F).simplify(.4)
         if F.area<600: continue
-    if not gd: seen.append(F);area(F)
+    if not gd: seen.append(F)
     g=lambda X,f=f,dv=dv:f(X)+dv;s=dict(n=n,p=r1(F.exterior.coords[:-1]),rm=[int(v) for i in rm if B[i].intersects(F) for v in M['bld'][i][6][:2]])
     # 衛星圖像素（1200 px 方圖）→ 實地公尺，給 parks_fix.json 用
     def px(k,q): la,lo,m=SAT[k];o=I.real(la,lo);return [(o[0]+(x-600)*m/1200,o[1]+(y-600)*m/1200) for x,y in q]
@@ -357,20 +353,8 @@ for s in sites:
     if s['_gd']: o.update(gd=1,fl=fl,pm=r1(pm),lo=s['_fx'].get('lotus',0))
     out.append(o);ge=np.mean(gk) if len(gk) else 0
     print(f"{s['n'][:12]:<12} {F.area:6.0f} m² 建物{s['_b']:<2} 地形{s['_h'][0]:.1f}~{s['_h'][1]:.1f} 移{np.round(s['_dv']).astype(int).tolist()} 步道{len(acc)} 廣場{len(pl)} 遊戲場{len(pg)} 球場{len(s['pit'])} 水{len(s['wa'])} 亭{sum(v[0]=='s' for v in ob)} 館{len(s['bl'])} 廁{sum(v[0]=='w' for v in ob)} 口{len(gate)} 燈{len(lam)} 椅{len(ben)} 樹{len(tr)} 圖{key} 推定{guess} 臨{s['_ns'][:4]}")
-# ── 既有的大公園：只補地圖色塊
-def lot(x,z,deg,p):
-    c,s_=math.cos(math.radians(deg)),math.sin(math.radians(deg));return Polygon([(x+c*u+s_*v,z-s_*u+c*v) for u,v in p]).buffer(0)
-for f in('lm_expo','lm_xinsheng'):
-    for m in re.finditer(r'const (\w+)=new KLot\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(\[\[.*?\]\])',open(f'{ROOT}/src/{f}.js',encoding='utf8').read()):
-        if m[1]!='LTF': area(lot(float(m[2]),float(m[3]),float(m[4]),json.loads(m[5])))
-for k in('p228','daan','cks','sys'): area(SI[k])
-WU=unary_union(WAT).buffer(0)
-for a in A:
-    n=a[1].get('name','')
-    if a[1].get('leisure')=='park' and n in('大湖公園','碧湖公園') and rings(a[2]):
-        k='dahu' if n[0]=='大' else 'bihu';q=Polygon(phi(np.array([I.real(y,x) for x,y in max(rings(a[2]),key=len)]))).buffer(0);q=affinity.translate(q,*shift(Polygon([I.real(y,x) for x,y in max(rings(a[2]),key=len)]).buffer(0))[0]);nr=[RW[i] for i in RT.query(q)]+[B[i].buffer(3) for i in BT.query(q)];area(q.union(SI[k]).difference(unary_union([WU]+nr)).buffer(-2).buffer(2))
 J=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))
 with open(ROOT+'/src/parks_data.js','w',encoding='utf8') as h:
-    h.write('// 由 tools/parks_build.py 產生，不要手改；逐座調整寫在 tools/parks_fix.json。座標為遊戲公尺（tr 為 ×10）\n// PARK_AREAS：地圖上的公園色塊（r＝外環與內環）。PARK_SITES：立體公園配置，n 名稱 p 邊界 pa 步道[寬,折線] pl 廣場 pg 遊戲場[x,z,半徑] pit 球場[x,z,角,長,寬,種類] wa 水池 ob 小建物[s 涼亭｜w 公廁,x,z,角] bl 館舍[樓層,平面] rm 要移走的一般建物（首點）h 地形高差 st 樣式（1 中式庭園）la 燈 be 座椅[x,z,角] tr 樹 fr 臨路側 ga 入口 fe 臨路為鐵欄杆圍牆 gd 大園區（館舍第三欄為樣式，fl 花圃列 pm 大王椰子 lo 第一座水池是荷花池）\n')
-    h.write('const PARK_AREAS=['+',\n'.join(J(v) for v in areas)+'];\nconst PARK_SITES=['+',\n'.join(J(v) for v in out)+'];\n')
-print('色塊',len(areas),'立體公園',len(out),'檔案',os.path.getsize(ROOT+'/src/parks_data.js')//1024,'KB')
+    h.write('// 由 tools/parks_build.py 產生，不要手改；逐座調整寫在 tools/parks_fix.json。座標為遊戲公尺（tr 為 ×10）\n// PARK_SITES：立體公園配置，n 名稱 p 邊界 pa 步道[寬,折線] pl 廣場 pg 遊戲場[x,z,半徑] pit 球場[x,z,角,長,寬,種類] wa 水池 ob 小建物[s 涼亭｜w 公廁,x,z,角] bl 館舍[樓層,平面] rm 要移走的一般建物（首點）h 地形高差 st 樣式（1 中式庭園）la 燈 be 座椅[x,z,角] tr 樹 fr 臨路側 ga 入口 fe 臨路為鐵欄杆圍牆 gd 大園區（館舍第三欄為樣式，fl 花圃列 pm 大王椰子 lo 第一座水池是荷花池）\n')
+    h.write('const PARK_SITES=['+',\n'.join(J(v) for v in out)+'];\n')
+print('立體公園',len(out),'檔案',os.path.getsize(ROOT+'/src/parks_data.js')//1024,'KB')

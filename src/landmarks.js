@@ -866,16 +866,7 @@ function lmFoot(){LMK.fb=[];for(const[n,X,Z,k,col]of FBR){let P=null,why='';
     b.cyl(0,0,(zm+zn)/2,.16,.16,ym-.3,10);for(const u of[-.82,.82]){rail(u,y1,z0,u,ym,zm);rail(u,ym,zm,u,ym,zn);rail(u,ym,zn,u,.05,ze)}
     b.wall(b.rect(0,(z0+ze)/2+1.6,1.7,ze-z0-3.2),0,D+1.1);b.zone(b.rect(0,z0+1.7,1.8,3.4),2,D+1.2);b.pop();b.wall(b.rect(s*h,0,.7,.7),0,H-.7)}
   b.zone(b.rect(0,0,L,W+.1),H-.75,D+(k==='t'||k==='r'?2.8:k==='a'?3.6:1.2));b.done()}}
-// ── 防洪牆（OSM wall=flood_wall 的真實線形）：混凝土牆身、基座、扶壁柱、壓頂與伸縮縫；碰到車道、橋面、墩柱的節不立（疏散門開口）
-function lmLevee(){const H=3.6;LMK.lev=[0,0];for(const p of M.lev||[]){let b=null,ox=0,oz=0,acc=0;for(let i=0;i<p.length-2;i+=2){const ax=p[i]/10,az=p[i+1]/10,X=p[i+2]/10,Z=p[i+3]/10,L=Math.hypot(X-ax,Z-az);if(L<.3)continue;const n=Math.ceil(L/6),tx=(X-ax)/L,tz=(Z-az)/L,l=L/n,ry=Math.atan2(-tz,tx);
-  for(let k=0;k<n;k++){const x=ax+tx*l*(k+.5),z=az+tz*l*(k+.5),y=GND.terr(x,z);if(y<-1.2)continue;const R=(a,w)=>OCC.rect(x,z,ry,-l/2-a,l/2+a,-w,w);if(laneHit(R(.1,.75))||OCC.hit(R(.1,.55),-1,H+.4,'r')||OCC.hit(R(-.7,.36),0,H+.2,'l')||GND.deckIn(R(0,.6),-1,H+.7,null)){LMK.lev[1]++;continue}
-    if(!b||Math.hypot(x-ox,z-oz)>110){b?.done();ox=x;oz=z;b=new LB(x,z,0)}const u=x-ox,v=z-oz,h=l/2+.02,y0=Math.min(y,0)-.3,P=(s,y)=>[u+tx*s,y,v+tz*s];
-    b.c('#8d8a80',.92).t(2,1.6).bar([P(-h,y0),P(h,y0)],.42,H-y0);
-    b.c('#7c7970',.94).t(2,1.4).bar([P(-h,y0),P(h,y0)],.64,.48-y0);
-    b.c('#737168',.90).t(2,1.2).bar([P(-h,H-.32),P(h,H-.32)],.48,.10);
-    b.c('#a4a197',.88).t(2,1.4).bar([P(-h,H),P(h,H)],.66,.18);
-    acc+=l;if(acc>=18){acc%=18;b.c('#868379',.92).t(2,1.5).bar([P(-.32,y0),P(.32,y0)],.68,H+.02-y0)}
-    const e=h-.24;b.wall([[u-tx*e+tz*.21,v-tz*e-tx*.21],[u+tx*e+tz*.21,v+tz*e-tx*.21],[u+tx*e-tz*.21,v+tz*e+tx*.21],[u-tx*e-tz*.21,v-tz*e+tx*.21]],0,H);b.zone([[u-tx*e+tz*.3,v-tz*e-tx*.3],[u+tx*e+tz*.3,v+tz*e-tx*.3],[u+tx*e-tz*.3,v+tz*e+tx*.3],[u-tx*e-tz*.3,v-tz*e+tx*.3]],0,H+.2);LMK.lev[0]++}}b?.done()}}
+// ── 防洪牆：見 src/lm_levee.js
 // ── 小巨蛋
 function lmArena(){const b=new LB(350,-412,0);const S=(y,x,z,e=3)=>[y,x,z,e];b.c('#a9a59a',.75).t(2,1.6).slab(0,0,133,108,.18);b.c('#9fb4b8',.12).t(1,4.4).loft(0,0,0,[S(.1,54,41),S(9,54,41)],72,{flat:1});b.c('#c9ccca',.35).t(8,1.6).loft(0,0,0,[S(8.6,54,41),S(9.4,61,47.5),S(10.4,62.5,49)],72);b.c('#b9c0c2',.32).t(8,1.7).loft(0,0,0,[S(10.4,62.5,49),S(15,63.8,50.2),S(20,63.2,49.8),S(24.5,60.5,47.4),S(27,57,44.4)],72);b.c('#8f979a',.4).t(8,2).loft(0,0,0,[S(26.8,57.4,44.8),S(27.6,57,44.4),S(30.6,46,35,2.7),S(33.2,31,23,2.4),S(34.6,15,11,2),S(35,.1,.1,2)],72);
   for(const s of[0,PI]){b.push(0,0,0,s);b.t(11,s?1.7:0);const N=26,f=(t,r)=>[Math.sign(Math.sin(t))*Math.pow(Math.abs(Math.sin(t)),2/3)*(63.9+r),0,Math.pow(Math.abs(Math.cos(t)),2/3)*(50.3+r)];for(let i=0;i<N;i++){const a=f(lerp(-.62,.62,i/N),.35),c=f(lerp(-.62,.62,(i+1)/N),.35);b.quad([a[0],12.2,a[2]],[c[0],12.2,c[2]],[c[0],21.5,c[2]],[a[0],21.5,a[2]],a[0],12)}b.c('#20262a',.5).t(0);b.text('arena',0,24.6,50.0,17,0,1.6);b.c('#dfe3e2',.3).t(8,1).box(0,7.2,46,44,.6,12);b.c('#fff2d8').t(7,1.5).box(0,7.05,46,40,.14,9);b.c('#9aa2a4',.35).t(0);for(const x of[-20,-10,10,20])b.cyl(x,0,50.5,.32,.32,7.2,12);b.pop()}

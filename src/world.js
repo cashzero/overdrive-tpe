@@ -1286,7 +1286,7 @@ async function buildFar(){const[x0,z0,s,nx,nz]=M.far;const h=await WKR.delta(awa
   );const m=addMesh(g,fm,{recv:true});m.userData.noH=1}
 // 開發用：網址 ?box=x0,z0,x1,z1 或檢查工具 --box 只載入範圍內的建物、樹、設施（道路與橋面照常），迭代時快很多
 function cropMap(B){const[x0,z0,x1,z1]=B.map(v=>v*10),i_=(x,z)=>x>x0&&x<x1&&z>z0&&z<z1,keep=(A,n)=>{const o=[];for(let i=0;i<A.length;i+=n)if(i_(A[i],A[i+1]))for(let k=0;k<n;k++)o.push(A[i+k]);return o},near=q=>{const p=Array.isArray(q[0])?q[0]:q;for(let i=0;i<p.length;i+=2)if(i_(p[i],p[i+1]))return true;return false};
-  M.trees=keep(M.trees,4);M.lamps=keep(M.lamps,4);M.scoot=keep(M.scoot,3);M.stops=keep(M.stops,3);M.bld=M.bld.filter(b=>i_(b[6][0],b[6][1]));M.lev=(M.lev||[]).filter(near);WD.box=B;if(!globalThis.MAPHARD)return;
+  M.trees=keep(M.trees,4);M.lamps=keep(M.lamps,4);M.scoot=keep(M.scoot,3);M.stops=keep(M.stops,3);M.bld=M.bld.filter(b=>i_(b[6][0],b[6][1]));M.lev=(M.lev||[]).filter(near);M.levH=(M.levH||[]).filter(q=>near(q[2]));WD.box=B;if(!globalThis.MAPHARD)return;
   // 檢查工具用：道路與橋面也裁到範圍外 140 m，建模時間跟著縮小（edges 留空位，編號不變）
   const G=1400,X0=x0-G,Z0=z0-G,X1=x1+G,Z1=z1+G,hit=(a,b,c,d)=>Math.min(a,c)<X1&&Math.max(a,c)>X0&&Math.min(b,d)<Z1&&Math.max(b,d)>Z0,seg=(p,n)=>{for(let i=n;i<p.length;i+=n)if(hit(p[i-n],p[i-n+1],p[i],p[i+1]))return true;return false},tl=M.tl*10,T_=q=>hit(M.b[0]*10+q[0]*tl,M.b[1]*10+q[1]*tl,M.b[0]*10+(q[0]+1)*tl,M.b[1]*10+(q[1]+1)*tl);
   M.edges=M.edges.map(e=>e&&seg(e[7],3)?e:null);M.sig=M.sig.filter(q=>M.edges[q[1]]);M.road=M.road.filter(T_);M.walk=M.walk.filter(T_);M.med=M.med.filter(q=>seg(q[1][0],2));{const o=[];for(let i=0;i<M.cw.length;i++){const q=M.cw[i];if(hit(q[0],q[1],q[0],q[1]))o.push(q)}M.cw=o}

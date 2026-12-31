@@ -108,22 +108,30 @@ function stStreet(){const b=new KB(0,0,0),G=new KB(0,0,0),D=new KB(0,0,0),X0=-17
   for(let i=0;i<9;i++)Math.abs(i-4)>1&&ktBush(G,-121+i*8.5,146.3,i%2?ktBall(1):ktCone(3.2,1),1);ktFl(G,2).box(-110,.05,145,20,.5,1.2).box(-63,.05,145,20,.5,1.2);
   b.done();G.done(420);D.done(360);ktTrees([[4,0],[4,224],[-112,224],[-172,0]],[[-52,140,-8,186,9],[-124,178,-76,220,9.5],[-46,206,-6,222,9],[-44,186,-38,200,8]],{seed:228});
   {const o=[];for(let z=12.2;z<118;z+=11)for(const x of[-95.6,-78.4]){if(x>-90&&z>84&&z<92)continue;const p=ktW(SKX,x,z);o.push(Math.round(p[0]*10),Math.round(p[1]*10),2,58)}M.trees=M.trees.concat(o)}}
-// ── 大直橋：米白色單一曲塔立於中央分隔島，塔頂前傾向北跨河；暗紅鋼索，北側八索、南側兩面背索
-// 大直橋的中央分隔島改由地圖資料提供（l1_streets.fubei）
-function lmDazhi(){const D=lmDeck('大直橋',-87.5,-2372);if(!D)return;const b=new KB(D.x,D.z,D.ry+PI),R=new KB(D.x,D.z,D.ry+PI),CR='#d3cdb9',RD='#6e2026',E=D.h; // +z 朝北
+// ── 大直橋：米白色單一曲塔立於南岸的中央縫，塔頂向北傾跨河；暗紅鋼索，北側八索、南側兩面背索（衛星圖、街景 2025-02）
+// 位置與高度都取自橋面：兩向橋面之間的中央縫就是塔與鋼索的位置，塔立在南岸水邊往陸側 8 m
+function lmDazhi(){const Q=WD.rib.filter(r=>r.t==='K'&&r.n==='大直橋').sort((a,b)=>b.p[0][2]-a.p[0][2]);if(Q.length!==2)return;const[NB,SB]=Q,n=NB.p.length,CR='#d3cdb9',RD='#6e2026';
+  // 每一站：北上橋面左緣 a、南下橋面左緣 c（以最近點配對）、中點 m
+  const ed=(r,i)=>{const w=r.wv?r.wv[i]:r.w;return[r.p[i][0]-r.nr[i][0]*w,r.p[i][1],r.p[i][2]-r.nr[i][1]*w]},ST=[];for(let i=0;i<n;i++){const a=ed(NB,i),q=ribNear(SB,a[0],a[2]),e=ribAt(SB,q.s),w=ribW(SB,q.s),c=[e.x+e.tz*w,e.y,e.z-e.tx*w];ST.push({a,c,m:a.map((v,k)=>(v+c[k])/2),s:NB.s[i]})}
+  const at=s=>{let i=0;while(i<n-2&&ST[i+1].s<s)i++;const f=clamp((s-ST[i].s)/(ST[i+1].s-ST[i].s)),L=k=>ST[i][k].map((v,j)=>lerp(v,ST[i+1][k][j],f));return{a:L('a'),c:L('c'),m:L('m')}};
+  const wet=ST.find(q=>GND.terr(q.m[0],q.m[2])<-1.2);if(!wet)return;const s0=wet.s-8,P0=at(s0).m,P1=at(s0+40).m,ry=Math.atan2(P1[0]-P0[0],P1[2]-P0[2]),b=new KB(P0[0],P0[2],ry,P0[1]),R=new KB(P0[0],P0[2],ry,P0[1]);
+  const inv=new T.Matrix4().makeRotationY(ry).setPosition(P0[0],P0[1],P0[2]).invert(),lc=p=>{const v=V3(...p).applyMatrix4(inv);return[v.x,v.y,v.z]},mid=z=>lc(at(s0+z).m); // 塔座標：+z 沿橋向北
+  const edge=(z,sd)=>{const r=sd>0?SB:NB,p=at(s0+z).m,q=ribNear(r,p[0],p[2]),e=ribAt(r,q.s),w=ribW(r,q.s)+3.3;return lc([e.x-e.tz*w,e.y,e.z+e.tx*w])}; // 橋面外緣
   // 塔身中心線：下段近直、上段急彎向北
   const C=[[0,0],[7,13],[13,23.5],[18.5,31.5],[24.5,38.5],[31,43.5],[37,46]],N=26,L=[];for(let i=0;i<=N;i++){const t=i/N*(C.length-1),k=Math.min(C.length-2,t|0),f=t-k,p=j=>C[clamp(j,0,C.length-1)],h=a=>{const v=[p(k-1)[a],p(k)[a],p(k+1)[a],p(k+2)[a]];return .5*(2*v[1]+(v[2]-v[0])*f+(2*v[0]-5*v[1]+4*v[2]-v[3])*f*f+(3*v[1]-v[0]-3*v[2]+v[3])*f*f*f)};L.push([h(0),h(1)])}
   const ring=i=>{const a=L[Math.max(0,i-1)],c=L[Math.min(N,i+1)],l=Math.hypot(c[0]-a[0],c[1]-a[1]),tz=(c[0]-a[0])/l,ty=(c[1]-a[1])/l,t=i/N,w=lerp(1.0,.85,t),d=lerp(3.7,1.25,Math.pow(t,.8)),k=.3,p=L[i],f=(x,o)=>[x,p[1]-tz*o,p[0]+ty*o];return[f(-w+k,d),f(w-k,d),f(w,d-k),f(w,-d+k),f(w-k,-d),f(-w+k,-d),f(-w,-d+k),f(-w,d-k),f(-w+k,d)]};
   b.c(CR,.6).t(2,3.2);const S=[];for(let i=0;i<=N;i++)S.push(ring(i));for(let i=0;i<N;i++)for(let j=0;j<8;j++)b.quad(S[i][j],S[i][j+1],S[i+1][j+1],S[i+1][j]);{const e=S[N],m=[0,L[N][1],L[N][0]];b.c('#b9b29d',.6).t(0);for(let j=0;j<8;j++)b.tri(e[j],e[j+1],m)}
   b.c('#b9b4a3',.7).t(0).prism([[-1.15,6],[1.15,6],[1.15,-6],[-1.15,-6]],0,.75);b.c('#ff3a22').t(7,6).cyl(0,L[N][1]+1.3,L[N][0],.2,.2,.5,8);
-  const at=t=>{const f=t*N,i=Math.min(N-1,f|0);return[lerp(L[i][0],L[i+1][0],f-i),lerp(L[i][1],L[i+1][1],f-i)]};
-  // 主索（中央雙索，錨在分隔島）與背索（錨在橋面兩側）
-  R.c(RD,.45).t(0);for(let i=0;i<8;i++){const p=at(.985-i*.075),z=79-i*8.2;for(const s of[-1,1])R.tube([[s*.5,p[1]-.7,p[0]+.3],[s*.62,.9,z]],.13,6);b.c('#8f8a7c',.6).t(0).box(0,.2,z,1.7,.8,1.6)}
-  for(let i=0;i<6;i++){const p=at(.96-i*.085),z=-33.4+i*2.4;for(const s of[-1,1]){R.tube([[s*.7,p[1],p[0]-.8],[s*(E+1.6),.9,z]],.14,6);b.c('#b9b4a3',.7).t(0).box(s*(E+1.6),0,z,.8,1.1,1.5)}}for(const s of[-1,1])b.zone([[s*(E+1.6)-1,-14],[s*(E+1.6)+1,-14],[s*(E+1.6)+1,-34.4],[s*(E+1.6)-1,-34.4]],.05,1.2);
-  // 橋上分隔島不種樹
-  {const m=b.M,W=(x,z)=>{const v=V3(x,0,z).applyMatrix4(m);return[v.x,v.z]};(LMK.clr??=[]).push(...[-1,1].map(s=>[[s*(E+1.6)-1.2,-14],[s*(E+1.6)+1.2,-14],[s*(E+1.6)+1.2,-35],[s*(E+1.6)-1.2,-35]].map(p=>W(...p))));b.zone([[-1.25,86],[1.25,86],[1.25,-138],[-1.25,-138]],.05,1.2)}
-  // 橋名石（南端路側）
-  b.push(-(E+4.6),0,-58,PI);b.c('#8f8b82',.85).t(17,.8).loft(0,0,0,[[0,2.6,.7,3],[1.6,2.5,.6,3],[2.4,1.6,.45,2.4],[2.7,.5,.3,2]],18);ktSign(b,'dazhi',0,1.15,.78,3.4,1.1,0,{bg:'#77736a'});b.wall(b.rect(0,0,5.2,1.5),0,2.6);b.pop();
-  b.wall([[-1.05,4.2],[1.05,4.2],[1.05,-4.2],[-1.05,-4.2]],0,8);b.done();R.done(900)}
+  // 塔座：橋面下的混凝土墩，上寬下窄，立在南岸
+  {const g=Math.min(GND.terr(P0[0],P0[2]),0)-P0[1]-1;b.c('#aaa595',.8).t(2,3).prism([[-1.2,2.6],[1.2,2.6],[1.2,-2.6],[-1.2,-2.6]],g,-.02,{top:[[-1.45,5.6],[1.45,5.6],[1.45,-5.6],[-1.45,-5.6]]});b.wall([[-1.2,2.6],[1.2,2.6],[1.2,-2.6],[-1.2,-2.6]],g,0)}
+  // 中央縫鋪面：兩向橋面內緣之間的混凝土板，跟著橋面起伏
+  b.c('#8f8c82',.9).t(2,2.4);for(let i=0;i<n-1;i++){const p=ST[i],q=ST[i+1],o=.41,w=k=>Math.hypot(k.a[0]-k.c[0],k.a[2]-k.c[2]);if(w(p)<1.3||w(q)<1.3)continue;const I=(k,u,y)=>{const f=o/w(k),e=u==='a'?k.a.map((v,j)=>lerp(v,k.c[j],f)):k.c.map((v,j)=>lerp(v,k.a[j],f));e[1]+=y;return lc(e)};b.quad(I(p,'c',.02),I(p,'a',.02),I(q,'a',.02),I(q,'c',.02));b.quad(I(p,'a',-.42),I(p,'c',-.42),I(q,'c',-.42),I(q,'a',-.42))}
+  const tp=t=>{const f=t*N,i=Math.min(N-1,f|0);return[lerp(L[i][0],L[i+1][0],f-i),lerp(L[i][1],L[i+1][1],f-i)]};
+  // 主索（中央雙索，錨在中央縫）與背索（錨在橋面兩側的外伸座）
+  R.c(RD,.45).t(0);for(let i=0;i<8;i++){const p=tp(.985-i*.075),m=mid(79-i*8.2);for(const s of[-1,1])R.tube([[s*.5,p[1]-.7,p[0]+.3],[m[0]+s*.55,m[1]+.9,m[2]]],.13,6);b.c('#8f8a7c',.6).t(0).box(m[0],m[1]+.03,m[2],1.6,1,1.6)}
+  for(let i=0;i<6;i++){const p=tp(.96-i*.085),z=-33.4+i*2.4;for(const s of[-1,1]){const e=edge(z,s);R.tube([[s*.7,p[1],p[0]-.8],[e[0],e[1]+.9,e[2]]],.14,6);b.c('#b9b4a3',.7).t(0).box(e[0],e[1]-1.3,e[2],.8,2.4,1.5).box(e[0]+(e[0]>0?-1:1)*1.55,e[1]-1.25,e[2],2.5,.75,1.1)}}
+  b.wall([[-1.05,4.2],[1.05,4.2],[1.05,-4.2],[-1.05,-4.2]],0,8);b.done();R.done(900);
+  // 橋名石（北端引道西側的平地）
+  {const q=ST[n-2],e=SB.nr[1],w=SB.w+5.2,x=SB.p[1][0]+e[0]*w,z=SB.p[1][2]+e[1]*w;if(!laneHit(OCC.circ(x,z,2.4))&&!OCC.hit(OCC.circ(x,z,2.2),0,2.6,'rbl')){const k=new KB(x,z,Math.atan2(e[0],e[1]));k.c('#8f8b82',.85).t(17,.8).loft(0,0,0,[[0,2.6,.7,3],[1.6,2.5,.6,3],[2.4,1.6,.45,2.4],[2.7,.5,.3,2]],18);ktSign(k,'dazhi',0,1.15,.78,3.4,1.1,0,{bg:'#77736a'});k.wall(k.rect(0,0,5.2,1.5),0,2.6);k.done(500)}}}
 // 舊函式各含多棟：跳過要換掉的那棟，再蓋新的
 {const a=lmOld,c=lmNeihuBridges,d=lmTowers;lmTowers=function lmTowers(){ktSkip(d,[[-1990,-52]])};lmOld=function lmOld(){ktSkip(a,[[-1993,308]]);LMK.fn_='lmMuseum';lmMuseum()};lmNeihuBridges=function lmNeihuBridges(){const q=lmDeck('大直橋',-87.5,-2400);ktSkip(c,[[q?q.x:0,q?q.z:0]]);const n=LMK.fn_;LMK.fn_='lmDazhi';lmDazhi();LMK.fn_=n}}
