@@ -90,7 +90,7 @@ function goreMarks(lnw){const g=new CGB({position:3,normal:3,color:3});let n=0;c
   const ALL=[],SEEN=[];for(const r of WD.rib){if(r.t!=='R')continue;const L=r.s.at(-1);for(const e of[0,1]){const S=[];
     for(let u=.4;u<Math.min(L*.6,220);u+=.5){const s=e?L-u:u,q=ribAt(r,s),w=ribW(r,s);let h=null;for(const o of[0,w+.6,-w-.6]){h=GND.rib(q.x-q.tz*o,q.z+q.tx*o,q.y,1.2,r);if(h&&!h.s.r.fill&&XWY(h.s.r.t))break;h=null}if(!h&&S.length)h={s:{r:S.M}};if(!h){if(S.length)break;continue}
       const M_=S.M??=h.s.r,m=ribNear(M_,q.x,q.z),c=ribAt(M_,m.s),sp=m.d-w-ribW(M_,m.s);if(sp>.25&&!GND.rib(q.x+(c.x-q.x)*(w+sp/2)/m.d,q.z+(c.z-q.z)*(w+sp/2)/m.d,(q.y+c.y)/2,.6,null)?.s.r.fill)break;const wr=w-.85,wm=ribW(M_,m.s)-.85-((q.x-c.x)*-c.tz+(q.z-c.z)*c.tx>0?hwSh(M_,m.s):0),gap=m.d-wr-wm;if(gap<.3||m.d<.5){if(S.length&&gap<.1)S.length=0;continue}
-      const f=wr/m.d,k=1-wm/m.d,y=Math.max(q.y,c.y)+.016,P=t=>[q.x+(c.x-q.x)*t,y,q.z+(c.z-q.z)*t];S.push([u,P(f),P(k),gap])}
+      const f=wr/m.d,k=1-wm/m.d,y=Math.max(q.y,c.y)+(r.jo?.[e]?.036:.016)/* 這一端匝道面高出主線 2 cm，槽化線要再高過它 */,P=t=>[q.x+(c.x-q.x)*t,y,q.z+(c.z-q.z)*t];S.push([u,P(f),P(k),gap])}
     if(S.length>=8){ALL.push([r,e,S]);(WD.goreS??={})[r.ri+','+e]=S}}}
   // 兩條匝道互相算出同一塊槽化區時只畫較長的那組，不然兩個方向的斜紋會疊成 X 形
   ALL.sort((a,b)=>b[2].length-a[2].length);

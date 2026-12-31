@@ -21,19 +21,19 @@ function fitsRoad(k,t){
 }
 const roadFleets={};
 function pickType(e){
-  if(!roadFleets[e.t]){
+  if(!roadFleets[e.sb?'A':e.t]){
     let total=0;
     const picks=[];
-    for(const [id,d] of Object.entries(FLEET))if(fitsRoad(id,e.t)){
+    for(const [id,d] of Object.entries(FLEET))if(fitsRoad(id,e.sb?'A':e.t)){
       let w=d.weight;
       if(d.trl&&'KJ'.includes(e.t))w*=2.5;
       else if(d.body==='coach'&&'KJR'.includes(e.t))w*=3.2;
       else if(d.body==='bus'&&!d.mini&&e.t==='K')w*=.25;
       picks.push([id,total+=w]);
     }
-    roadFleets[e.t]={picks,total};
+    roadFleets[e.sb?'A':e.t]={picks,total};
   }
-  const {picks,total}=roadFleets[e.t],r=Math.random()*total;
+  const {picks,total}=roadFleets[e.sb?'A':e.t],r=Math.random()*total;
   return picks.find(([,limit])=>r<limit)[0];
 }
 // 匝道從路中升降時佔掉的車道：該段改走最近的空車道；整個方向都被佔就視為不通
@@ -82,7 +82,7 @@ const onKerb=(p,D)=>{if(p.y0>1||p.y1>1)return 0;const P=p.pts.slice(),n=P.length
         if(!b)for(const[o,f]of tw){if(GND.walk(hx+tdx*f-tdz*o,hz+tdz*f+tdx*o)>0||GND.walk(hx+tdx*f+tdz*o,hz+tdz*f-tdx*o)>0){b=1;break}}}
       if(b)hit++}}return hit};
 // 開到底會無路可走的方向（地圖邊緣的幹道盡頭、左轉被分隔島擋住）：不生成車、也不往那裡開
-let _blk=null;const blkSet=()=>{if(_blk)return _blk;const B=_blk=new Set(),kd=Object.keys(TRK).find(k=>TRK[k].body==='sedan'),D=TRK[kd],opt=new Map();for(const e of NAV.E){if(!(e.t in SPDL)||e.t==='F')continue;for(const d of[1,-1]){const K=e.i*2+(d>0?1:0),adj=NAV.adj[d>0?e.b:e.a].filter(k=>k.e!==e&&k.e.t!=='F'&&k.e.L>9);if(e.one&&d<0||allTaken(e,d)){B.add(K);continue}if(!adj.length){if(XWY(e.t))B.add(K);continue}const tr=Math.max(d>0?e.tb:e.ta,'KJRM'.includes(e.t)?1:3),nl=RLN(e),all=new Set();let bad=0;for(let ln=0;ln<nl;ln++){if(!mayUse(kd,e,ln))continue;const q=lanePos(e,d,e.L-tr,ln,{});q.xw=XWY(e.t);let ok=0;for(const k of adj){let h=0;if(!XWY(k.e.t)&&!XWY(e.t)){const l2=freeLane(k.e,k.d,turnLane(q,k,RLN(k.e),ln),kd);for(const rk of[1,.82,.66]){const p=planTurn(e,d,ln,Math.max(0,e.L-tr-40),tr,{e:k.e,d:k.d,lane:l2},D,rk);h=onKerb(p,D);if(!h||p.R>1e8)break}}if(!h){ok=1;all.add(k.e.i*2+(k.d>0?1:0))}}if(!ok)bad=1}if(bad)B.add(K);else opt.set(K,all)}}
+let _blk=null;const blkSet=()=>{if(_blk)return _blk;const B=_blk=new Set(),kd=Object.keys(TRK).find(k=>TRK[k].body==='sedan'),D=TRK[kd],opt=new Map();for(const e of NAV.E){if(!(e.t in SPDL)||e.t==='F')continue;for(const d of[1,-1]){const K=e.i*2+(d>0?1:0),adj=NAV.adj[d>0?e.b:e.a].filter(k=>k.e!==e&&k.e.t!=='F'&&k.e.L>9);if(e.one&&d<0||allTaken(e,d)){B.add(K);continue}if(!adj.length){if(XWY(e.t)||M.dead?.includes(d>0?e.b:e.a))B.add(K);continue}const tr=Math.max(d>0?e.tb:e.ta,'KJRM'.includes(e.t)?1:3),nl=RLN(e),all=new Set();let bad=0;for(let ln=0;ln<nl;ln++){if(!mayUse(kd,e,ln))continue;const q=lanePos(e,d,e.L-tr,ln,{});q.xw=XWY(e.t);let ok=0;for(const k of adj){let h=0;if(!XWY(k.e.t)&&!XWY(e.t)){const l2=freeLane(k.e,k.d,turnLane(q,k,RLN(k.e),ln),kd);for(const rk of[1,.82,.66]){const p=planTurn(e,d,ln,Math.max(0,e.L-tr-40),tr,{e:k.e,d:k.d,lane:l2},D,rk);h=onKerb(p,D);if(!h||p.R>1e8)break}}if(!h){ok=1;all.add(k.e.i*2+(k.d>0?1:0))}}if(!ok)bad=1}if(bad)B.add(K);else opt.set(K,all)}}
   for(let it=0,ch=1;ch&&it<30;it++){ch=0;for(const[K,a]of opt)if(!B.has(K)&&[...a].every(k=>B.has(k))){B.add(K);ch=1}}return B};
 function pickTrailer(tr){
   const list=tr.types;if(!list?.length)return{pk:'trl_dry',col:tr.cols[Math.random()*tr.cols.length|0]};
@@ -118,7 +118,7 @@ class Agent{constructor(e,d,s,lane,k=pickType(e)){this.id=++TRF.seq;this.e=e;thi
     this.fx=dx;this.fz=dz;this.gr=damp(this.gr??q.gr,q.gr,.3,1);this.yaw=Math.atan2(dx,dz);
     if(T_){this.cx=q.x-dx*F;this.cz=q.z-dz*F;this.cy=q.y-this.gr*F;this.pullTrailer(this.cx+dx*T_.hitchZ,this.cy+this.gr*T_.hitchZ,this.cz+dz*T_.hitchZ,dx,dz,this.gr)}
     else{this.x=q.x-dx*F;this.z=q.z-dz*F;this.y=q.y-this.gr*F}}
-  choose(){const to=this.d>0?this.e.b:this.e.a;const L=NAV.adj[to].filter(k=>k.e!==this.e&&k.e.t!=='F'&&fitsRoad(this.k,k.e.t)&&k.e.L>9);if(!L.length)return null;const q=lanePos(this.e,this.d,this.e.L-this.tr,this.lane,{});q.xw=XWY(this.e.t);let W=0;const k_=[];const w=L.map(k=>{const p=lanePos(k.e,k.d,Math.max(k.d>0?k.e.ta:k.e.tb,3),0,{});const dot=p.tx*q.tx+p.tz*q.tz,right=q.tx*p.tz-q.tz*p.tx>0,nl=RLN(this.e);let v=dot>.7?6:dot>-.3?1.3:.0005;if(dot<=.7&&nl>1){if(right?this.lane<nl-1:this.lane>(busLane(this.e)===0&&!isBus(this.k)?1:0))v*=.004}{const T_=M.trn&&M.trn[this.e.i+'_'+(this.d>0?1:0)];/* 路口轉向限制：車道箭頭不允許的方向不走 */if(T_){const c=this.lane===busLane(this.e)?'s':T_[T_.length===nl?this.lane:Math.round(this.lane*(T_.length-1)/Math.max(1,nl-1))],S_=dot>.7?'sab':right?'rbc':'lac';if(!S_.includes(c))v*=[...T_].some(q=>S_.includes(q))?.03:.002}}const ln=freeLane(k.e,k.d,trafficLane(this.k,k.e,turnLane(q,k,RLN(k.e),Math.max(0,this.lane))),this.k),nn={e:k.e,d:k.d,lane:ln};let pl=null,bad=0;if(!XWY(k.e.t)&&!XWY(this.e.t))for(const rk of[1,.82,.66]){pl=planTurn(this.e,this.d,this.lane,this.s,this.tr,nn,this.D,rk);bad=onKerb(pl,this.D);if(!bad||pl.R>1e8)break}k_.push([ln,pl]);if(bad)v=0;if(blkSet().has(k.e.i*2+(k.d>0?1:0)))v*=1e-6;if(k.e.t==='E')v*=.12;if(k.e.t==='R'||k.e.t==='Q'){v*=.35;if(DECK2(this.e.t)){const u=lanePos(k.e,k.d,Math.min(6,k.e.L*.5),0,{});if(Math.abs((u.x-q.x)*q.tz-(u.z-q.z)*q.tx)>4.6)v*=.01}}if(k.e.t==='M'&&this.e.t!=='M')v*=.6;W+=v;return v});if(!W)return null;let r=Math.random()*W,i=0;while((r-=w[i])>0&&i<w.length-1)i++;while(!w[i])i=(i+1)%w.length;const k=L[i];return{e:k.e,d:k.d,lane:k_[i][0],pl:k_[i][1]??undefined}}
+  choose(){const to=this.d>0?this.e.b:this.e.a;const L=NAV.adj[to].filter(k=>k.e!==this.e&&k.e.t!=='F'&&fitsRoad(this.k,k.e.sb?'A':k.e.t)&&k.e.L>9);if(!L.length)return null;const q=lanePos(this.e,this.d,this.e.L-this.tr,this.lane,{});const fk=L.some(k=>k.e.sb);q.xw=XWY(this.e.t)||fk;/* 街道橋與橋旁側車道的分合點：照橫向位置選車道 */let W=0;const k_=[];const w=L.map(k=>{const p=lanePos(k.e,k.d,Math.max(k.d>0?k.e.ta:k.e.tb,3),0,{});const dot=p.tx*q.tx+p.tz*q.tz,right=q.tx*p.tz-q.tz*p.tx>0,nl=RLN(this.e);let v=dot>.7?6:dot>-.3?1.3:.0005;if(dot<=.7&&nl>1){if(right?this.lane<nl-1:this.lane>(busLane(this.e)===0&&!isBus(this.k)?1:0))v*=.004}{const T_=M.trn&&M.trn[this.e.i+'_'+(this.d>0?1:0)];/* 路口轉向限制：車道箭頭不允許的方向不走 */if(T_){const c=this.lane===busLane(this.e)?'s':T_[T_.length===nl?this.lane:Math.round(this.lane*(T_.length-1)/Math.max(1,nl-1))],S_=dot>.7?'sab':right?'rbc':'lac';if(!S_.includes(c))v*=[...T_].some(q=>S_.includes(q))?.03:.002}}const ln=freeLane(k.e,k.d,trafficLane(this.k,k.e,turnLane(q,k,RLN(k.e),Math.max(0,this.lane))),this.k),nn={e:k.e,d:k.d,lane:ln};let pl=null,bad=0;if(!XWY(k.e.t)&&!XWY(this.e.t))for(const rk of[1,.82,.66]){pl=planTurn(this.e,this.d,this.lane,this.s,this.tr,nn,this.D,rk);bad=onKerb(pl,this.D);if(!bad||pl.R>1e8)break}k_.push([ln,pl]);if(fk&&dot>.7){const u=lanePos(k.e,k.d,Math.min(6,k.e.L*.5),ln,{});if(Math.abs((u.x-q.x)*q.tz-(u.z-q.z)*q.tx)>3)v*=.01}if(bad)v=0;if(blkSet().has(k.e.i*2+(k.d>0?1:0)))v*=1e-6;if(k.e.t==='E')v*=.12;if(k.e.t==='R'||k.e.t==='Q'){v*=.35;if(DECK2(this.e.t)){const u=lanePos(k.e,k.d,Math.min(6,k.e.L*.5),0,{});if(Math.abs((u.x-q.x)*q.tz-(u.z-q.z)*q.tx)>4.6)v*=.01}}if(k.e.t==='M'&&this.e.t!=='M')v*=.6;W+=v;return v});if(!W)return null;let r=Math.random()*W,i=0;while((r-=w[i])>0&&i<w.length-1)i++;while(!w[i])i=(i+1)%w.length;const k=L[i];return{e:k.e,d:k.d,lane:k_[i][0],pl:k_[i][1]??undefined}}
   drive(dt,obs){const e=this.e,T_=this.D.trl;let lim=this.vf,gap=1e9,lv=0;const hz=T_?T_.cabHz:this.D.hz,ax0=T_?this.cx:this.x,az0=T_?this.cz:this.z,ay0=T_?this.cy:this.y;
     for(const o of obs){if(o===this||o.ag===this)continue;const dx=o.x-ax0,dz=o.z-az0;const a=dx*this.fx+dz*this.fz;if(a<.5||a>46)continue;const b=Math.abs(dx*this.fz-dz*this.fx);if(b>this.D.hx+(o.hx||o.D?.hx||1)+.10||Math.abs((o.y||0)-ay0)>3)continue;const g=a-hz-(o.hz||o.D?.hz||2.3)-1.8;if(g<gap){gap=g;lv=Math.max(0,(o.vx||0)*this.fx+(o.vz||0)*this.fz)}}
     const rem=e.L-this.tr-this.s;const to=this.d>0?e.b:e.a;
