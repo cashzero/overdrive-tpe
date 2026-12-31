@@ -356,6 +356,7 @@ async function buildProps(){clearStreet();if(SLICE.due())await SLICE.yield();
     else if('ABD'.includes(e.t)&&!e.ow){sc=hs<.26?1:hs<.50?8:hs<.68?5:hs<.82?7:hs<.90?2:0}
     else if(e.ow){sc=hs<.34?5:hs<.58?8:hs<.78?1:hs<.90?2:0}
     else if(e.t==='C'){sc=hs<.36?6:hs<.58?1:hs<.72?8:0}
+    if(trnHasL&&(sc===1||sc===2||sc===4))sc=0; // 車道箭頭可以左轉，就不掛禁左、單行道向右、禁止進入
     const noLeft=(sc===1||sc===2||sc===4||trnNoL||(!canL&&owR))?1:0;
     // 選配號誌型式：5 燈（主幹道大路口雙向皆可轉）、4 燈（幹道／有左轉箭頭）、3 燈（次要街口）
     let mode=3;
