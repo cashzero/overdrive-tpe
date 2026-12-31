@@ -18,6 +18,7 @@ if(webOnly&&singleOnly)throw new Error('--web-only 與 --single-only 不可同�
 if(codeOnly&&singleOnly)throw new Error('--code-only 只適用於 dist/web/，不可搭配 --single-only');
 const [ESB,PY,FD]=pos,TMP='dist/.tmp',CACHE='dist/.cache',gzLevel=fast?1:9;
 if(!ESB||!PY||!FD)throw new Error('用法：node tools/build.mjs <esbuild> <python> <字型目錄> [--web-only|--single-only|--code-only] [--fast] [--no-cache]');
+run(process.execPath,['tools/check_anchors.mjs'],{stdio:'inherit'});      // 寫死的地點座標對不上現行地圖就不打包（docs/map-anchors.md）
 mkdirSync(TMP,{recursive:true});mkdirSync(CACHE,{recursive:true});
 const html=rd('index.dev.html','utf8'),names=[...html.matchAll(/<script src="src\/([\w.]+)"><\/script>/g)].map(m=>m[1]);if(names.length<18)throw new Error('腳本清單不完整');
 const all=names.map(n=>rd('src/'+n,'utf8')).join('\n;\n');wr(TMP+'/all.js',all);
