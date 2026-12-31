@@ -11,13 +11,15 @@ const JBK=new Hash(16);
 function jbAdd(a,b,c){const D=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(D)<.01)return;JBK.add(Math.min(a[0],b[0],c[0]),Math.min(a[2],b[2],c[2]),Math.max(a[0],b[0],c[0]),Math.max(a[2],b[2],c[2]),{a,b,c,D})}
 function jbY(x,z){const l=JBK.at(x,z);if(!l)return null;let y=null;for(const{a,b,c,D}of l){const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/D,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/D;if(u<0||v<0||u+v>1)continue;const h=u*a[1]+v*b[1]+(1-u-v)*c[1];if(y===null||h>y)y=h}return y}
 GND.terr=(x,z)=>Math.max(TERR0(x,z),bankY(x,z)??-1e9,jbY(x,z)??-1e9);
-function mtOcc(x,z,r,s){if(WD.mtj.some(J=>J.has(x,z,1.2)))return 1;if(r.flare?.some(([a,b])=>s>a-2&&s<b+2))return 1;const l=GND.rb.at(x,z);if(l)for(const g of l){if(g.r===r&&Math.abs(r.s[g.i]-s)<42)continue;const dx=x-g.x,dz=z-g.z,t=dx*g.tx+dz*g.tz;if(t>-1.5&&t<g.l+1.5&&Math.abs(dx*-g.tz+dz*g.tx)<g.r.w+1.1)return 1}
+// 沿線房屋（zn 3）：邊坡遇到房屋就收短，不穿進屋內
+let HBH=null;const hbHit=(x,z)=>{if(!HBH){HBH=new Hash(16);for(const b of M.bld)if(b[10]===3){const c=b[6],P=[];for(let i=0;i<c.length;i+=2)P.push([c[i]/10,c[i+1]/10]);const X=P.map(p=>p[0]),Z=P.map(p=>p[1]);HBH.add(Math.min(...X)-2,Math.min(...Z)-2,Math.max(...X)+2,Math.max(...Z)+2,P)}}const l=HBH.at(x,z);if(l)for(const P of l){let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<1.7)return 1;if(a[1]>z!==b[1]>z&&x<a[0]+dx*(z-a[1])/dz)o=!o}if(o)return 1}return 0};
+function mtOcc(x,z,r,s){if(hbHit(x,z))return 1;if(WD.mtj.some(J=>J.has(x,z,1.2)))return 1;if(r.flare?.some(([a,b])=>s>a-2&&s<b+2))return 1;const l=GND.rb.at(x,z);if(l)for(const g of l){if(g.r===r&&Math.abs(r.s[g.i]-s)<42)continue;const dx=x-g.x,dz=z-g.z,t=dx*g.tx+dz*g.tz;if(t>-1.5&&t<g.l+1.5&&Math.abs(dx*-g.tz+dz*g.tx)<g.r.w+1.1)return 1}
   const e=NAV.sh.at(x,z);if(e)for(const g of e){if(!'ABCDEF'.includes(g.e.t))continue;const dx=x-g.x,dz=z-g.z,t=dx*g.tx+dz*g.tz;if(t>-3&&t<g.l+3&&Math.abs(dx*-g.tz+dz*g.tx)<g.w+3)return 1}
   const w=WD.walls.at(x,z);if(w)for(const g of w){if(g.bar)continue;const ex=g.X-g.x,ez=g.Z-g.z,L=ex*ex+ez*ez||1,t=clamp(((x-g.x)*ex+(z-g.z)*ez)/L);if(Math.hypot(x-g.x-ex*t,z-g.z-ez*t)<1.3)return 1}return 0}
 // 0 無 1 上邊坡 2 下邊坡 3 平緩 4 橋面
 function mtSide(r,S,sd,seed){const n=S.length,w=r.w,K=new Uint8Array(n),om=new Float32Array(n),hW=new Float32Array(n),Y=new Float32Array(n*7),A=new Float32Array(n);
   const tr=(q,o)=>TERR0(q.x+q.nx*sd*(w+o),q.z+q.nz*sd*(w+o))-q.y;
-  for(let i=0;i<n;i++){const q=S[i];let mx=13.6;if(q.k*sd>0)mx=Math.min(mx,.86/q.k*sd-w);let pv=0;for(const o of[.7,1.6,2.6,4,6,8.5,11,13.5]){if(o>mx)break;if(mtOcc(q.x+q.nx*sd*(w+o),q.z+q.nz*sd*(w+o),r,q.s)){mx=pv;break}pv=o}om[i]=mx;if(mx<1.6||r.mow){K[i]=0;continue}
+  for(let i=0;i<n;i++){const q=S[i];let mx=13.6;if(q.k*sd>0)mx=Math.min(mx,.86/q.k*sd-w);let pv=0;for(const o of[.7,1.6,2.6,4,6,8.5,11,13.5]){if(o>mx)break;if(mtOcc(q.x+q.nx*sd*(w+o),q.z+q.nz*sd*(w+o),r,q.s)){mx=pv;break}pv=o}om[i]=mx;if(mx<1.6||r.mow||mtTown(r,q.s)){K[i]=0;continue}
     const a=tr(q,Math.min(mx,13.5)),b=tr(q,Math.min(mx,8)),c=tr(q,2);A[i]=a;K[i]=c<-3.4?4:a>.9||b>.6?1:a<-1.1||b<-1.2?2:3}
   const K0=K.slice();for(let i=0;i<n;i++){if(!K0[i]||K0[i]===4)continue;const c=[0,0,0,0,0];for(let j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++)c[K0[j]]++;K[i]=c[1]>=c[2]&&c[1]>=c[3]?1:c[2]>=c[3]?2:3}
   // 平緩處依彎向決定：內側低邊坡、外側護欄
@@ -112,14 +114,14 @@ async function buildMountain(){let si=0;const V=[],PO=[],RF1=[],CV=[],MR=[],DL=[
   // 山路口：圓角鋪面蓋掉幹道靠支線側的邊線，再畫轉角邊線、停止線、「停」
   if(WD.mtj.length){const g=new GB({position:3,normal:3}),cw=new GB(mtAt);
     // 往路口外側找第一個有邊坡的斷面
-    const nb=(road,sd,s,dir)=>{const E=WD.mtn.find(e=>e.r===road),D=E[sd],n=E.S.length;let i=clamp(Math.round(s/E.L*(n-1)),0,n-1);for(let t=0;t<30;t++,i+=dir){if(road.loop)i=(i+n)%n;else i=clamp(i,0,n-1);if(D.K[i]&&D.om[i]>2.5)break}return{K:D.K[i],h:D.K[i]===1?D.hW[i]:0,t:D.WT[i],ty:D.TY[i],Y:Array.from({length:7},(_,c)=>D.K[i]?D.Y[i*7+c]:-.4),om:Math.min(13.5,D.om[i]),s:E.S[i].s}};
+    const nb=(road,sd,s,dir)=>{const E=WD.mtn.find(e=>e.r===road),D=E[sd],n=E.S.length;let i=clamp(Math.round(s/E.L*(n-1)),0,n-1);for(let t=0;t<30;t++,i+=dir){if(road.loop)i=(i+n)%n;else i=clamp(i,0,n-1);if(D.K[i]&&D.om[i]>2.5)break}i=road.loop?(i+n)%n:clamp(i,0,n-1);/* 窄路整條沒有邊坡斷面時會走出頭 */return{K:D.K[i],h:D.K[i]===1?D.hW[i]:0,t:D.WT[i],ty:D.TY[i],Y:Array.from({length:7},(_,c)=>D.K[i]?D.Y[i*7+c]:-.4),om:Math.min(13.5,D.om[i]),s:E.S[i].s}};
     for(const J of WD.mtj){const Y=(x,z)=>J.yAt(x,z);
       const V=J.poly.map(([x,z])=>g.v({position:[x,Y(x,z)+.01,z],normal:[0,1,0]}));for(const t of T.ShapeUtils.triangulateShape(J.poly.map(p=>new T.Vector2(...p)),[])){const[a,b,c]=t.map(i=>J.poly[i]),up=(b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1])>0;g.ix.push(V[t[0]],V[t[up?1:2]],V[t[up?2:1]])}
       // 轉角外緣一律做側裙；外側低於路面 .8 m 以上再加混凝土矮護欄（斷面同山路矮護欄）與碰撞牆
       for(const[ci,L]of J.rims.entries()){const C=J.cor[ci],o_=J.cor[1-ci],Lq=J.q.s.at(-1);let ds=C.s-o_.s;if(J.q.loop)ds-=Math.round(ds/Lq)*Lq;
         const a=nb(J.q,J.sd,C.s,Math.sign(ds)||1),b=nb(J.r,C.k*(J.e?-1:1),J.e?J.r.s.at(-1)-C.d:C.d,J.e?-1:1);
         const out=i=>{const p=L[Math.max(0,i-1)],q=L[Math.min(L.length-1,i+1)],l=Math.hypot(q[0]-p[0],q[1]-p[1])||1;let nx=(q[1]-p[1])/l,nz=(p[0]-q[0])/l;if(J.has(L[i][0]+nx*.2,L[i][1]+nz*.2,0)){nx=-nx;nz=-nz}return[nx,nz]};
-        if(a.K===1||b.K===1){// 上邊坡：擋土牆＋草坡沿圓角接起兩側，外緣收在圓心附近
+        if((a.K===1||b.K===1)&&!J.r.stub){// 上邊坡：擋土牆＋草坡沿圓角接起兩側，外緣收在圓心附近
           const hi=a.h>b.h?a:b,t=hi.t===2?2:hi.t,row=(x,z,nx,nz,y,f,cap)=>{const h=lerp(a.h,b.h,f),a0=h>.01?.62+h*.10+.12:.62,P=[[0,-.05],[.62,-.02],[.62+h*.10,h],[a0,h>.01?h-.05:.015]];let po=a0;for(let k=0;k<7;k++){po=Math.max(po+.02,Math.min(MTO[k],cap));P.push([po,lerp(a.Y[k],b.Y[k],f)])}return{h,u:lerp(a.s,b.s,f),p:P.map(([o,dy])=>[x+nx*o,y+dy,z+nz*o]),n:[nx,nz]}};
           const G=L.map(([x,z],i)=>row(x,z,...out(i),Y(x,z),Math.min(1,i/12),5.6));
           // 沿兩側道路補到原本邊坡起頭處
@@ -169,6 +171,8 @@ async function buildMountain(){let si=0;const V=[],PO=[],RF1=[],CV=[],MR=[],DL=[
       const m=patch(new T.MeshStandardMaterial({roughness:.5}),{key:'kmp',u:{tK:{value:tx}},vp:'attribute vec4 aC;attribute vec4 aX;varying vec4 vC;varying vec2 vU;',vb:`vC=aC;{float c=floor(aX.x+.5);vU=uv.x<-.5?vec2(-1.):vec2((mod(c,8.)+uv.x)/8.,1.-(floor(c/8.)+1.-uv.y)/${R}.);}`,fp:'varying vec4 vC;varying vec2 vU;uniform sampler2D tK;',map:'diffuseColor.rgb=vC.rgb;float rtk=0.;{vec3 t=texture2D(tK,vU).rgb;if(vU.x>-.5){diffuseColor.rgb=t*.86;rtk=1.;}}',rough:'roughnessFactor=vC.a;',emi:'totalEmissiveRadiance+=diffuseColor.rgb*rtk*uHLi*smoothstep(.80,.985,dot(normalize(vWP-uHLp),uHLd))*.42/(1.+dot(vWP-uHLp,vWP-uHLp)*.0016);'});
       new Inst(g,m,K,{dist:Q.det*1.6,max:24,cast:1,extra:1});for(const k of K)WD.colS_m.push([k,.05,'post'])}}
 }
+// 坪林市區範圍：沒有側溝、邊坡與護欄，路肩和街屋由 lm_pinglin.js 鋪
+const mtTown=(r,s)=>!!M.pl&&r.n==='北宜公路'&&r.s.at(-1)>1000&&s>M.pl.TW[0]&&s<M.pl.TW[1];
 // 馬槽橋拱圈範圍：不立電桿與路燈
 const mcSpan=(r,s)=>r.n==='陽金公路'&&!!M.ext?.sMC&&r.s.at(-1)>1000&&Math.abs(s-M.ext.sMC/10)<64;
 // 山路路燈位置：站到牆後或護欄外；不落在別條路面上
