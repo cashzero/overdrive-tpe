@@ -13,6 +13,8 @@
 //   ktWin 拱窗／方窗（外框、窗櫺）、ktArcade 連續拱廊、ktExit 捷運出口、ktDisc 圓盤景觀燈、ktAd 彩色看板（tools/ads_tex.py，最後呼叫 ktAdDone）、ktClip 修剪過的榕樹
 //   ktLion 獅子、ktPom 盆景樹
 //   新增材質 t(23,肋距)直條烤漆鋼板、t(24,石板高)石材橫帶、t(25,格寬)方格面磚（負值＝棋盤格鋪面）
+//   新增材質 t(26,樓高×10＋柱間/10)玻璃帷幕（有室內與窗簾；粗糙度欄＝樓板帶比例）、t(27,同左)開窗牆（粗糙度欄＝窗寬比＋窗高比/10）、t(28,格寬)金屬花格網；包裝成 xyG／xyW，和高樓元件一起放在 src/lm_xinyi.js
+//   新增材質 t(29,週期)灰白波浪拼花鋪面；日治時期廠房元件（瓦頂 syRoof、格子窗 syWin、開窗牆 syRow、山牆 syGable）在 src/lm_songyan.js
 //   停車場、賣場、廣場：見 src/lm_lot.js（KLot 基地：車格、機車格、綠籬、樹、標線、車道斜坡；收費亭、燈桿、推車、自行車、立體招牌 ltText）
 //   ktBush＋ktCone／ktBall 修剪灌木、ktGrass 近景草葉
 const ktTex={a:{value:null},n:{value:null}};
@@ -45,6 +47,33 @@ else if(ty>24.5&&ty<25.5){ // 方格面磚（對縫）：pr=格寬；pr<0 為棋
  float w=abs(pr);vec2 id=floor(u/w),p=mod(u,w);float j=max(bx(p.x,w*.012+.004,px.x),bx(p.y,w*.012+.004,px.y)),kf=smoothstep(w*.9,w*.25,max(px.x,px.y));c*=mix(1.,.93+.12*h21(id),kf);
  if(pr<0.){float ch=mod(id.x+id.y,2.);c*=mix(vec3(.80),mix(vec3(.62,.61,.60),vec3(1.),ch),kf);}
  c*=mix(.88,1.06,gr);c*=1.-.42*j;}
+else if(ty>25.5&&ty<27.5){ // 26 玻璃帷幕、27 石材／預鑄板開窗：pr=樓高×10 取整＋柱間/10（42.15＝4.2 m、1.5 m）；粗糙度欄改放 26 樓板帶比例、27 窗寬比＋窗高比/10（.56＝寬 .5、高 .6）
+ float fh=floor(pr)*.1,cw=fract(pr)*10.,a=vC.a;vec2 g=vec2(cw,fh),id=floor(u/g),p=mod(u,g);float h=h21(id+.5),hf=h21(vec2(floor(id.x/4.),id.y)+3.);bool gl=ty<26.5;
+ vec3 N=normalize(vN_),Tx=normalize(vec3(N.z+1e-5,0.,-N.x)),V=normalize(vWP-cameraPosition),d=vec3(dot(V,Tx),V.y,max(-dot(V,N),.02));
+ // 室內：天花燈管、樓板、隔間、背牆（視差求交，遠處收斂為平均值）
+ float nb=gl?max(1.,floor(5.4/cw+.5)):1.;vec2 rc=vec2(cw*nb,fh),rp=mod(u,rc),ri=floor(u/rc);float rh=h21(ri+7.),dp=5.+4.*rh;
+ float tx_=(d.x>0.?rc.x-rp.x:rp.x)/max(abs(d.x),1e-3),ty_=(d.y>0.?rc.y-rp.y:rp.y)/max(abs(d.y),1e-3),tz=dp/d.z,t=min(min(tx_,ty_),tz);vec3 q=vec3(rp,0.)+d*t;
+ vec3 iv;if(t==ty_&&d.y>0.){float st=bx(mod(q.x,2.4)-1.2,.16,.03)*step(.6,mod(q.z,2.4));iv=vec3(.42,.42,.40)+vec3(1.9,1.85,1.7)*st;}else if(t==ty_)iv=vec3(.20,.17,.14);else if(t==tz)iv=mix(vec3(.46,.43,.38),vec3(.24,.27,.30),step(.55,rh))*(.7+.5*h21(floor(q.xy*vec2(.8,1.))+ri));else iv=vec3(.36,.35,.33);
+ iv*=.25+.75*exp(-q.z*.30);float ki=smoothstep(rc.x*.42,rc.x*.10,px.x)*smoothstep(fh*.45,fh*.12,px.y);iv=mix(vec3(.24,.235,.22),iv,ki);
+ // 窗簾
+ float bl=step(.62,h)*fract(h*37.)*.62,bd=smoothstep(-.02,.02,p.y-fh*(1.-bl))*ki;iv=mix(iv,vec3(.62,.60,.55),bd*.85);
+ float lit=step(.46,hf)*step(.18,h),nt=uNight*mix(.55,1.5,h)*mix(1.,.6,step(.75,hf));vec3 lc=mix(vec3(1.,.80,.54),vec3(.86,.93,1.),step(.62,rh));
+ if(gl){float sp=clamp(a,0.,.9)*fh;float s_=bx(p.y-sp*.5,sp*.5,px.y);float mu=clamp(bx(p.x,.035,px.x)+bx(p.x-cw,.035,px.x),0.,1.),tr=clamp(bx(p.y-sp,.045,px.y)+bx(p.y,.045,px.y)+bx(p.y-fh,.045,px.y),0.,1.),ln=max(mu,tr);
+  vec3 tint=c;float vis=(1.-s_)*(1.-ln);c=mix(tint*mix(.80,1.12,h),tint*.72,s_);c*=mix(.94,1.05,gr);rR=mix(.055,.20,s_);float shp=step(abs(a-.04),.006);/* 樓板帶 .04＝一樓店面，較透明 */mt=mix(.80,.42,shp);c*=mix(1.,.62,shp);c=mix(c,vec3(.36,.38,.385),ln*.9);rR=mix(rR,.36,ln);tn.xy=(vec2(h,h21(id+7.))-.5)*.011*(1.-ln);
+  em=iv*mix(tint*1.4+.10,vec3(.95,.90,.80),shp)*mix(.17,.42,shp)*vis*(1.-uNight)+iv*lc*lit*vis*nt;}
+ else{vec2 hs=vec2(floor(a*10.)*.1*cw,fract(a*10.)*fh)*.5;vec2 pc=p-g*vec2(.5,.52),e=hs-abs(pc);float in_=clamp(e.x/px.x+.5,0.,1.)*clamp(e.y/px.y+.5,0.,1.),i2=clamp((e.x-.07)/px.x+.5,0.,1.)*clamp((e.y-.07)/px.y+.5,0.,1.);
+  float jn=max(bx(p.x,.012,px.x),bx(p.y,.012,px.y));vec3 wc=c*mix(.86,1.06,gr)*(.94+.10*h21(id+11.))*(1.-.30*jn);float stn=texture2D(uNoise,vec2(u.x*.21,u.y*.012)).r;wc*=mix(1.,.86,smoothstep(.5,.78,stn)*.7);
+  wc*=1.-.30*bx(pc.y+hs.y+.10,.09,px.y)*step(abs(pc.x),hs.x+.1);float sh=max(smoothstep(.42,.0,e.y)*step(0.,pc.y),smoothstep(.22,.0,hs.x-pc.x));float vis=i2;vec3 gc=vec3(.20,.245,.265)*(.7+.5*h);gc*=1.-.55*sh;
+  c=mix(wc,mix(vec3(.12,.12,.115),gc,vis),in_);rR=mix(.72,mix(.5,.08,vis),in_);mt=.72*vis;tn.xy=(vec2(h,h21(id+7.))-.5)*.012*vis;em=iv*.10*vis*(1.-.5*sh)*(1.-uNight)+iv*lc*lit*vis*nt;}
+ if(N.y>.97){c=vec3(.40,.40,.385)*mix(.82,1.08,gr);rR=.88;mt=0.;tn.xy=vec2(0.);em=vec3(0.);} // 朝上的面當作屋面
+}
+else if(ty>27.5&&ty<28.5){ // 金屬沖孔／花格網：pr=格寬，底下透出暗色玻璃
+ vec2 g=vec2(pr,pr*.866),q=vec2(u.x+mod(floor(u.y/g.y),2.)*pr*.5,u.y),id=floor(q/g),p=(mod(q,g)-g*.5)/pr;float k=smoothstep(pr*.6,pr*.16,max(px.x,px.y)),r=.20+.20*h21(id),o=smoothstep(r+.05,r-.05,length(p+(vec2(h21(id+3.),h21(id+5.))-.5)*.18));o=mix(.34,o,k);
+ vec3 bc=c;c=mix(bc*mix(.88,1.08,gr),bc*.13+vec3(.012,.015,.017),o);rR=mix(.42,.12,o);mt=.62;em=vec3(1.,.78,.48)*o*.55*uNight*step(.35,h21(floor(u/6.)));}
+else if(ty>28.5&&ty<29.5){ // 波浪拼花鋪面：pr=波浪週期（公尺），灰白相間的石板
+ vec2 w=vWP.xz;float s=w.y+2.3*sin(w.x*.115+.6)+.9*sin(w.x*.31+w.y*.07),f=fract(s/pr),wd=.30+.14*sin(w.x*.083+floor(s/pr)*2.1),aw=max(fwidth(s)/pr,.012),bn=smoothstep(0.,aw,f)*smoothstep(wd+aw,wd,f);
+ vec2 g=vec2(.9,.45),q=vec2(w.x+step(.5,fract(floor(w.y/g.y)*.5))*.45,w.y),id=floor(q/g),p=mod(q,g);float j=max(bx(p.x,.010,px.x),bx(p.y,.010,px.y)),kf=smoothstep(.5,.1,max(px.x,px.y));
+ c=mix(c,c*vec3(.50,.51,.53),bn);c*=mix(1.,.93+.12*h21(id),kf)*mix(.88,1.07,gr);c*=1.-.35*j*kf;}
 else if(ty>21.5){ // 修剪綠籬、花叢：葉片貼圖三向投影
  vec3 an=abs(vN_);vec2 p=an.y>.62?vWP.xz:an.x>an.z?vWP.zy:vWP.xy;vec3 hu=vec3(p*.80,floor(pr+.5));vec3 ha=texture(tHA,hu).rgb,hb=texture(tHB,hu).rgb;float vr=texture2D(uNoise,vWP.xz*.11).r;
  c=ha*ha*c*mix(.70,1.35,vr)*mix(.42,1.,smoothstep(0.,.7,vWP.y));tn.xy=(hb.rg*2.-1.)*.95;rR=.72;}
