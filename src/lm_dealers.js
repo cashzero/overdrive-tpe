@@ -1,23 +1,10 @@
 // ───────── 第 3 層地標：汽車經銷商旗艦展間（內湖／承德／濱江）與二手車商聚落 ─────────
-// 基地範圍由 tools/l3_dealers.py 寫入 M['sites'] 與下表 DL_SITES（座標為 v2 遊戲座標；未與街景逐一並排比對，外觀屬推定）
-const DL_SITES=[{"id":"dealer_nh_tesla","title":"Tesla 內湖服務中心","kind":"new","brand":"tesla","x":1678.39,"z":-1636.82,"rot":-1.4558,"w":46,"d":30,"lots":1},{"id":"dealer_nh_toyota","title":"Toyota 內湖旗艦展示中心","kind":"new","brand":"toyota","x":1780.26,"z":-1437.31,"rot":-1.05341,"w":48,"d":30,"lots":1},{"id":"dealer_nh_benz","title":"Mercedes-Benz 內湖旗艦中心","kind":"new","brand":"benz","x":1824.62,"z":-1363.46,"rot":-0.9999,"w":48,"d":30,"lots":1},{"id":"dealer_nh_porsche","title":"Porsche 台北內湖展示中心","kind":"new","brand":"porsche","x":2557.42,"z":-1310.86,"rot":-2.49983,"w":46,"d":28,"lots":1},{"id":"dealer_nh_audi","title":"Audi 內湖旗艦中心","kind":"new","brand":"audi","x":2143.98,"z":-1713.92,"rot":-2.62943,"w":46,"d":28,"lots":1},{"id":"dealer_nh_bmw","title":"BMW 台北內湖展示中心","kind":"new","brand":"bmw","x":2004.08,"z":-978.63,"rot":2.15534,"w":48,"d":30,"lots":1},{"id":"dealer_nh_honda","title":"Honda 內湖瑞光展示中心","kind":"new","brand":"honda","x":1673.96,"z":-2283.5,"rot":2.59142,"w":44,"d":28,"lots":1},{"id":"dealer_nh_lexus","title":"Lexus 內湖瑞光展示中心","kind":"new","brand":"lexus","x":1775.45,"z":-2215.65,"rot":2.54237,"w":46,"d":28,"lots":1},{"id":"dealer_cd_toyota","title":"Toyota 士林承德展示中心","kind":"new","brand":"toyota","x":-1655.46,"z":-3654.67,"rot":-1.64277,"w":46,"d":28,"lots":1},{"id":"dealer_cd_honda","title":"Honda Cars 台北士林店","kind":"new","brand":"honda","x":-1783.44,"z":-3650.63,"rot":-2.8561,"w":44,"d":28,"lots":1},{"id":"used_cd_6e","title":"承德路六段二手車聚落(東)","kind":"used","brand":"cd_6e","x":-1647.13,"z":-3846.71,"rot":-1.48858,"w":92,"d":26,"lots":3},{"id":"used_cd_6w","title":"承德路六段二手車聚落(西)","kind":"used","brand":"cd_6w","x":-1728.13,"z":-3860.95,"rot":1.70829,"w":96,"d":26,"lots":3},{"id":"used_cd_7e1","title":"承德路七段二手車聚落(東1)","kind":"used","brand":"cd_7e1","x":-1948.08,"z":-4485.75,"rot":-0.71912,"w":108,"d":28,"lots":4},{"id":"used_cd_7w1","title":"承德路七段二手車聚落(西1)","kind":"used","brand":"cd_7w1","x":-2052.27,"z":-4473.08,"rot":2.43457,"w":108,"d":28,"lots":4},{"id":"used_cd_7e2","title":"承德路七段二手車聚落(東2)","kind":"used","brand":"cd_7e2","x":-2115.08,"z":-4634.5,"rot":-0.796,"w":86,"d":26,"lots":3},{"id":"used_bj_import","title":"濱江外匯名車與保修聚落","kind":"used","brand":"bj_imp","x":144.82,"z":-2003.43,"rot":2.99207,"w":72,"d":26,"lots":2},{"id":"dealer_bj_mazda","title":"Mazda 濱江展示中心","kind":"new","brand":"mazda","x":-224.03,"z":-2045.41,"rot":3.0836,"w":40,"d":26,"lots":1},{"id":"dealer_bj_ford","title":"Ford 濱江展示中心","kind":"new","brand":"ford","x":-101.68,"z":-2112.99,"rot":-0.05819,"w":46,"d":30,"lots":1,"fl":2},{"id":"dealer_bj_nissan","title":"Nissan 民族東路展示中心","kind":"new","brand":"nissan","x":-532.14,"z":-1780.52,"rot":0.27028,"w":42,"d":26,"lots":1},{"id":"used_bj_minzu","title":"民族東路中古車聚落","kind":"used","brand":"bj_mz","x":-439.93,"z":-1801.68,"rot":0.1635,"w":82,"d":26,"lots":3},{"id":"dealer_bj_nissan2","title":"Nissan 濱江展示中心","kind":"new","brand":"nissan","x":-285.34,"z":-2116.67,"rot":-0.08309,"w":42,"d":21,"lots":1,"fl":1},{"id":"dealer_bj_lexus","title":"Lexus 濱江展示中心","kind":"new","brand":"lexus","x":-231.79,"z":-2114.34,"rot":-0.06597,"w":38,"d":24,"lots":1,"fl":3},{"id":"dealer_bj_bmw","title":"BMW 濱江展示中心","kind":"new","brand":"bmw","x":262.4,"z":-2062.63,"rot":-0.01179,"w":56,"d":30,"lots":1,"fl":4}];
+// 基地範圍由 tools/l3_dealers.py 寫入 M['sites'] 與下表 DL_SITES（座標為 v2 遊戲座標）。新車展間的建築在 lm_showroom.js，逐棟依街景；二手車行店名為虛構、外觀為綜合街景的推定
+const DL_SITES=[{"id":"dealer_nh_tesla","title":"Tesla 內湖服務中心","kind":"new","brand":"tesla","x":1678.39,"z":-1636.82,"rot":-1.4558,"w":46,"d":30,"lots":1},{"id":"dealer_nh_toyota","title":"Toyota 內湖營業所","kind":"new","brand":"toyota","x":836.42,"z":-2783.15,"rot":-0.32944,"w":48,"d":30,"lots":1},{"id":"dealer_nh_benz","title":"Mercedes-Benz 內湖旗艦中心","kind":"new","brand":"benz","x":1824.62,"z":-1363.46,"rot":-0.9999,"w":48,"d":30,"lots":1},{"id":"dealer_nh_porsche","title":"Porsche 台北內湖展示中心","kind":"new","brand":"porsche","x":2557.42,"z":-1310.86,"rot":-2.49983,"w":46,"d":28,"lots":1},{"id":"dealer_nh_audi","title":"Audi 內湖旗艦中心","kind":"new","brand":"audi","x":2143.98,"z":-1713.92,"rot":-2.62943,"w":46,"d":28,"lots":1},{"id":"dealer_nh_bmw","title":"BMW 台北內湖展示中心","kind":"new","brand":"bmw","x":2004.08,"z":-978.63,"rot":2.15534,"w":48,"d":30,"lots":1},{"id":"dealer_nh_honda","title":"Honda Cars 台北內湖店","kind":"new","brand":"honda","x":1563.43,"z":-2287.7,"rot":-3.05324,"w":44,"d":28,"lots":1},{"id":"dealer_nh_lexus","title":"Lexus 內湖營業所","kind":"new","brand":"lexus","x":2166.91,"z":-1868.45,"rot":2.29388,"w":46,"d":28,"lots":1},{"id":"dealer_cd_toyota","title":"Toyota 士林承德展示中心","kind":"new","brand":"toyota","x":-1655.46,"z":-3654.67,"rot":-1.64277,"w":46,"d":28,"lots":1},{"id":"dealer_cd_honda","title":"Honda Cars 台北士林店","kind":"new","brand":"honda","x":-1783.44,"z":-3650.63,"rot":-2.8561,"w":44,"d":28,"lots":1},{"id":"used_cd_6e","title":"承德路六段二手車聚落(東)","kind":"used","brand":"cd_6e","x":-1647.13,"z":-3846.71,"rot":-1.48858,"w":92,"d":26,"lots":3},{"id":"used_cd_6w","title":"承德路六段二手車聚落(西)","kind":"used","brand":"cd_6w","x":-1728.13,"z":-3860.95,"rot":1.70829,"w":96,"d":26,"lots":3},{"id":"used_cd_7e1","title":"承德路七段二手車聚落(東1)","kind":"used","brand":"cd_7e1","x":-1948.08,"z":-4485.75,"rot":-0.71912,"w":108,"d":28,"lots":4},{"id":"used_cd_7w1","title":"承德路七段二手車聚落(西1)","kind":"used","brand":"cd_7w1","x":-2052.27,"z":-4473.08,"rot":2.43457,"w":108,"d":28,"lots":4},{"id":"used_cd_7e2","title":"承德路七段二手車聚落(東2)","kind":"used","brand":"cd_7e2","x":-2115.08,"z":-4634.5,"rot":-0.796,"w":86,"d":26,"lots":3},{"id":"used_bj_import","title":"濱江外匯名車與保修聚落","kind":"used","brand":"bj_imp","x":144.82,"z":-2003.43,"rot":2.99207,"w":72,"d":26,"lots":2},{"id":"dealer_bj_mazda","title":"Mazda 濱江展示中心","kind":"new","brand":"mazda","x":-224.03,"z":-2045.41,"rot":3.0836,"w":40,"d":26,"lots":1},{"id":"dealer_bj_ford","title":"Ford 濱江展示中心","kind":"new","brand":"ford","x":-101.68,"z":-2112.99,"rot":-0.05819,"w":46,"d":30,"lots":1,"fl":2},{"id":"dealer_bj_nissan","title":"Nissan 民族東路展示中心","kind":"new","brand":"nissan","x":-532.14,"z":-1780.52,"rot":0.27028,"w":42,"d":26,"lots":1},{"id":"used_bj_minzu","title":"民族東路中古車聚落","kind":"used","brand":"bj_mz","x":-439.93,"z":-1801.68,"rot":0.1635,"w":82,"d":26,"lots":3},{"id":"dealer_bj_nissan2","title":"Nissan 濱江展示中心","kind":"new","brand":"nissan","x":-285.34,"z":-2116.67,"rot":-0.08309,"w":42,"d":21,"lots":1,"fl":1},{"id":"dealer_bj_lexus","title":"Lexus 濱江展示中心","kind":"new","brand":"lexus","x":-231.79,"z":-2114.34,"rot":-0.06597,"w":38,"d":24,"lots":1,"fl":3},{"id":"dealer_bj_bmw","title":"BMW 濱江展示中心","kind":"new","brand":"bmw","x":262.4,"z":-2062.63,"rot":-0.01179,"w":56,"d":30,"lots":1,"fl":4}];
 
-// ── 品牌與虛構二手車行看板圖集（Canvas 動態繪製，單一 Draw Call）
+// ── 虛構二手車行看板圖集（Canvas 動態繪製，單一 Draw Call）
 const DLTX={R:{},g:null};
 const DL_SIGNS=[
-  // 新車經銷商（真實品牌）
-  ['tesla',  'TESLA',         '內湖服務中心',           '#1a1d21','#e82127','#e82127','#e5e8ec'],
-  ['benz',   'Mercedes-Benz', '內湖旗艦展示中心',       '#111316','#f0f3f6','#9ca5ad','#c8d0d8'],
-  ['toyota', 'TOYOTA',        '展示暨服務中心',         '#f4f6f7','#d41b22','#d41b22','#24282c'],
-  ['porsche','PORSCHE',       '台北內湖展示中心',       '#1c1e22','#e8dfc8','#c99b3b','#d5c7a1'],
-  ['audi',   'Audi',          '內湖旗艦中心',           '#1d2024','#f2f4f6','#bb0a30','#cfd4da'],
-  ['bmw',    'BMW',           '台北內湖展示中心',       '#f4f6f8','#134a8e','#1c69d4','#1f2730'],
-  ['honda',  'HONDA',         '展示暨服務中心',         '#f5f6f7','#cc0000','#cc0000','#262a2e'],
-  ['lexus',  'LEXUS',         '內湖展示中心',           '#141619','#ece9e0','#b8a16b','#d7caa5'],
-  ['mazda',  'MAZDA',         '濱江展示中心',           '#181b1f','#eceff2','#8f98a0','#cfd5dc'],
-  ['ford',   'FORD',          '濱江展示中心',           '#003478','#ffffff','#4294e8','#dcecff'],
-  ['vw',     'VOLKSWAGEN',    '濱江展示中心',           '#0c2340','#ffffff','#2e7de1','#cfe4ff'],
-  ['nissan', 'NISSAN',        '展示暨服務中心',           '#f2f4f6','#c3002f','#262a2e','#22262a'],
   ['cpc',    '中油',          'CPC 台灣中油',           '#16459b','#ffffff','#d22630','#e8eefc'],
   // 二手車商聚落（虛構台灣味車行）
   ['u_cd1',  '承德嚴選汽車',   '實車實價・第三方認證',   '#b91d22','#fff8dc','#f5c518','#ffe875'],
@@ -54,13 +41,7 @@ function dlInitTex(){
     g.fillStyle=bg;g.fillRect(x+2,y+2,CW-4,CH-4);
     if(ac){
       g.fillStyle=ac;g.fillRect(x+2,y+CH-13,CW-4,9);
-      if(k==='bmw'){ // BMW M 三色細飾條
-        g.fillStyle='#009ada';g.fillRect(x+8,y+12,18,CH-26);
-        g.fillStyle='#1c4293';g.fillRect(x+26,y+12,18,CH-26);
-        g.fillStyle='#e11b22';g.fillRect(x+44,y+12,18,CH-26);
-      }else{
-        g.strokeStyle=ac;g.lineWidth=4;g.strokeRect(x+6,y+6,CW-12,CH-12);
-      }
+      g.strokeStyle=ac;g.lineWidth=4;g.strokeRect(x+6,y+6,CW-12,CH-12);
     }
     g.fillStyle=fg;
     let f=k.startsWith('u_')?46:54;
@@ -106,25 +87,26 @@ function dlGlassQuad(b,p0,p1,p2,p3){
 }
 function dlGlassDone(){
   if(!DLGL||!DLGL.n)return;
-  const mat=patch(new T.MeshStandardMaterial({color:'#9dc2d6',roughness:.06,metalness:.22,transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide}),{key:'dlgl',nosvf:1}); // 受光材質必經 patch()：lights_fragment_begin 已全域改寫，要用到它宣告的 vWP／wUv／uSh
+  // 菲涅耳玻璃：正看看得到展車，斜看映出天空與街景。受光材質必經 patch()：lights_fragment_begin 已全域改寫，要用到它宣告的 vWP／wUv／uSh
+  const mat=patch(new T.MeshStandardMaterial({color:'#a4b6be',roughness:.05,metalness:.62,transparent:true,opacity:1,depthWrite:false,side:T.DoubleSide}),{key:'dlgl2',nosvf:1,vp:'varying vec3 vNg;',vb:'vNg=mat3(modelMatrix)*normal;',fp:'varying vec3 vNg;',map:'diffuseColor.a=mix(.30,.90,pow(1.-abs(dot(normalize(cameraPosition-vWP),normalize(vNg))),2.6));'});
   const m=new T.Mesh(DLGL.build(),mat);
   m.renderOrder=7;m.userData.noH=1;GL.scene.add(m);
 }
 
-// ── 新車品牌建築風格與配車表（全使用 fleet.js 既有車款）
+// ── 新車品牌的主色與配車表（全使用 fleet.js 既有車款）
 const BRAND_STYLE={
-  tesla:  {wall:'#eceef0',trim:'#25292e',accent:'#e82127',floor:'#e6e8ea',pylon:'#1e2227',cars:['modelYJuniper','model3','modelY'],cols:['#e9edf0','#8f1522','#121417','#0b57c4','#8f959b']},
-  benz:   {wall:'#1b1e23',trim:'#2f353d',accent:'#b8c1c9',floor:'#e2e4e6',pylon:'#14171b',cars:['c300','glc'],cols:['#e9edf0','#121417','#8f959b','#334957','#c0140f']},
-  toyota: {wall:'#f0f2f3',trim:'#c8ced3',accent:'#d41b22',floor:'#eaece9',pylon:'#d41b22',cars:['cross','altis','rav4','camry','yarisCross','gr','sienta'],cols:['#f0efed','#e7e9ed','#586d73','#303540','#c0140f','#dfcdc0','#8f959b']},
-  porsche:{wall:'#23262b',trim:'#e5e2da',accent:'#c99b3b',floor:'#e8e6e0',pylon:'#1b1d21',cars:['carrera','macan'],cols:['#d7b536','#ad2432','#e9edf0','#121417','#0b57c4','#1f7a4d']},
-  audi:   {wall:'#262a30',trim:'#464d56',accent:'#bb0a30',floor:'#e2e4e7',pylon:'#1e2126',cars:['rs6'],cols:['#2861a4','#e9edf0','#121417','#8f959b','#c0140f','#1f7a4d']},
-  bmw:    {wall:'#eff2f5',trim:'#cfd6de',accent:'#1c69d4',floor:'#eaedf0',pylon:'#f2f5f8',cars:['m3','m2'],cols:['#185c47','#85b9d6','#e9edf0','#121417','#0b57c4','#c0140f']},
-  honda:  {wall:'#eff1f2',trim:'#d2d6da',accent:'#cc0000',floor:'#e8eae9',pylon:'#cc0000',cars:['crv','hrv','fit'],cols:['#e9edf0','#575c62','#b8bdc0','#80bacc','#c0140f','#121417']},
-  lexus:  {wall:'#191c20',trim:'#34383e',accent:'#bfa46b',floor:'#dfdcd4',pylon:'#14161a',cars:['nx'],cols:['#d9d5c9','#e9edf0','#121417','#334957','#8f959b','#6b1f1f']},
-  mazda:  {wall:'#1d2025',trim:'#3a3f46',accent:'#9b1623',floor:'#e4e6e8',pylon:'#1a1d21',cars:['mazda3'],cols:['#a00e21','#e9edf0','#4a4d50','#121417','#303540']},
-  ford:   {wall:'#edf0f3',trim:'#c5ccd4',accent:'#003478',floor:'#e7eaed',pylon:'#003478',cars:['focus'],cols:['#2369b6','#e9edf0','#c0140f','#8f959b','#121417']},
-  vw:     {wall:'#eef2f6',trim:'#cbd4df',accent:'#0c2340',floor:'#e8ecf0',pylon:'#0c2340',cars:['golf','id4'],cols:['#b91e23','#dfa338','#e9edf0','#0b57c4','#121417']},
-  nissan: {wall:'#eceef0',trim:'#34383d',accent:'#c3002f',floor:'#e6e8ea',pylon:'#24282d',cars:['kicks','tiida'],cols:['#d86022','#e9edf0','#7c8991','#c0140f','#121417']},
+  tesla:  {accent:'#e82127',cars:['modelYJuniper','model3','modelY'],cols:['#e9edf0','#8f1522','#121417','#0b57c4','#8f959b']},
+  benz:   {accent:'#b8c1c9',cars:['c300','glc'],cols:['#e9edf0','#121417','#8f959b','#334957','#c0140f']},
+  toyota: {accent:'#d41b22',cars:['cross','altis','rav4','camry','yarisCross','gr','sienta'],cols:['#f0efed','#e7e9ed','#586d73','#303540','#c0140f','#dfcdc0','#8f959b']},
+  porsche:{accent:'#c99b3b',cars:['carrera','macan'],cols:['#d7b536','#ad2432','#e9edf0','#121417','#0b57c4','#1f7a4d']},
+  audi:   {accent:'#bb0a30',cars:['rs6'],cols:['#2861a4','#e9edf0','#121417','#8f959b','#c0140f','#1f7a4d']},
+  bmw:    {accent:'#1c69d4',cars:['m3','m2'],cols:['#185c47','#85b9d6','#e9edf0','#121417','#0b57c4','#c0140f']},
+  honda:  {accent:'#cc0000',cars:['crv','hrv','fit'],cols:['#e9edf0','#575c62','#b8bdc0','#80bacc','#c0140f','#121417']},
+  lexus:  {accent:'#bfa46b',cars:['nx'],cols:['#d9d5c9','#e9edf0','#121417','#334957','#8f959b','#6b1f1f']},
+  mazda:  {accent:'#9b1623',cars:['mazda3'],cols:['#a00e21','#e9edf0','#4a4d50','#121417','#303540']},
+  ford:   {accent:'#003478',cars:['focus'],cols:['#2369b6','#e9edf0','#c0140f','#8f959b','#121417']},
+  vw:     {accent:'#0c2340',cars:['golf','id4'],cols:['#b91e23','#dfa338','#e9edf0','#0b57c4','#121417']},
+  nissan: {accent:'#c3002f',cars:['kicks','tiida'],cols:['#d86022','#e9edf0','#7c8991','#c0140f','#121417']},
 };
 
 // 二手車商聚落各分格店招、配色與車池
@@ -168,240 +150,48 @@ function dlPushCar(site,lx,ly,lz,localYaw,k,col,o={}){
   }
 }
 
-// ── 建構：新車品牌旗艦展間
-function buildNewDealer(site,idx){
-  const S=BRAND_STYLE[site.brand]||BRAND_STYLE.toyota;
-  const R=RNG(7001+idx*97);
-  const y0=GND.terr(site.x,site.z);
-  const b=new LB(site.x,site.z,site.rot,y0);
-  const W=site.w,D=site.d;
-  // 整片基地高質感石板前庭鋪面（留 0.5m 內縮避免擦邊）
-  b.c('#bdbab2',.78).t(2,1.5).slab(0,0,W-1,D-1,.10);
-  // 建築主體坐落於基地後半段：寬 bw、深 bd、正面櫥窗位於 zFront
-  const bw=W-4.4,bd=Math.min(14.5,D*.49),zBack=-D/2+1.2,zFront=zBack+bd,zMid=(zBack+zFront)/2;
-  const h1=5.6,h2=9.6;
-
-  // 1F 室內展間亮面地坪＋後背品牌形象牆＋兩側實牆後段
-  b.c(S.floor,.35).t(2,1.2).box(0,.06,zMid,bw-.4,.12,bd-.4);
-  b.c(S.wall,.48).t(8,1.5).box(0,0,zBack+.35,bw,h1,.7);
-  for(const sd of[-1,1]){
-    b.c(S.wall,.48).t(8,1.5).box(sd*(bw/2-.35),0,zBack+bd*.26,.7,h1,bd*.52);
-  }
-  // 室內後背發光品牌主視覺牆＋展示牆招牌
-  b.c(S.pylon,.42).t(8,1.2).box(0,.18,zBack+.88,Math.min(18,bw*.44),4.6,.22);
-  dlText(b,site.brand,0,3.2,zBack+1.04,Math.min(12,bw*.30),0,1.25);
-  // 1F 天花白光線形燈帶（照亮室內展車）
-  b.c('#eef2f4',.6).t(0).box(0,h1-.14,zMid,bw-.4,.14,bd-.4);
-  for(const lx of[-bw*.28,0,bw*.28])b.c('#fff7e6').t(7,1.9).box(lx,h1-.18,zMid+.6,bw*.20,.06,.35);
-  // 1F 中央圓形展示轉盤
-  const turZ=zMid+.8;
-  b.c('#30353b',.4).t(8).cyl(0,.14,turZ,2.75,2.75,.12,24);
-  b.c('#dfe4e8',.28).t(0).cyl(0,.26,turZ,2.62,2.62,.02,24);
-  b.c(S.accent).t(7,1.4).cyl(0,.16,turZ,2.78,2.78,.05,24);
-
-  // 1F 正面與前側落地櫥窗鋁框立柱＋透明玻璃
-  const nBay=Math.max(4,Math.round(bw/4.6));
-  b.c('#2c3238',.35).t(8);
-  for(let i=0;i<=nBay;i++){
-    const x=-bw/2+i*bw/nBay;
-    b.box(x,.1,zFront-.12,.22,h1-.1,.24);
-  }
-  // 落地門框橫樑
-  b.box(0,h1-.22,zFront-.12,bw,.26,.28);
-  b.box(0,.16,zFront-.12,bw,.12,.24);
-  // 兩側前半段窗框柱
-  for(const sd of[-1,1]){
-    b.box(sd*(bw/2-.12),h1-.22,zBack+bd*.76,.26,.26,bd*.48);
-    b.box(sd*(bw/2-.12),.1,zMid+bd*.24,.24,h1-.1,.22);
-  }
-  // 透明玻璃櫥窗（正面＋兩側前半段）
-  dlGlassQuad(b,[-bw/2+.2,.22,zFront-.10],[bw/2-.2,.22,zFront-.10],[bw/2-.2,h1-.24,zFront-.10],[-bw/2+.2,h1-.24,zFront-.10]);
-  dlGlassQuad(b,[bw/2-.10,.22,zFront-.2],[bw/2-.10,.22,zBack+bd*.52],[bw/2-.10,h1-.24,zBack+bd*.52],[bw/2-.10,h1-.24,zFront-.2]);
-  dlGlassQuad(b,[-bw/2+.10,.22,zBack+bd*.52],[-bw/2+.10,.22,zFront-.2],[-bw/2+.10,h1-.24,zFront-.2],[-bw/2+.10,h1-.24,zBack+bd*.52]);
-
-  // 2F 上層現代鋁板建築量體＋兩側商辦長窗＋企業色帶＋迎賓雨棚
-  b.c(S.wall,.45).t(8,1.6).prism(b.rect(0,zMid,bw+.4,bd+.4),h1,h2);
-  const sw=Math.min(18.0,bw*.44),sh=sw/4;
-  // 2F 正面左右深色玻璃長窗（避開中央招牌）
-  const gw=Math.max(0,(bw-sw)/2-1.8);
-  if(gw>2.5){
-    for(const sd of[-1,1])b.c('#2b3b44',.10).t(1,3.4).box(sd*(sw/2+1.0+gw/2),h1+.95,zFront+.24,gw,2.55,.12);
-  }
-  b.c(S.trim,.42).t(8,1.2).prism(b.rect(0,zMid,bw+.7,bd+.7),h2-.5,h2+.35,{cap:0});
-  // 企業識別色帶與夜間光條
-  b.c(S.accent,.38).t(0).prism(b.rect(0,zMid,bw+.78,bd+.78),h1+.1,h1+.72,{cap:0});
-  b.c('#fff5de').t(7,1.5).box(0,h1-.06,zFront+1.0,bw*.72,.08,1.5);
-  // 迎賓出挑雨棚（正面出挑 2.0m）
-  b.c(S.trim,.42).t(8).box(0,h1-.12,zFront+1.0,bw*.82,.38,2.0);
-  // 正面與側面 2F 大型品牌招牌（維持 4:1 原生字體比例）
-  dlText(b,site.brand,0,h1+2.25,zFront+.48,sw,0,1.35,sh);
-  dlText(b,site.brand,bw/2+.48,h1+2.25,zMid,Math.min(10.5,bd*.75),PI/2,1.1);
-  dlText(b,site.brand,-bw/2-.48,h1+2.25,zMid,Math.min(10.5,bd*.75),-PI/2,1.1);
-  // 展間上方的辦公樓層（濱江街一帶是 4～6 層的汽車大樓）
-  const hT=h2+(site.fl||0)*3.7;
-  if(site.fl){const Q_=b.rect(0,zMid,bw-1.2,bd-1.2);ktFloors(b,Q_,h2+.35,hT,3.7,{col:S.wall,gl:'#2b3b44',f:.46,e:.22,r:.5,t:8,tp:1.6});ktPiers(b,ktOff(Q_,.12),h2+.35,hT,4.6,.42,.34,{});b.c(S.trim,.5).t(8).prism(b.rect(0,zMid,bw-.6,bd-.6),hT,hT+.9);dlText(b,site.brand,-bw*.28,hT-1.9,zMid+bd/2-.18,Math.min(11,bw*.3),0,1.2)}
-  // 屋頂空調機組
-  b.c('#8d9396',.65).t(8).box(-bw*.25,hT+(site.fl?.9:0),zMid-1,4.8,1.8,3.2).box(bw*.25,hT+(site.fl?.9:0),zMid-1,4.2,1.5,2.8);
-
-  // 路側獨立品牌圖騰柱（Pylon Sign，放在右前角退縮處）
-  const px=W/2-3.4,pz=D/2-3.2;
-  b.c('#686d70',.8).t(2,1).box(px,0,pz,2.2,.35,1.2);
-  b.c(S.pylon,.38).t(8).box(px,.35,pz,1.8,6.8,.62);
-  b.c(S.accent,.35).t(7,1.4).box(px,.5,pz,1.88,6.5,.14);
-  dlText(b,site.brand,px,5.6,pz+.34,2.0,0,1.4,1.3);
-  dlText(b,site.brand,px,5.6,pz-.34,2.0,PI,1.4,1.3);
-
-  // 左前角小花台點綴
-  const fx=-W/2+4.2,fz=D/2-2.6;
-  b.c('#7d7a72',.85).t(2,1).box(fx,.08,fz,4.6,.48,1.8);
-  b.c('#4d7034',.9).t(16,.35).box(fx,.56,fz,4.2,.45,1.4);
-
-  // 碰撞與地標占地（包住建築主體與圖騰柱；前庭留空給玩家開進去打卡拍照）
-  b.wall(b.rect(0,zMid,bw+.8,bd+.8),0,hT+.9);
-  b.wall(b.rect(px,pz,2.2,1.3),0,7.2);
-  b.wall(b.rect(fx,fz,4.6,1.8),0,1.2);
-  b.zone(b.rect(0,0,W-1,D-1),0,hT+2.8);
-  b.done(1000);
-
-  // ── 室內展示車（3 台：中央轉盤 1 台緩慢自轉 ＋ 左右各 1 台）
-  const pickCar=i=>S.cars[i%S.cars.length];
-  const pickCol=i=>S.cols[i%S.cols.length];
-  dlPushCar(site,0,y0+.28,turZ,.45,pickCar(0),pickCol(0),{indoor:1,rotSpd:.18,head:1});
-  if(bw>=26){
-    const sx=Math.min(9.5,bw*.29);
-    dlPushCar(site,-sx,y0+.18,turZ-.4,.26,pickCar(1),pickCol(1),{indoor:1,head:.6});
-    dlPushCar(site, sx,y0+.18,turZ-.4,-.26,pickCar(2),pickCol(2),{indoor:1,head:.6});
-  }
-  // ── 戶外前庭展示車（整齊斜停面向馬路）
-  const outZ=zFront+5.6;
-  if(outZ+2.6<D/2-1.2){
-    const span=W-14.5;
-    const cnt=Math.max(3,Math.min(6,Math.floor(span/4.4)));
-    for(let i=0;i<cnt;i++){
-      const u=-span/2+(i+.5)*(span/cnt)-.8;
-      // 避開圖騰柱與花台
-      if(Math.hypot(u-px,outZ-pz)<4.5||Math.hypot(u-fx,outZ-fz)<4.5)continue;
-      const ci=i+3;
-      dlPushCar(site,u,y0+.10,outZ,.36,pickCar(ci),pickCol((ci+R.i(0,4))%S.cols.length),{indoor:0});
-    }
-  }
-}
-
-// ── 建構：二手車商聚落（多間緊鄰的台灣開放式鐵皮雨棚車行＋密集跨世代車陣）
+// ── 建構：二手車商聚落。前場是鋼構棚架，後排是玻璃辦公室與維修間；門面三種輪替（燈箱、黑格柵、彩色浪板），參考民族東路、濱江街街景 2025-02
 function buildUsedCluster(site,idx){
-  const TH=USED_THEMES[site.brand]||USED_THEMES.cd_6e;
-  const pool=CAR_POOLS[TH.pool]||CAR_POOLS.used_mix;
-  const R=RNG(9001+idx*131);
-  const y0=GND.terr(site.x,site.z);
-  const b=new LB(site.x,site.z,site.rot,y0);
-  const W=site.w,D=site.d;
-  const lots=TH.lots,nLot=lots.length;
-  const lw=(W-1.6)/nLot;
-
-  // 整座聚落的水泥瀝青場地鋪面
-  b.c('#8d8c86',.86).t(2,1.6).slab(0,0,W-.8,D-.8,.08);
-  // 場地後圍牆與左右分隔矮牆
-  b.c('#75736c',.85).t(2,1.2).box(0,.08,-D/2+.65,W-1.2,2.2,.35);
-  for(const sd of[-1,1])b.box(sd*(W/2-.65),.08,0,.35,1.6,D-1.6);
-
-  const zBack=-D/2+1.0,offD=5.6,zOffMid=zBack+offD/2,zOffFront=zBack+offD;
-  const zRoof0=zOffFront-.2,zRoof1=D/2-3.4,roofD=zRoof1-zRoof0,zRoofMid=(zRoof0+zRoof1)/2;
-
+  const TH=USED_THEMES[site.brand]||USED_THEMES.cd_6e,pool=CAR_POOLS[TH.pool]||CAR_POOLS.used_mix,R=RNG(9001+idx*131);
+  const C=srOpen(site,{col:'#85847f',t:[2,2.2]}),{b,D}=C,W=site.w,Z=site.d,lots=TH.lots,nLot=lots.length,lw=(W-1.6)/nLot;
+  // 後圍牆（空心磚＋壓頂）與左右矮牆
+  b.c('#8a877f',.88).t(25,.4).box(0,.08,-Z/2+.65,W-1.2,2.2,.3);b.c('#a5a29a',.8).t(0).box(0,2.28,-Z/2+.65,W-1.1,.1,.42);for(const sd of[-1,1]){b.c('#8a877f',.88).t(25,.4).box(sd*(W/2-.65),.08,0,.3,1.5,Z-1.6);b.c('#a5a29a',.8).t(0).box(sd*(W/2-.65),1.58,0,.42,.1,Z-1.5)}
+  const zBack=-Z/2+1.0,offD=5.6,zF=zBack+offD,z0=zF-.2,z1=Z/2-3.4,rd=z1-z0,zm=(z0+z1)/2;
   lots.forEach(([signKey,colMain,roofCol],li)=>{
-    const cx0=-((W-1.6)/2)+(li+.5)*lw;
-    const hRoof=4.5+(li%2)*.28;
-    const wUse=lw-.45;
-
-    // 1. 後方小型玻璃辦公室（或濱江外匯保修捲門工位）
-    const ow=Math.min(11.5,wUse*.48);
-    const ox=cx0-(li%2?1:-1)*(wUse*.18);
-    b.c('#e6e5de',.68).t(8,1.3).prism(b.rect(ox,zOffMid,ow,offD),0,3.5);
-    b.c(colMain,.45).t(0).prism(b.rect(ox,zOffMid,ow+.24,offD+.24),3.05,3.55,{cap:0});
-    b.c('#2b3c46',.14).t(1,3.4).box(ox,.35,zOffFront+.04,ow*.72,2.4,.12);
-    // 辦公室屋頂冷氣室外機
-    b.c('#c4c7c9',.6).t(8).box(ox-ow*.25,3.5,zOffMid,.9,.7,.5).box(ox-ow*.12,3.5,zOffMid,.9,.7,.5);
-    b.wall(b.rect(ox,zOffMid,ow+.3,offD+.3),0,3.8);
-
-    // 若是濱江外匯保修聚落，在辦公室另一側加灰色鐵捲門保修工位
-    if(TH.bay){
-      const bx=cx0+(li%2?1:-1)*(wUse*.24),bw2=Math.min(10,wUse*.42);
-      b.c('#555b60',.65).t(8,1.2).prism(b.rect(bx,zOffMid,bw2,offD),0,4.2);
-      for(const dx of[-bw2*.24,bw2*.24]){
-        b.c('#9fa4a8',.55).t(8,.6).box(bx+dx,.08,zOffFront+.04,bw2*.40,3.1,.12);
-        b.c('#e6b81c',.6).t(0).box(bx+dx,3.22,zOffFront+.08,bw2*.42,.16,.12);
-      }
-      b.wall(b.rect(bx,zOffMid,bw2+.3,offD+.3),0,4.4);
-    }
-
-    // 2. 挑高開放式鋼構鐵皮雨棚（柱子排在左右邊界與後側，中間完全淨空擺車）
-    const pCol='#43494f';
-    b.c(pCol,.48).t(8);
-    for(const sx of[-wUse/2+.35,wUse/2-.35]){
-      for(const sz of[zRoof0+.6,zRoofMid,zRoof1-.5]){
-        b.box(cx0+sx,.08,sz,.28,hRoof,.28);
-      }
-      // 縱向鋼樑
-      b.box(cx0+sx,hRoof-.22,zRoofMid,.22,.28,roofD);
-    }
-    // 橫向桁架鋼樑
-    for(const sz of[zRoof0+.6,zRoofMid,zRoof1-.5]){
-      b.box(cx0,hRoof-.20,sz,wUse,.24,.22);
-    }
-    // 浪板微斜屋頂（前略高後略低）
-    b.c(roofCol,.58).t(8,1.6).prism(
-      [[cx0-wUse/2,zRoof1],[cx0+wUse/2,zRoof1],[cx0+wUse/2,zRoof0],[cx0-wUse/2,zRoof0]],
-      hRoof,hRoof+.28
-    );
-    // 棚下高亮度白色日光燈條（2 排）
-    for(const sz of[zRoof0+roofD*.32,zRoof0+roofD*.72]){
-      b.c('#fffaf0').t(7,2.1).box(cx0,hRoof-.28,sz,wUse*.76,.06,.24);
-    }
-
-    // 3. 超大高彩度門眉橫式招牌（掛在雨棚最前方，面向馬路，嚴格保持 4:1 原生字體比例不拉伸！）
-    const fh=2.25,fy=hRoof+.20,signW=Math.min(wUse-1.4,fh*4.2);
-    b.c(colMain,.45).t(0).box(cx0,fy-.05,zRoof1-.15,wUse+.1,fh+.22,.36);
-    dlText(b,signKey,cx0,fy+fh/2,zRoof1+.09,signW,0,1.35,signW/4);
-    // 招牌投射燈臂
-    b.c('#303438',.5).t(0);
-    for(let k=0;k<4;k++){
-      const lx=cx0-wUse*.36+k*(wUse*.24);
-      b.box(lx,fy+fh+.05,zRoof1+.45,.06,.06,.95);
-      b.c('#fff5d6').t(7,1.8).box(lx,fy+fh-.02,zRoof1+.90,.28,.08,.16);
-      b.c('#303438',.5).t(0);
-    }
-
-    // 4. 台灣中古車行靈魂：簷下五彩三角旗串（紅／黃／藍／白交錯）
-    const pCols=['#e02424','#f5c518','#1c64f2','#f3f4f6','#f97316'];
-    const nFlag=Math.max(8,Math.floor(wUse/1.3));
-    for(let k=0;k<nFlag;k++){
-      const fx=cx0-wUse/2+.8+k*((wUse-1.6)/nFlag);
-      const sag=Math.sin((k+.5)/nFlag*PI)*.26;
-      const fy0=hRoof-.24-sag;
-      b.c(pCols[(k+li)%pCols.length],.65).t(0).tri([fx-.22,fy0,zRoof1-.05],[fx+.22,fy0,zRoof1-.05],[fx,fy0-.52,zRoof1-.05]);
-    }
-
-    // 5. 密集跨世代二手車車陣（前排＋後排，每間 8–10 台，車距精算確保 0 重疊！）
-    const innerW=wUse-2.4;
-    const perRow=Math.max(3,Math.min(6,Math.floor(innerW/3.7)));
-    const rowZs=roofD>=13.5?[zRoof1-3.1,zRoof1-9.6]:[zRoof1-3.6];
-    for(let ri=0;ri<rowZs.length;ri++){
-      const rz=rowZs[ri];
-      if(rz-2.8<zOffFront+.6)continue;
-      for(let ci=0;ci<perRow;ci++){
-        const u=cx0-innerW/2+(ci+.5)*(innerW/perRow);
-        const k=pool[R.i(0,pool.length-1)];
-        const col=USED_COLS[R.i(0,USED_COLS.length-1)];
-        const ang=(ri===0?.24:-.18)+(R()-.5)*.08;
-        dlPushCar(site,u,y0+.10,rz,ang,k,col,{indoor:0});
-      }
-    }
+    const cx=-((W-1.6)/2)+(li+.5)*lw,hR=4.5+(li%2)*.28,w=lw-.45,st=(li+idx)%3,x0=cx-w/2,x1=cx+w/2,sd=li%2?1:-1;
+    // 1. 辦公室：看得進去的玻璃屋
+    const ow=Math.min(11.5,w*.48),ox=cx-sd*w*.18;
+    srShow(C,{x0:ox-ow/2,x1:ox+ow/2,z0:zBack,z1:zF,h:2.95,y:.08,L:.5,R:.5,side:'#d5d3cb',bw:'#dcd9d0',fc:colMain,fr:'#6b7175',tr:9,door:ox+ow*.2});
+    b.c('#cfcdc5',.7).t(0).prism(srQ(ox-ow/2,ox+ow/2,zBack,zF),3.03,3.5);b.c(colMain,.45).t(8,1.4).prism(ktOff(srQ(ox-ow/2,ox+ow/2,zBack,zF),.14),2.98,3.52,{cap:0,bot:1});
+    for(const k of[.1,.24]){D.c('#d3d5d4',.5).t(8,.7).box(ox-ow*k,3.62,zBack+2.6,.95,.7,.42);D.c('#33383b',.6).t(0).box(ox-ow*k-.12,3.72,zBack+2.82,.5,.5,.02).box(ox-ow*k,3.5,zBack+2.6,.8,.12,.36)}
+    D.c('#cfd3d5',.22).t(8,.7).cyl(ox+ow*.36,3.9,zBack+1.5,.62,.62,1.4,16).lathe(ox+ow*.36,5.3,zBack+1.5,[[.62,0],[0,.28]],16);D.c('#7c8285',.6).t(0).box(ox+ow*.36,3.5,zBack+1.5,1,.42,1);
+    b.wall(b.rect(ox,zBack+offD/2,ow+.3,offD+.3),0,3.8);
+    // 2. 維修／美容間：浪板外牆與捲門（外匯聚落兩個工位）
+    const bw=Math.min(10,w*.40),bx=cx+sd*(w*.5-bw/2-.5),nb=TH.bay?2:1,cw=(bw-.6)/nb;
+    b.c('#8b9195',.6).t(23,.24).prism(srQ(bx-bw/2,bx+bw/2,zBack,zBack+.25),.08,4.1,{cap:0});for(const s of[-1,1])b.prism(srQ(bx+s*bw/2-.12,bx+s*bw/2+.12,zBack+.25,zF),.08,4.1,{cap:0});b.prism(srQ(bx-bw/2,bx+bw/2,zF-.2,zF),3.36,4.1,{bot:1});b.c('#6e7376',.7).t(23,.4).cap(srQ(bx-bw/2-.1,bx+bw/2+.1,zBack-.05,zF+.05),4.12);
+    for(let i=0;i<nb;i++){srRoll(C,bx-bw/2+.3+(i+.5)*cw,.08,zF,cw-.45,3.0,{op:i?.25:.8});b.c('#d9ab22',.6).t(0).box(bx-bw/2+.3+(i+.5)*cw,3.46,zF+.03,cw-.4,.14,.04)}b.wall(b.rect(bx,zBack+offD/2,bw+.3,offD+.3),0,4.4);
+    // 3. 鋼構棚架：H 型鋼柱、桁架、桁條、肋板屋面、日光燈
+    const pc='#4a5157',Z3=[z0+.6,zm,z1-.5];b.c(pc,.48).t(0);for(const x of[x0+.35,x1-.35]){for(const z of Z3){b.box(x,.08,z-.11,.26,hR,.04).box(x,.08,z+.11,.26,hR,.04).box(x,.08,z,.05,hR,.2);D.c('#8d8a83',.9).t(0).box(x,.08,z,.46,.12,.46)}b.box(x,hR-.24,zm,.2,.28,rd)}
+    for(const z of Z3){b.c(pc,.48).t(0).box(cx,hR-.12,z,w,.1,.12,0,{bot:1}).box(cx,hR-.66,z,w-.7,.08,.1,0,{bot:1});D.c(pc,.48);const n=Math.round(w/1.5),q=(w-.7)/n;for(let i=0;i<n;i++){const a=x0+.35+i*q;D.tube(i%2?[[a,hR-.6,z],[a+q,hR-.1,z]]:[[a,hR-.1,z],[a+q,hR-.6,z]],.032,5)}}
+    D.c('#5a6167',.5).t(0);for(let z=z0+.3;z<z1;z+=1.35)D.box(cx,hR-.03,z,w,.07,.07,0,{bot:1});b.c(roofCol,.55).t(23,.33).prism(srQ(x0-.05,x1+.05,z0,z1),hR+.04,hR+.13,{bot:1});for(const k of[.3,.62])b.c('#dfe9ea',.3).t(23,.33).box(x0+w*k,hR+.125,zm,1.0,.02,rd-.6);
+    for(const k of[.32,.72])for(let i=0;i<4;i++){const x=x0+w*(.14+.24*i),z=z0+rd*k;b.c('#fffaf0').t(7,-1.35).box(x,hR-.74,z,1.5,.05,.18,0,{bot:1});D.c('#c9cccc',.5).t(0).box(x,hR-.69,z,1.56,.05,.26)}
+    // 4. 門面招牌（字板維持 4:1）
+    const fh=2.25,fy=hR+.2,sw=Math.min(w-1.4,fh*4.2);
+    if(st===0){b.c(colMain,.42).t(8,1.6).box(cx,fy-.05,z1-.15,w+.1,fh+.22,.36,0,{bot:1});b.c('#d6dadb',.35).t(8);for(const y of[fy-.09,fy+fh+.15])b.box(cx,y,z1-.12,w+.16,.08,.46,0,{bot:1})}
+    else if(st===1){b.c('#1d2022',.6).t(0).box(cx,fy-.05,z1-.3,w+.1,fh+.22,.1);b.c('#303438',.5);const n=w/.24|0;for(let i=0;i<=n;i++)D.box(lerp(x0,x1,i/n),fy-.05,z1-.16,.07,fh+.22,.14);b.box(cx,fy-.1,z1-.16,w+.1,.1,.2,0,{bot:1}).box(cx,fy+fh+.15,z1-.16,w+.1,.1,.2);b.c(colMain,.45).box(cx,fy+fh/2-sw/8-.12,z1-.06,sw+.24,sw/4+.24,.16,0,{bot:1})}
+    else{b.c(colMain,.5).t(23,.26).box(cx,fy-.05,z1-.15,w+.1,fh+.22,.3,0,{bot:1});b.c('#e9ebea',.4).t(0).box(cx,fy+fh/2-sw/8-.1,z1-.02,sw+.2,sw/4+.2,.14,0,{bot:1}).box(cx,fy+fh+.17,z1-.15,w+.14,.1,.38)}
+    dlText(b,signKey,cx,fy+fh/2,z1+(st===2?.07:st===1?.04:.05),sw,0,1.35,sw/4);
+    {const gap=(w-sw)/2-.5,tw=Math.min(gap*.8,6.4);if(tw>2.2)[-1,1].forEach((e,i)=>ltText(b,'sr_v'+(1+i),cx+e*(sw/2+.25+gap/2),fy+fh/2,z1+.06,tw,0,.9))} // 門楣兩側大字
+    b.c('#4a5157',.5).t(0);for(const x of[x0+w*.1,cx,x1-w*.1])D.tube([[x,hR+.1,z1-1.5],[x,fy+fh-.2,z1-.35]],.04,5);
+    for(let k=0;k<4;k++){const x=cx-w*.36+k*w*.24;D.c('#303438',.5).t(0).tube([[x,fy+fh+.1,z1-.1],[x,fy+fh+.34,z1+.5],[x,fy+fh+.26,z1+.85]],.025,5).box(x,fy+fh+.12,z1+.9,.34,.14,.2);D.c('#fff5d6').t(7,1.8).box(x,fy+fh+.10,z1+.9,.28,.03,.15,0,{bot:1})}
+    // 5. 三角旗串、直立布條、直式燈箱
+    const pC=['#d52b2b','#eebd1c','#2463c4','#eceeec','#e8772a'],nf=Math.max(8,Math.floor(w/.62));for(let k=0;k<nf;k++){const u=x0+.5+(k+.5)*(w-1)/nf,g=y=>hR-.16-Math.abs(Math.sin((k+.5)/nf*PI*3))*.34-y,f=(hash2(u,li)-.5)*.16,q=(w-1)/nf*.42;D.c(pC[(k+li)%5],.7).t(0).tri([u-q,g(0),z1+.12],[u,g(.5),z1+.12+f],[u+q,g(0),z1+.12]).tri([u+q,g(0),z1+.12],[u,g(.5),z1+.12+f],[u-q,g(0),z1+.12])}
+    {const x=x0+.35,k='sr_u'+(1+(li+idx)%4),y=2.35;b.c('#d6dadb',.4).t(0).box(x,y-1.08,z1-.08,.84,2.16,.26,0,{bot:1});for(const s of[0,PI])ltText(b,k,x,y,z1-.08+(s?-1:1)*.145,.78,s,.9);for(const[u,q]of[[ox-ow/2+.7,(li+1)%4],[ox+ow/2-.7,(li+2)%4]])ltText(D,'sr_u'+(1+q),u,1.75,zF+.03,.62,0,.8)}
+    // 6. 車陣：前後兩排，每間 6–12 台
+    const iw=w-2.4,pr=Math.max(3,Math.min(6,Math.floor(iw/3.7))),rows=rd>=13.5?[z1-3.1,z1-9.6]:[z1-3.6];
+    rows.forEach((rz,ri)=>{if(rz-2.8<zF+.6)return;for(let ci=0;ci<pr;ci++)dlPushCar(site,cx-iw/2+(ci+.5)*(iw/pr),C.y0+.10,rz,(ri===0?.24:-.18)+(R()-.5)*.08,pool[R.i(0,pool.length-1)],USED_COLS[R.i(0,USED_COLS.length-1)],{indoor:0})});
   });
-
-  // 左右後圍牆碰撞
-  b.wall(b.rect(0,-D/2+.65,W-1.2,.45),0,2.4);
-  for(const sd of[-1,1])b.wall(b.rect(sd*(W/2-.65),0,.45,D-1.6),0,1.8);
-  b.zone(b.rect(0,0,W-.8,D-.8),0,6.8);
-  b.done(950);
+  b.wall(b.rect(0,-Z/2+.65,W-1.2,.45),0,2.4);for(const s of[-1,1])b.wall(b.rect(s*(W/2-.65),0,.45,Z-1.6),0,1.8);srDone(C,7.6);
 }
 
 // ── 濱江街地標（街景 2025-02：D5、W01、W05、X01）：忠泰紅磚拱大樓、松山雷達站、中油加油站
@@ -454,9 +244,10 @@ function lmDealers(){
   dlInitTex();
   DLGL=new GB({position:3,normal:3});
   DL_SITES.forEach((site,i)=>{
-    if(site.kind==='new')buildNewDealer(site,i);
+    if(site.kind==='new'){try{SRB[site.id](site)}catch(e){console.error('LMK '+site.id+' '+(e.stack||e))}} // 逐棟建模，見 lm_showroom.js
     else buildUsedCluster(site,i);
   });
+  ltDone(1500);
   lmBinjiang();
   dlTexDone();
   dlGlassDone();

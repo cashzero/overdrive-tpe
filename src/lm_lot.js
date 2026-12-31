@@ -9,13 +9,13 @@
 //   ltDef(名稱,寬,高,畫法) ＋ ltText(b,名稱,…)  招牌圖集（畫布透明處鏤空，可做立體字）；地標函式結尾呼叫 ltDone()
 //   ktHoard 工地圍籬、ktPath 曲線步道、ktRound 圓角環、ktStrat 沿環貼面、ltQuad 任意四點貼圖集、ktBed 花床、L.grove 隨機種樹、ktCut 清掉壓到某條線的一般建物
 const LTA={R:{},D:[],g:null,m:null};
-const ltDef=(k,w,h,f)=>LTA.D.push([k,w,h,f]);
+const ltDef=(k,w,h,f,s=.75)=>LTA.D.push([k,w,h,f,s]); // s：圖集倍率，大面積看板可調低，圖集上限 2048×4096
 const LT_L='"Arial Black","Helvetica Neue",Arial,"Noto Sans TC","Microsoft JhengHei",sans-serif';
 // 置中縮放文字（超過寬度自動縮小）
 function ltFit(g,t,x,y,w,px,o={}){let f=px;if(o.ls)g.letterSpacing=o.ls+'px';const F=()=>g.font=`${o.st||''} ${o.wt||900} ${f}px ${o.ff||F_B}`;F();while(g.measureText(t).width>w&&f>8){f-=2;F()}g.textAlign=o.al||'center';g.textBaseline='middle';if(o.sk){g.strokeStyle=o.sk;g.lineWidth=o.lw||4;g.lineJoin='round';g.strokeText(t,x,y)}g.fillStyle=o.col||'#fff';g.fillText(t,x,y)}
 // 單色底文字看板
 const ltPlate=(k,t,bg,fg,o={})=>ltDef(k,o.w||512,o.h||128,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);if(o.bar){g.fillStyle=o.bar;g.fillRect(0,h*.88,w,h*.12)}ltFit(g,t,w/2,h*(o.sub?.40:.52),w*.88,h*(o.sub?.46:.60),{col:fg,st:o.st,ff:o.ff,wt:o.wt});if(o.sub)ltFit(g,o.sub,w/2,h*.76,w*.88,h*.22,{col:o.sc||fg,wt:700})});
-function ltInit(){if(LTA.t)return;const S=2048,K=.75,L=[];let x=0,y=0,rh=0;/* 先排版、再依需要的高度開畫布 */for(const[k,W0,H0,f]of[...LTA.D].sort((a,b)=>b[2]-a[2])){const w=Math.round(W0*K),h=Math.round(H0*K);if(x+w+8>S){x=0;y+=rh+8;rh=0}L.push([k,W0,H0,f,x,y,w,h]);x+=w+8;rh=Math.max(rh,h)}
+function ltInit(){if(LTA.t)return;const S=2048,L=[];let x=0,y=0,rh=0;/* 先排版、再依需要的高度開畫布 */for(const[k,W0,H0,f,K]of[...LTA.D].sort((a,b)=>b[2]*b[4]-a[2]*a[4])){const w=Math.round(W0*K),h=Math.round(H0*K);if(x+w+8>S){x=0;y+=rh+8;rh=0}L.push([k,W0,H0,f,x,y,w,h]);x+=w+8;rh=Math.max(rh,h)}
   const N=Math.min(4096,Math.ceil((y+rh+8)/256)*256),cv=mkC(S,N),g=cv.getContext('2d');for(const[k,W0,H0,f,x,y,w,h]of L){if(y+h+8>N){console.error('招牌圖集放不下',k);break}g.save();g.translate(x+4,y+4);g.beginPath();g.rect(0,0,w,h);g.clip();g.scale(w/W0,h/H0);f(g,W0,H0);g.restore();LTA.R[k]=[(x+5)/S,(y+5)/N,(x+3+w)/S,(y+3+h)/N,w/h]}
   const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=GL.aniso||4;t.needsUpdate=true;LTA.t=t}
 function ltText(b,k,x,y,z,w,ry=0,em=.8,h){ltInit();const q=LTA.R[k];if(!q)return b;LTA.g??=new GB({position:3,normal:3,aU:3});const H=h||w/q[4];b.push(x,y,z,ry);const e=b.M.elements,P=[[-w/2,-H/2],[w/2,-H/2],[w/2,H/2],[-w/2,H/2]].map(([a,c])=>[e[0]*a+e[4]*c+e[12],e[1]*a+e[5]*c+e[13],e[2]*a+e[6]*c+e[14]]),n=[e[8],e[9],e[10]],U=[[q[0],1-q[3]],[q[2],1-q[3]],[q[2],1-q[1]],[q[0],1-q[1]]];LTA.g.quad(...P.map((p,i)=>LTA.g.v({position:p,normal:n,aU:[...U[i],em]})));return b.pop()}
