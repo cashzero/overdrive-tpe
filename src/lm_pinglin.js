@@ -9,7 +9,7 @@ const PL_SG=[['坪林包種茶','#1f6b45','#fff'],['文山包種茶','#8c1d1d','
 PL_SG.forEach(([t,b,c],i)=>ltDef('pl_s'+i,120,520,(g,w,h)=>{g.fillStyle=b;g.fillRect(0,0,w,h);g.strokeStyle=c;g.lineWidth=5;g.strokeRect(8,8,w-16,h-16);g.fillStyle=c;const n=t.length,p=(h-50)/n;[...t].forEach((k,j)=>ltFit(g,k,w/2,25+p*(j+.5)+4,w-34,Math.min(86,p*.94)))},.5));
 
 // 市區、河岸不長樹；河灘改裸地，河南岸與東岸平地是茶園
-{const v0=lmView;lmView=function(){v0();const P=M.pl,C=WD.coverPx;if(!P||!C||!plRib())return;const W=WD.coverW,set=(x,z,r,f)=>{for(let j=Math.floor(-r/4);j<=r/4+1;j++)for(let i=Math.floor(-r/4);i<=r/4+1;i++){const X=x+i*4,Z=z+j*4;if(Math.hypot(i*4,j*4)>r+1)continue;const k=(((Z-M.b[1])/4|0)*W+((X-M.b[0])/4|0))*4;if(k>=0&&k<C.length)f(k)}},
+{const v0=lmView;lmView=function(){v0();const P=M.pl,C=WD.coverPx;if(!P||!C||!plRib())return;const W=WD.coverW;/* 北勢溪到新店溪：河床與岸邊不長樹 */for(const q of M.stream||[])for(let i=0;i<q.p.length;i++){const[x,z,,hw]=q.p[i],r=hw+6;for(let j=Math.floor(-r/4);j<=r/4+1;j++)for(let k=Math.floor(-r/4);k<=r/4+1;k++)if(Math.hypot(k*4,j*4)<=r)C[(((z+j*4-M.b[1])/4|0)*W+((x+k*4-M.b[0])/4|0))*4+3]=0}const set=(x,z,r,f)=>{for(let j=Math.floor(-r/4);j<=r/4+1;j++)for(let i=Math.floor(-r/4);i<=r/4+1;i++){const X=x+i*4,Z=z+j*4;if(Math.hypot(i*4,j*4)>r+1)continue;const k=(((Z-M.b[1])/4|0)*W+((X-M.b[0])/4|0))*4;if(k>=0&&k<C.length)f(k)}},
   lawn=k=>{C[k+3]=0},bare=lawn,tea=lawn,/* 底色已寫在 M.cover，這裡只清掉樹 */
   walk=(L,st,f)=>{for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/st));for(let k=0;k<=n;k++)f(lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n))}};
   for(const T_ of[[[2650,5972],[2930,5958],[2960,5992],[2890,6030],[2660,6034]],[[3262,5760],[3322,5640],[3362,5640],[3352,5716],[3290,5800]],[[3080,5985],[3180,5975],[3190,6015],[3090,6030]]])for(let z=5600;z<6050;z+=4)for(let x=2640;x<3380;x+=4)if(ktIn(T_,x,z))set(x,z,1,tea);
@@ -24,17 +24,27 @@ function plRock(D,x,y,z,s,col,h){const n=6,q=Array.from({length:n},(_,i)=>.68+.5
 function plPot(b,CL='#4a1f15'){b.c(CL,.38).t(0);b.lathe(0,0,0,[[2.0,0],[2.3,.15],[3.2,1.1],[3.55,2.3],[3.3,3.4],[2.5,4.2],[1.7,4.5],[1.75,4.75]],36,{smooth:1});b.lathe(0,4.65,0,[[1.95,0],[1.9,.2],[1.2,.75],[.4,.95],[.3,1.1],[.55,1.4],[.5,1.7],[0,1.95]],28,{smooth:1});b.tube([[3.0,1.4,0],[4.2,1.9,0],[4.9,2.9,0],[5.3,4.1,0],[5.7,4.7,0]],[.85,.62,.46,.36,.34],16);const H=[];for(let i=0;i<=14;i++){const t=i/14*PI;H.push([-2.7-Math.sin(t)*2.6,2.2+Math.cos(t)*1.75,0])}b.tube(H,.34,12)}
 
 // ── 北勢溪：堰上游是平靜深潭，下游水淺、石頭多
-function plRiver(){const P=M.pl,g=new GB({position:3,normal:3,aF:2}),[a,c]=[P.weir[0],P.weir.at(-1)],l=Math.hypot(c[0]-a[0],c[1]-a[1]);let nx=-(c[1]-a[1])/l,nz=(c[0]-a[0])/l;const inn=(R,x,z)=>ktIn(R,x,z);if(!inn(P.rv[1],(a[0]+c[0])/2+nx*6,(a[1]+c[1])/2+nz*6)){nx=-nx;nz=-nz}
-  P.rv.forEach((R,k)=>{const V=R.slice(0,-1).map(p=>new T.Vector2(p[0],-p[1])),id=R.slice(0,-1).map(p=>g.v({position:[p[0],P.WL[k],p[1]],normal:[0,1,0],aF:[k,0]}));for(const[i,j,m]of T.ShapeUtils.triangulateShape(V,[])){const s=(V[j].x-V[i].x)*(V[m].y-V[i].y)-(V[m].x-V[i].x)*(V[j].y-V[i].y);s>0?g.ix.push(id[i],id[j],id[m]):g.ix.push(id[i],id[m],id[j])}});
-  {const e=.9,q=[[a[0],P.WL[0]+.02,a[1]],[c[0],P.WL[0]+.02,c[1]],[c[0]+nx*2.6,P.WL[1]-.05,c[1]+nz*2.6],[a[0]+nx*2.6,P.WL[1]-.05,a[1]+nz*2.6]].map(p=>g.v({position:p,normal:[nx*.5,.8,nz*.5],aF:[1,1]}));const s=(c[0]-a[0])*nz-(c[1]-a[1])*nx;s<0?g.quad(q[0],q[1],q[2],q[3]):g.quad(q[3],q[2],q[1],q[0])}
-  const m=addMesh(g.build(),patch(new T.MeshStandardMaterial({roughness:.1,metalness:0}),{key:'plrv',nosvf:1,u:{uWr:{value:new T.Vector4(a[0],a[1],c[0],c[1])},uWn:{value:new T.Vector2(nx,nz)}},vp:'attribute vec2 aF;varying vec2 vF;',vb:'vF=aF;',fp:'varying vec2 vF;uniform vec4 uWr;uniform vec2 uWn;float gFo;',
-   map:`vec2 p=vWP.xz;vec2 fl=vec2(uWn)*uTime;float far_=length(vWP-cameraPosition);float a0=texture2D(uNoise,p*.021-fl*.006).r,a1=texture2D(uNoise,p*.083-fl*.021).g,a2=texture2D(uNoise,mat2(.8,.6,-.6,.8)*p*.19-fl*.040).b*.6+texture2D(uNoise,mat2(.34,.94,-.94,.34)*p*.43-fl*.07).g*.4;
-    float dw=dot(p-uWr.xy,uWn);float sh=vF.x*smoothstep(.44,.64,a0*.7+texture2D(uNoise,p*.0085).g*.45);
+// 水面材質；aP＝水紋座標（河段用 [離中心, 沿河里程]，水紋才會順著彎道流）、aF＝[淺灘, 堰面]、wr 堰的位置、wn 水流方向
+function plWater(g,wr,wn){const m=addMesh(g.build(),patch(new T.MeshStandardMaterial({roughness:.1,metalness:0}),{key:'plrv',nosvf:1,u:{uWr:{value:new T.Vector4(...wr)},uWn:{value:new T.Vector2(...wn)}},vp:'attribute vec2 aF,aP;varying vec2 vF,vP;',vb:'vF=aF;vP=aP;',fp:'varying vec2 vF,vP;uniform vec4 uWr;uniform vec2 uWn;float gFo;',
+   map:`vec2 p=vP;vec2 fl=vec2(uWn)*uTime;float far_=length(vWP-cameraPosition);float a0=texture2D(uNoise,p*.021-fl*.006).r,a1=texture2D(uNoise,p*.083-fl*.021).g,a2=texture2D(uNoise,mat2(.8,.6,-.6,.8)*p*.19-fl*.040).b*.6+texture2D(uNoise,mat2(.34,.94,-.94,.34)*p*.43-fl*.07).g*.4;
+    float dw=dot(vWP.xz-uWr.xy,uWn);float sh=vF.x*smoothstep(.44,.64,a0*.7+texture2D(uNoise,p*.0085).g*.45);
     vec3 dp=mix(vec3(.013,.034,.024),vec3(.026,.052,.031),a0);vec3 lo=mix(vec3(.030,.040,.024),vec3(.066,.064,.040),a1);vec3 c=mix(dp,lo,sh*.75);
     float rif=sh*smoothstep(.66,.84,a2*.66+a1*.36);float wf=vF.x*smoothstep(13.,.5,dw)*step(-.5,dw)*smoothstep(.34,.62,a2*.6+a1*.5);gFo=clamp(rif*.7+wf,0.,1.);
     if(vF.y>.5){float st=texture2D(uNoise,vec2(dot(p,vec2(-uWn.y,uWn.x))*.35,vWP.y*.10+uTime*.32)).r;gFo=mix(.35,1.,smoothstep(.36,.62,st));}
-    c=mix(c,vec3(.62,.67,.66),gFo*.85);diffuseColor.rgb=c;`,rough:'roughnessFactor=mix(.09,.75,gFo);',
-   norm:`{vec2 q=vWP.xz;vec2 f=vec2(uWn)*uTime;float k=smoothstep(260.,20.,length(vWP-cameraPosition));vec2 b=texture2D(uNoise,q*.11-f*.03).rg+texture2D(uNoise,q*.37-f*.07).gb*.6-.8;normal=normalize(normal+(viewMatrix*vec4(b.x,0.,b.y,0.)).xyz*(.04+.06*vF.x)*k);}`}),{ro:0});m.userData.noH=1;
+    float ct=clamp(-vF.y,0.,1.);gFo*=1.-ct;c=mix(mix(c,vec3(.013,.041,.040),ct),vec3(.62,.67,.66),gFo*.85);diffuseColor.rgb=c;`,/* ct：接近市區的河段，水色與倒影漸變成市區河水的做法 */lp:'reflectedLight.indirectSpecular*=1.-uRefl*clamp(-vF.y,0.,1.);',out:'{float ct=clamp(-vF.y,0.,1.)*uRefl;if(ct>.03)gl_FragColor.a=.62-.6*ct;}',rough:'roughnessFactor=mix(.09,.75,gFo);',
+   norm:`{vec2 q=vP;vec2 f=vec2(uWn)*uTime;float k=smoothstep(260.,20.,length(vWP-cameraPosition));vec2 b=texture2D(uNoise,q*.11-f*.03).rg+texture2D(uNoise,q*.37-f*.07).gb*.6-.8;normal=normalize(normal+(viewMatrix*vec4(b.x,0.,b.y,0.)).xyz*(.04+.06*vF.x)*k);}`}),{ro:0});m.userData.noH=1;}
+// 坪林以下到新店溪：M.stream＝[{p:[[x,z,水位,半寬]…]}]，由上游往下游。河谷開挖在 hf.bin（data/work/bs_0101）
+function plStream(){for(const q of M.stream||[]){const P=q.p,g=new GB({position:3,normal:3,aF:2,aP:2}),O=[-1,-.55,0,.55,1],n=P.length;let s=0,pv=null;
+    for(let i=0;i<n;i++){const[x,z,y,hw]=P[i],a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,sl=(a[2]-b[2])/l,e=Math.hypot(1,sl);if(i)s+=Math.hypot(x-P[i-1][0],z-P[i-1][1]);
+      /* 兩側多鋪 6 m 藏進岸坡；坡度大的河段水淺、浪花多 */const W=hw+6,sh=clamp(.25+sl*26),v=O.map(o=>g.v({position:[x+nx*o*W,y,z+nz*o*W],normal:[dx/l*sl/e,1/e,dz/l*sl/e],aF:[sh,-clamp((i-n*.8)/(n*.15))],aP:[o*W,s]}));
+      if(pv)for(let k=0;k<4;k++)g.quad(pv[k],pv[k+1],v[k+1],v[k]);pv=v}
+    plWater(g,[1e7,1e7,1e7,1e7],[0,1]);
+    // 溪石：坪林往下游 900 m，接續橋下的河灘
+    const D=new KB(0,0,0),r=RNG(417);for(let i=0;i<Math.min(150,n-1);i++)for(let k=0;k<5;k++){const[x,z,y,hw]=P[i],a=P[i+1],l=Math.hypot(a[0]-x,a[1]-z)||1,o=(r()<.5?-1:1)*hw*r.r(.72,1.1),t=r.r(0,l),s_=r()<.08?r.r(1,1.8):r()<.4?r.r(.5,.95):r.r(.22,.5);if(r()<.35)continue;plRock(D,x+(a[0]-x)/l*t-(a[1]-z)/l*o,y-.05+(Math.abs(o)>hw*.95?.3:0),z+(a[1]-z)/l*t+(a[0]-x)/l*o,s_,['#8c877b','#a19b8d','#77736a','#6a675f'][r.i(0,3)],i*5+k)}D.done(520)}}
+function plRiver(){const P=M.pl,g=new GB({position:3,normal:3,aF:2,aP:2}),[a,c]=[P.weir[0],P.weir.at(-1)],l=Math.hypot(c[0]-a[0],c[1]-a[1]);let nx=-(c[1]-a[1])/l,nz=(c[0]-a[0])/l;const inn=(R,x,z)=>ktIn(R,x,z);if(!inn(P.rv[1],(a[0]+c[0])/2+nx*6,(a[1]+c[1])/2+nz*6)){nx=-nx;nz=-nz}
+  P.rv.forEach((R,k)=>{const V=R.slice(0,-1).map(p=>new T.Vector2(p[0],-p[1])),id=R.slice(0,-1).map(p=>g.v({position:[p[0],P.WL[k],p[1]],normal:[0,1,0],aF:[k,0],aP:[p[0],p[1]]}));for(const[i,j,m]of T.ShapeUtils.triangulateShape(V,[])){const s=(V[j].x-V[i].x)*(V[m].y-V[i].y)-(V[m].x-V[i].x)*(V[j].y-V[i].y);s>0?g.ix.push(id[i],id[j],id[m]):g.ix.push(id[i],id[m],id[j])}});
+  {const e=.9,q=[[a[0],P.WL[0]+.02,a[1]],[c[0],P.WL[0]+.02,c[1]],[c[0]+nx*2.6,P.WL[1]-.05,c[1]+nz*2.6],[a[0]+nx*2.6,P.WL[1]-.05,a[1]+nz*2.6]].map(p=>g.v({position:p,normal:[nx*.5,.8,nz*.5],aF:[1,1],aP:[p[0],p[2]]}));const s=(c[0]-a[0])*nz-(c[1]-a[1])*nx;s<0?g.quad(q[0],q[1],q[2],q[3]):g.quad(q[3],q[2],q[1],q[0])}
+  plWater(g,[a[0],a[1],c[0],c[1]],[nx,nz]);
   // 攔河堰
   const b=new KB(0,0,0),D=new KB(0,0,0);b.c('#8d8a80',.85).t(17,.9).bar([[a[0]-nx*.9,P.WL[1]-3,a[1]-nz*.9],[c[0]-nx*.9,P.WL[1]-3,c[1]-nz*.9]],1.7,P.WL[0]-P.WL[1]+2.94);
   // 溪石：下游岸邊與淺灘
@@ -150,4 +160,4 @@ function plApron(){const P=M.pl,r=plRib(),b=new KB(0,0,0),MX=3.4,S=P.st.filter(s
 // 街道盡頭：路照實地做到這裡，先以紐澤西護欄封住（日後延長 M.pl.st 即可）
 function plEnds(){for(const q of M.pl.end||[]){const[x,z,y,tx,tz,w]=q,k={x,y,z,nx:-tz,nz:tx,tx,tz,w,n:'',jb:1};shutNJ(k);for(const d of[-1,1]){const a=[x+tz*w,z-tx*w],c=[x-tz*w,z+tx*w];WD.walls.add(a[0],a[1],c[0],c[1],{x:a[0]+tx*.3*d,z:a[1]+tz*.3*d,X:c[0]+tx*.3*d,Z:c[1]+tz*.3*d,nx:tx*d,nz:tz*d,y0:y-1,y1:y+1.1,bar:1})}}}
 
-function lmPinglin(){if(!M.pl||!plRib())return;const X=LB.X;LB.X=null;for(const f of[plRiver,plBridges,plFork,plMuseum,plField,plEnds]){LMK.fn_=f.name;try{f()}catch(e){console.error('LMK '+f.name+' '+(e.stack||e))}}LB.X=X}
+function lmPinglin(){if(!M.pl||!plRib())return;const X=LB.X;LB.X=null;for(const f of[plRiver,plStream,plBridges,plFork,plMuseum,plField,plEnds]){LMK.fn_=f.name;try{f()}catch(e){console.error('LMK '+f.name+' '+(e.stack||e))}}LB.X=X}
