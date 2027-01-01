@@ -362,11 +362,13 @@ function bridgeJoints(){const g=new GB({position:3,normal:3,color:3}),q={};GND.j
 // 梁深：引道段離地不高時改用較淺的梁，橋下至少留 4 m（實地跨街短跨多為淺梁）
 const xwTh=(t,y,g)=>clamp(y-g-4,.6,XTH(t));
 // 區域邊界：施工封閉（路障模型在 lmShut）
+// 已放施工圍籬（M.drive 的 shut 第 10 欄）的封閉端不再放一般護欄
+const hoarded=(x,z)=>(M.drive||[]).some(q=>q[0]==='shut'&&q[9]&&Math.hypot(q[1]-x,q[2]-z)<14);
 function shutStreets(){WD.shutSt=1;const dg=new Map();for(const e of NAV.E)for(const k of[e.a,e.b])dg.set(k,(dg.get(k)||0)+1);
-  for(const e of NAV.E){if(!'ABCD'.includes(e.t)||e.L<20)continue;for(const k of[0,1]){if(dg.get(k?e.b:e.a)!==1)continue;const q=NAV.at(e,k?e.L-3:3,{}),nx=-q.tz,nz=q.tx,w=e.w+.6;(WD.shut??=[]).push({x:q.x,y:q.y,z:q.z,nx,nz,tx:q.tx*(k?1:-1),tz:q.tz*(k?1:-1),w,n:e.n});
+  for(const e of NAV.E){if(!'ABCD'.includes(e.t)||e.L<20)continue;for(const k of[0,1]){if(dg.get(k?e.b:e.a)!==1)continue;const q=NAV.at(e,k?e.L-3:3,{}),nx=-q.tz,nz=q.tx,w=e.w+.6;if(hoarded(q.x,q.z))continue;(WD.shut??=[]).push({x:q.x,y:q.y,z:q.z,nx,nz,tx:q.tx*(k?1:-1),tz:q.tz*(k?1:-1),w,n:e.n});
     for(const d of[-1,1])WD.walls.add(q.x-nx*w,q.z-nz*w,q.x+nx*w,q.z+nz*w,{x:q.x-nx*w+q.tx*.3*d,z:q.z-nz*w+q.tz*.3*d,X:q.x+nx*w+q.tx*.3*d,Z:q.z+nz*w+q.tz*.3*d,nx:q.tx*d,nz:q.tz*d,y0:q.y-1,y1:q.y+1.1,bar:1})}}}
 function shutEnds(r){if(!WD.shutSt)shutStreets();
-  if(r.shut)for(const e of[0,1])if(r.shut[e]){const w=r.wv?r.wv.at(-e):r.w;const L=r.s.at(-1),o_=r.n==='國道5號'?49:2.5/* 南港隧道口外 9 m */;/* 封閉支線：路口停止線後 8 m 一排，路面盡頭再一排 */for(const f of r.stub?[r.cut?L-r.cut[0]-8:31,2]:[o_]){const s=e?L-f:f,q=ribAt(r,s),nx=-q.tz,nz=q.tx;(WD.shut??=[]).push({x:q.x,y:q.y,z:q.z,nx,nz,tx:q.tx*(e?1:-1),tz:q.tz*(e?1:-1),w,n:r.n,jb:r.stub?f===2?2:1:0});
+  if(r.shut)for(const e of[0,1])if(r.shut[e]){const w=r.wv?r.wv.at(-e):r.w;const L=r.s.at(-1),o_=r.n==='國道5號'?49:2.5/* 南港隧道口外 9 m */;/* 封閉支線：路口停止線後 8 m 一排，路面盡頭再一排 */for(const f of r.stub?[r.cut?L-r.cut[0]-8:31,2]:[o_]){const s=e?L-f:f,q=ribAt(r,s),nx=-q.tz,nz=q.tx;if(hoarded(q.x,q.z))continue;(WD.shut??=[]).push({x:q.x,y:q.y,z:q.z,nx,nz,tx:q.tx*(e?1:-1),tz:q.tz*(e?1:-1),w,n:r.n,jb:r.stub?f===2?2:1:0});
     for(const d of[-1,1])WD.walls.add(q.x-nx*w,q.z-nz*w,q.x+nx*w,q.z+nz*w,{x:q.x-nx*w+q.tx*.3*d,z:q.z-nz*w+q.tz*.3*d,X:q.x+nx*w+q.tx*.3*d,Z:q.z+nz*w+q.tz*.3*d,nx:q.tx*d,nz:q.tz*d,y0:q.y-1,y1:q.y+1.1,bar:1})}}}
 // 橋面寬逐點變化：斷面以最大寬 r.w 描述，MW 換算成該點的實際橫距
 const ribW=(r,s)=>{if(!r.wv)return r.w;let a=0,b=r.s.length-1;s=clamp(s,0,r.s[b]);while(b-a>1){const m=a+b>>1;r.s[m]<=s?a=m:b=m}return lerp(r.wv[a],r.wv[b],(s-r.s[a])/((r.s[b]-r.s[a])||1))};

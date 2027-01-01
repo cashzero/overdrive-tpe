@@ -1,6 +1,6 @@
 // ───────── 艋舺龍山寺、行天宮、北門、景福門、國立故宮博物院 ─────────
-// 輪廓依 OSM，高度與分段依實景照片量測；龍山寺 1:1，行天宮 .85，故宮 .72 放進遊戲街廓
-const LSX=ktXf(-2788.5,566.2,-0.1745,1),HTX=ktXf(-690,-1446.5,0.0000,0.84),NPX=ktXf(180.5,-3801.8,0.3490,0.72);
+// 輪廓依 OSM，高度與分段依實景照片量測；龍山寺 .74（2027-01-01 移回西園路、廣州街口的實際街廓），行天宮 .85，故宮 .72 放進遊戲街廓
+const LSX=ktXf(-2956,476,-0.3491,.74),HTX=ktXf(-690,-1446.5,0.0000,0.84),NPX=ktXf(180.5,-3801.8,0.3490,0.72);
 const KLS={...KTP.tai,door:'#3a1c16',stud:0,tile:'#94603f',ridge:'#6f4636',col:'#5a2a20',wall:'#8f8b7e',stone:'#55544e',trim:'#46604f',beam:'#7a5426',cell:'#4a2218',kou:'#6e4a22',alt:'#4c2a1a',back:'#2a140e',raf:'#5a2f22',sof:'#3e1e16',hi:'#a8813a',in:'#22100c',fig:1},KHT={...KTP.tai,tile:'#81503a',wall:'#8f4c38',stone:'#8f908c'};
 // ── 龍山寺
 function lsTemple(){const A0=0,hall=(o)=>{const b=new KB(0,0,0),D=new KB(0,0,0);ktTaiHall(b,D,{P:KLS,...o});b.done();D.done(620)};
