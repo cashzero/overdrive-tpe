@@ -26,7 +26,7 @@ const MV_ICS=[
   {id:'ic_jianguo_xinhai',n:'建國・辛亥高架',tag:'建國・辛亥',grp:'快速道路樞紐',x:-540,z:1340,d:560,p:42},
   {id:'ic_shuiyuan_keelung',n:'水源・基隆路高架',tag:'水源・基隆',grp:'快速道路樞紐',x:-710,z:2420,d:540,p:42},
   {id:'ic_xinsheng_dazhi',n:'新生・圓山・大直',tag:'新生・國1',grp:'快速道路樞紐',x:-1320,z:-2300,d:540,p:42},
-  {id:'ic_zhoumei_fuguo',n:'洲美・福國交流道',tag:'洲美快',grp:'快速道路樞紐',x:-2370,z:-3650,d:560,p:42},
+  {id:'ic_zhoumei_fuguo',n:'洲美・福國交流道',tag:'洲美快',grp:'快速道路樞紐',x:-2560,z:-3720,d:620,p:42},
 ];
 // 開發版支援提前並行 prefetch，取用一次即釋放快取以免佔用記憶體。
 const _asset=asset,_isPack=!!document.getElementById('pk:map.json'),_preC=new Map();
