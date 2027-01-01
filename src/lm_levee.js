@@ -1,7 +1,7 @@
 // 堤防道路的共用元件：防洪牆（素牆、彩繪、爬藤）、抽水站閘門塔、牆邊樓梯。全部由地圖資料指定，程式裡不寫座標。
 //   M.lev ＝[[x,z,…]…]（×10），一般段，牆高 3.6 m
 //   M.levLow＝[[x,z,半徑,牆高]…]（公尺），一般段在這附近逐節降到指定高度（橋面被上方高架壓低、又要從堤防上方過的地方）
-//   M.levH＝[[牆高,樣式,[x,z,…]]…]（折線 ×10），樣式 c 素牆、m 彩繪、v 整面爬藤、p 牆腳花台加零星藤蔓、i 混凝土牆爬藤（疏密連續變化，無花台）、s 混凝土牆零星藤蔓（無花台）；折線走向的左手邊是馬路。上方有橋面或匝道時牆頂自動降低
+//   M.levH＝[[牆高,樣式,[x,z,…]]…]（折線 ×10），樣式 c 素牆、m 彩繪、v 整面爬藤、p 牆腳花台加零星藤蔓、i 混凝土牆爬藤（疏密連續變化，無花台）、w1／w2／w3 混凝土牆馬賽克波浪帶（小鳥、梅花鹿、海豚）、s 混凝土牆零星藤蔓（無花台）；折線走向的左手邊是馬路。上方有橋面或匝道時牆頂自動降低
 //   M.levG＝[['gate'|'stair',x,z,方位,寬,深,高]…]（公尺、弧度），方位的 -z 面朝馬路
 //           ['flood',x,z,方位,淨寬,門洞深,淨高,河側翼牆長,樣式]＝疏散門（車行門洞）；樣式 park 河濱公園門（藍色立柱、門額、鋼拱）、fish 魚市場門（管理室、鋼梯）。牆與土堤要在門的位置斷開
 //   M.levB＝[[牆背x,z,堤頂外緣x,z,坡腳x,z,堤頂高,…]…]（公尺，每 4 m 一組）土堤：牆後的堤頂與河側草坡，可行駛、可種樹（GND.berm 會給高度）
@@ -14,13 +14,13 @@ let LVJ=null;function levTight(x,z,l){if(!LVJ){LVJ=[];const A=[...(M.lev||[]),..
   for(const P of A){for(const e of[P[0],P.at(-1)])if(A.some(Q=>Q!==P&&Q.some((q,i)=>i&&D(e,Q[i-1],q)<2)))LVJ.push(e);for(let i=1;i<P.length-1;i++){const u=[P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]],v=[P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]];if((u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v)||1)<.77)LVJ.push(P[i])}}
   for(const q of M.levG||[])if(q[0]!=='flood')LVJ.push([q[1],q[2],q[4]/2+1])}
  return LVJ.some(q=>Math.hypot(q[0]-x,q[1]-z)<l/2+2.5+(q[2]||0))}
-function levRun(p,H0,st){let b=null,iv=null,ox=0,oz=0,acc=0,qx=1,qz=0;let pn=0,N4=0;if(st==='i'){for(let i=0;i<p.length-2;i+=2){const L=Math.hypot(p[i+2]-p[i],p[i+3]-p[i+1])/10;if(L>=.3)N4+=Math.ceil(L/6)}N4-=N4%4}const flush=()=>{b?.done();if(iv){iv.done(700);ltDone(900)}};
+function levRun(p,H0,st){let b=null,iv=null,ox=0,oz=0,acc=0,qx=1,qz=0;let pn=0,N4=0;const up=[];if(st==='i'){for(let i=0;i<p.length-2;i+=2){const L=Math.hypot(p[i+2]-p[i],p[i+3]-p[i+1])/10;if(L>=.3)N4+=Math.ceil(L/6)}N4-=N4%4}const flush=()=>{b?.done();if(iv){iv.done(700);ltDone(900)}};
   for(let i=0;i<p.length-2;i+=2){const ax=p[i]/10,az=p[i+1]/10,X=p[i+2]/10,Z=p[i+3]/10,L=Math.hypot(X-ax,Z-az);if(L<.3)continue;const n=Math.ceil(L/6),tx=(X-ax)/L,tz=(Z-az)/L,l=L/n,ry=Math.atan2(-tz,tx);
   for(let k=0;k<n;k++){const x=ax+tx*l*(k+.5),z=az+tz*l*(k+.5),y=st?0:GND.terr(x,z);if(y<-1.2)continue;const R=(a,w)=>OCC.rect(x,z,ry,-l/2-a,l/2+a,-w,w);let H=H0;
     // 橋面或匝道從上方跨過時，牆頂降到橋下
-    while(st&&H>2.4&&GND.deckIn(R(0,.6),-1,H+.7,null))H-=.4;
+    for(const[a,b,r,m]of M.levLow||[]){const t=Math.hypot(x-a,z-b)/r;if(t<1)H=Math.min(H,m+(H0-m)*sstep(.35,1,t))}
+    while(st&&H>2.4&&(GND.deckIn(R(0,.6),-1,H+.7,null)||OCC.hit(R(.1,.55),-1,H+.4,'r')))H-=.4;/* 梁底也算 */
     if(!st){/* 一般段：橋從堤防上方跨過，牆頂收到橋下，不開缺口；M.levLow＝[[x,z,半徑,牆高]…] 指定的地方逐節降低 */
-      for(const[a,b,r,m]of M.levLow||[]){const t=Math.hypot(x-a,z-b)/r;if(t<1)H=Math.min(H,m+(H0-m)*sstep(.35,1,t))}
       const lo=()=>GND.deckIn(R(0,.6),-1,H+1.15,null)||OCC.hit(R(.1,.55),-1,H+.4,'r');if(GND.deckIn(R(0,3.6),2.3,H+1.6,null)||lo()){while(H>1.2&&lo())H-=.3;if(OCC.hit(R(.4,.9),-1,H+.4,'r')||GND.deckIn(R(.4,.9),-1,3.5,null)){LMK.lev[1]++;continue}/* 墩柱多留一點間隙；橋面低於 3.5 m 是實心橋台，牆接到橋台為止 */}}
     // 牆厚 1 m；旁邊沒有空間（車道、墩柱、橋面太近）才逐級變薄。高牆的路側面不動，只往河側加厚
     let W=levTight(x,z,l)?.42:1.0;for(;W>.43;W-=.29){const q=st?OCC.rect(x,z,ry,-l/2-.1,l/2+.1,-.55,W-.21+.34):R(.1,W/2+.36);if(!(laneHit(q)||OCC.hit(q,-1,H+.4,'rp')||OCC.hit(st?OCC.rect(x,z,ry,-l/2+.7,l/2-.7,-.36,W-.1):R(-.7,W/2+.15),0,H+.2,'l')||GND.deckIn(q,-1,H+.7,null)))break}W=Math.max(W,.42);
@@ -36,8 +36,8 @@ function levRun(p,H0,st){let b=null,iv=null,ox=0,oz=0,acc=0,qx=1,qz=0;let pn=0,N
     else if(iv&&st==='s'){iv.push(u,0,v,ry);ltText(iv,'levP'+(3-pn++%4),0,(H+.2)/2,-.345,l+.01,PI,0,H+.2);iv.pop()}
     else if(iv&&st==='i'){/* 混凝土牆爬藤：疏密連續變化（levX 以 28 m 循環、接頭在稀疏處，只鋪完整循環，不會有硬邊），露出部分牆面；沒有花台（北安路 2025-05 街景） */iv.push(u,0,v,ry);const q=pn++;if(q<N4)ltText(iv,'levX'+(3-q%4),0,(H+.2)/2,-.345,l+.01,PI,0,H+.2);ltText(iv,'levP'+((q+(q<N4?1:3))%4),0,(H+.2)/2,-.45,l+.01,PI,0,H+.2);iv.pop()}
     else if(iv){/* 整面爬藤：兩層葉片錯開 */iv.push(u,0,v,ry);const q=pn++;ltText(iv,'levV'+(3-q%4),0,(H+.35)/2,-.345,l+.01,PI,0,H+.35);ltText(iv,'levV'+((q+2)%4),0,(H+.2)/2,-.47,l+.01,PI,0,H+.2);iv.pop()}
-    const e=h-.24,fA=W/2-of,fB=W/2+of;(st?(P,a,c)=>ktTight(b,P,a,c):(P,a,c)=>b.wall(P,a,c))([[u-tx*e+tz*fA,v-tz*e-tx*fA],[u+tx*e+tz*fA,v+tz*e-tx*fA],[u+tx*e-tz*fB,v+tz*e+tx*fB],[u-tx*e-tz*fB,v-tz*e+tx*fB]],0,H);b.zone([[u-tx*e+tz*(st?.55:fA+.09),v-tz*e-tx*(st?.55:fA+.09)],[u+tx*e+tz*(st?.55:fA+.09),v+tz*e-tx*(st?.55:fA+.09)],[u+tx*e-tz*(st?1.5:fB+.09),v+tz*e+tx*(st?1.5:fB+.09)],[u-tx*e-tz*(st?1.5:fB+.09),v-tz*e+tx*(st?1.5:fB+.09)]],0,H+.2);/* 高牆的河側也留 1.5 m，路燈不會立在牆後、燈臂卡進牆頂 */{/* 藤蔓、花台的範圍也佔用，路燈、綠籬不會插進來 */const f=st==='p'?1.2:st==='v'||st==='i'?.65:0;if(f)b.zone([[u-tx*e+tz*.2,v-tz*e-tx*.2],[u-tx*e+tz*f,v-tz*e-tx*f],[u+tx*e+tz*f,v+tz*e-tx*f],[u+tx*e+tz*.2,v+tz*e-tx*.2]],0,H+.3)}LMK.lev[0]++;qx=tx;qz=tz}}flush();
-  if(st==='m')levMural(p,H0)}
+    const e=h-.24,fA=W/2-of,fB=W/2+of;(st?(P,a,c)=>ktTight(b,P,a,c):(P,a,c)=>b.wall(P,a,c))([[u-tx*e+tz*fA,v-tz*e-tx*fA],[u+tx*e+tz*fA,v+tz*e-tx*fA],[u+tx*e-tz*fB,v+tz*e+tx*fB],[u-tx*e-tz*fB,v-tz*e+tx*fB]],0,H);b.zone([[u-tx*e+tz*(st?.55:fA+.09),v-tz*e-tx*(st?.55:fA+.09)],[u+tx*e+tz*(st?.55:fA+.09),v+tz*e-tx*(st?.55:fA+.09)],[u+tx*e-tz*(st?1.5:fB+.09),v+tz*e+tx*(st?1.5:fB+.09)],[u-tx*e-tz*(st?1.5:fB+.09),v-tz*e+tx*(st?1.5:fB+.09)]],0,H+.2);/* 高牆的河側也留 1.5 m，路燈不會立在牆後、燈臂卡進牆頂 */{/* 藤蔓、花台的範圍也佔用，路燈、綠籬不會插進來 */const f=st==='p'?1.2:st==='v'||st==='i'?.65:0;if(f)b.zone([[u-tx*e+tz*.2,v-tz*e-tx*.2],[u-tx*e+tz*f,v-tz*e-tx*f],[u+tx*e+tz*f,v+tz*e-tx*f],[u+tx*e+tz*.2,v+tz*e-tx*.2]],0,H+.3)}LMK.lev[0]++;up.push([x,z,H]);qx=tx;qz=tz}}flush();
+  if(st==='m')levMural(p,H0);else if(st&&st!=='p'&&st!=='v'){levSkin(p,H0,up,'levC',4,LVH,.24);if(st[0]==='w')levSkin(p,H0,up,'levW'+(+st[1]||1),2,LMH,.275,.06)}}
 // 牆面彩繪：28 m 一個循環，切成四片 7 m 的圖，沿牆逐片貼
 const LVW=7,LVH=4.9;for(let k=0;k<4;k++)ltDef('levM'+k,560,392,(g,w,h)=>{g.save();g.scale(w/LVW,h/LVH);g.translate(-k*LVW,0);levArt(g);g.restore()});
 // 藤蔓：28 m 一個循環、四片，鏤空。V 整面（底邊參差、留小縫），P 零星（由花台往上攀、由牆頂垂下）
@@ -63,6 +63,33 @@ function levArt(g){const W4=LVW*4,H=LVH,R=RNG(77),blob=(x,y,r,s=1)=>{g.beginPath
   for(let i=0;i<60;i++){const x=R()*W4,l=.3+1.6*R(),q=g.createLinearGradient(0,0,0,l);q.addColorStop(0,'rgba(70,68,60,.34)');q.addColorStop(1,'rgba(70,68,60,0)');g.fillStyle=q;g.fillRect(x,0,.05+.22*R(),l)}}
 function levMural(p,H){const Q=[],S=[0];for(let i=0;i<p.length;i+=2)Q.push([p[i]/10,p[i+1]/10]);for(let i=1;i<Q.length;i++)S.push(S[i-1]+Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]));const at=s=>{let i=1;while(i<Q.length-1&&S[i]<s)i++;const t=(s-S[i-1])/(S[i]-S[i-1]);return[lerp(Q[i-1][0],Q[i][0],t),lerp(Q[i-1][1],Q[i][1],t)]},n=Math.round(S.at(-1)/LVW),w=S.at(-1)/n,b=new LB(0,0,0);
   for(let k=0;k<n;k++){const a=at(k*w),c=at((k+1)*w),l=Math.hypot(c[0]-a[0],c[1]-a[1])||1,tx=(c[0]-a[0])/l,tz=(c[1]-a[1])/l;/* 牆從中央縫往路側貼；圖由路側看是左到右，所以倒著取片 */ltText(b,'levM'+(3-k%4),(a[0]+c[0])/2+tz*.27,H-.36-LVH/2,(a[1]+c[1])/2-tx*.27,w+.01,Math.atan2(tz,-tx),0,LVH)}ltDone(900)}
+// 馬賽克拼貼：白色卵石波浪帶（14 m 一個波，兩片 7 m），波谷放一隻動物：1 小鳥、2 梅花鹿、3 海豚（新店環河路 2025-05 街景）。鏤空貼在混凝土牆上，沒立牆的地方不貼
+const LMH=3;for(const a of[1,2,3])for(let k=0;k<2;k++)ltDef('levW'+a+k,560,240,(g,w,h)=>{g.save();g.scale(w/LVW,h/LMH);g.translate(-k*LVW,0);levMos(g,a);g.restore()});
+function levMos(g,a){const W=LVW*2,R=RNG(40+a),yc=x=>1.62+.44*Math.sin(x/W*TAU),band=(w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='butt';g.beginPath();for(let x=-1;x<=W+1;x+=.1)g[x>-1?'lineTo':'moveTo'](x,yc(x));g.stroke()};
+  band(.56,'#8f8f89');for(let i=0;i<2300;i++){const x=R()*W,y=yc(x)+(R()-.5)*.47,q=.035+.045*R();g.fillStyle=`hsl(50,${4+R()*5|0}%,${74+R()*22|0}%)`;g.beginPath();g.ellipse(x,y,q*1.25,q*.8,R()*PI,0,TAU);g.fill()}
+  // 小石片：在輪廓內鋪碎片，留深色縫
+  const tile=(P,hue,sat,lo,hi,curve=1)=>{g.save();g.beginPath();if(curve){const n=P.length;g.moveTo((P[0][0]+P[n-1][0])/2,(P[0][1]+P[n-1][1])/2);for(let i=0;i<n;i++){const q=P[i],e=P[(i+1)%n];g.quadraticCurveTo(q[0],q[1],(q[0]+e[0])/2,(q[1]+e[1])/2)}}else P.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0],q[1]));g.closePath();g.fillStyle=`hsl(${hue},${sat*.7}%,${lo*.6}%)`;g.fill();g.clip();const X=P.map(q=>q[0]),Y=P.map(q=>q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);for(let y=y0;y<y1;y+=.075)for(let x=x0;x<x1;x+=.085){g.save();g.translate(x+.03*R(),y+.03*R());g.rotate((R()-.5)*.9);g.fillStyle=`hsl(${hue+(R()-.5)*10},${sat}%,${lerp(lo,hi,R())}%)`;g.fillRect(-.036,-.032,.072,.064);g.restore()}g.restore()};
+  const at=(x,y,k)=>P=>P.map(q=>[x+q[0]*k,y+q[1]*k]);
+  if(a===1){const t=at(3.5,yc(3.5)-.10,1);tile(t([[-.75,-.02],[-.25,-.55],[.08,-1.25],[.42,-1.78],[.52,-1.70],[.20,-.85],[-.05,-.35]]),188,24,34,50);tile(t([[-1.05,-.10],[-.78,-.26],[-.45,-.22],[-.05,-.55],[.25,-1.20],[.62,-1.74],[.72,-1.30],[.58,-.60],[.52,-.12],[.95,.02],[1.18,-.02],[1.05,.28],[.55,.26],[.05,.38],[-.45,.28],[-.80,.10]]),48,74,48,64);g.fillStyle='#5c4a22';g.beginPath();g.arc(2.72,yc(3.5)-.24,.035,0,TAU);g.fill()}
+  else if(a===2){const t=at(3.5,yc(3.5)-.42,1);for(const L of[[[-.55,.15],[-.36,.18],[-.52,.62],[-.40,1.05],[-.50,1.07],[-.66,.62]],[[-.40,.15],[-.20,.18],[-.22,.55],[.02,.92],[-.06,.98],[-.36,.60]],[[.45,.10],[.70,.05],[.72,.50],[.55,1.02],[.45,1.0],[.56,.52]],[[.58,.05],[.84,0],[.98,.45],[.88,.98],[.78,.98],[.82,.50]]])tile(t(L),27,46,40,56,0);tile(t([[-.62,.28],[-.78,-.10],[-.86,-.55],[-1.18,-.62],[-1.20,-.74],[-.92,-.90],[-.86,-1.12],[-.76,-.92],[-.62,-.98],[-.66,-.72],[-.50,-.32],[-.10,-.28],[.45,-.34],[.86,-.26],[1.06,-.10],[.94,.02],[.84,.28],[.30,.24],[-.20,.34]]),27,48,44,60);g.fillStyle='#efe3cc';for(let i=0;i<26;i++){g.beginPath();g.arc(3.5-.35+1.15*R(),yc(3.5)-.42-.20+.34*R(),.032,0,TAU);g.fill()}g.fillStyle='#3a2a1a';g.beginPath();g.arc(3.5-.90,yc(3.5)-.42-.74,.03,0,TAU);g.fill()}
+  else{const t=at(3.7,yc(3.5)-.42,1);tile(t([[-2.05,.02],[-1.75,.0],[-1.2,-.05],[-.2,.12],[.7,.05],[.55,.28],[-.1,.48],[-.9,.52],[-1.5,.30]]),30,58,50,64);tile(t([[-.95,.40],[-.70,.38],[-.62,.72],[-.82,.80]]),30,50,46,58);tile(t([[-2.15,.0],[-1.72,-.20],[-1.45,-.42],[-.75,-.56],[-.28,-.58],[.05,-.92],[.22,-.90],[.20,-.52],[.95,-.34],[1.75,-.24],[2.05,-.50],[2.32,-.58],[2.20,-.28],[2.36,.04],[2.05,-.02],[1.75,-.10],[1.0,.06],[.3,.14],[-.6,.05],[-1.3,-.02],[-1.75,.03]]),205,7,40,62);g.fillStyle='#1e2224';g.beginPath();g.arc(2.25,yc(3.5)-.62,.04,0,TAU);g.fill()}
+  // 雨痕
+  for(let i=0;i<24;i++){const x=R()*W,l=.5+1.3*R();g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(60,58,50,${.05+.10*R()})`;g.fillRect(x,0,.06+.25*R(),l+1)}g.globalCompositeOperation='source-over'}
+// 混凝土牆面：雨痕、水漬、模板縫（街景裡的素牆都是深色帶汙痕），28 m 一個循環、四片。素牆、零星藤蔓、爬藤、馬賽克共用
+for(let k=0;k<4;k++)ltDef('levC'+k,560,392,(g,w,h)=>{g.save();g.scale(w/LVW,h/LVH);g.translate(-k*LVW,0);levStain(g);g.restore()},.6);
+function levStain(g){const W=LVW*4,H=LVH,R=RNG(58),wrap=(x,f)=>{for(const o of[-W,0,W])f(x+o)},grad=(x,y0,y1,w,c,a0,a1)=>wrap(x,X=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,`rgba(${c},${a0})`);q.addColorStop(1,`rgba(${c},${a1})`);g.fillStyle=q;g.fillRect(X,Math.min(y0,y1),w,Math.abs(y1-y0))});
+  g.fillStyle='#837f74';g.fillRect(-1,0,W+2,H);
+  for(let i=0;i<150;i++){const x=R()*W,y=R()*H,r=.5+1.5*R(),d=R()<.55;wrap(x,X=>{const q=g.createRadialGradient(X,y,0,X,y,r);q.addColorStop(0,`rgba(${d?'70,67,58':'158,154,142'},${.10+.13*R()})`);q.addColorStop(1,'rgba(120,116,104,0)');g.fillStyle=q;g.fillRect(X-r,y-r,2*r,2*r)})}
+  for(let i=0;i<7000;i++){g.fillStyle=`rgba(${R()<.55?'52,50,44':'176,172,160'},${.06+.16*R()})`;const q=.015+.05*R();g.fillRect(R()*W,R()*H,q,q*(.6+R()))}
+  // 牆頂往下的雨痕：寬窄、長短不一，成群出現
+  for(let c=0;c<26;c++){const x0=R()*W,n=4+R()*9|0;for(let i=0;i<n;i++)grad(x0+(R()-.5)*2.6,.0,.6+3.6*R()*R()+.5*R(),.03+.20*R(),R()<.85?'44,42,36':'70,64,48',.22+.34*R(),0)}
+  grad(-.01,0,.75,W,'46,44,38',.42,0);grad(0,H,H-1.25,W,'50,52,38',.40,0);
+  for(let i=0;i<16;i++)grad(R()*W,.4+1.4*R(),1.6+2.4*R(),.05+.16*R(),'190,186,174',.22,0);
+  // 模板縫：每 3.5 m 直縫、每 1.6 m 橫縫
+  g.fillStyle='rgba(48,46,40,.42)';for(let x=0;x<W;x+=3.5)g.fillRect(x-.012,0,.026,H);g.fillStyle='rgba(48,46,40,.20)';for(let y=1.6;y<H;y+=1.6)g.fillRect(-1,y,W+2,.018)}
+// 沿牆逐片貼圖，沒立牆的地方不貼；cnt 片一個循環，片寬約 7 m
+function levSkin(p,H,up,name,cnt,hg,of,drop=0){const Q=[],S=[0];for(let i=0;i<p.length;i+=2)Q.push([p[i]/10,p[i+1]/10]);for(let i=1;i<Q.length;i++)S.push(S[i-1]+Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]));const at=s=>{let i=1;while(i<Q.length-1&&S[i]<s)i++;const t=(s-S[i-1])/(S[i]-S[i-1]);return[lerp(Q[i-1][0],Q[i][0],t),lerp(Q[i-1][1],Q[i][1],t)]},m=cnt===2?2:1,n=Math.max(m,Math.round(S.at(-1)/LVW/m)*m),w=S.at(-1)/n,b=new LB(0,0,0),hit=c=>{let h=0;for(const u of up)if(Math.hypot(u[0]-c[0],u[1]-c[1])<3.4)h=Math.max(h,u[2]);return h};
+  for(let k=0;k<n;k++){const q=[0,1,2,3,4].map(j=>at((k+j/4)*w)),hs=q.map(hit),h0=Math.min(...hs);if(h0<2.4)continue;const a0=q[0],c=q[4],l=Math.hypot(c[0]-a0[0],c[1]-a0[1])||1,tx=(c[0]-a0[0])/l,tz=(c[1]-a0[1])/l,dv=Math.max(0,...q.map(e=>(e[0]-a0[0])*tz-(e[1]-a0[1])*tx));/* 弧線上牆會比弦更靠路側，貼圖往外移到最凸處；牆頂因橋面降低時跟著降 */ltText(b,name+(cnt-1-k%cnt),(a0[0]+c[0])/2+tz*(of+dv),h0-.36-drop-hg/2,(a0[1]+c[1])/2-tx*(of+dv),l+.01,Math.atan2(tz,-tx),0,hg)}ltDone(900)}
 function levGate(k,x,z,ry,w,d,h){const b=new KB(x,z,ry);
   if(k==='gate'){// 抽水站排水閘門：三支柱撐起機房，爬滿藤蔓，頂上有欄杆
     b.c('#96928a',.9).t(17,1);for(const s of[-1,0,1])b.box(s*(w/2-.45),-3,0,.9,h*.62+3,d);b.box(0,h*.58,0,w,h*.42,d);b.c('#5d625f',.6).t(8);for(const s of[-1,1])b.box(s*w*.24,-2.4,.2,w*.36,h*.40+2.4,.18);
