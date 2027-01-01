@@ -5,6 +5,7 @@
 //   M.levG＝[['gate'|'stair',x,z,方位,寬,深,高]…]（公尺、弧度），方位的 -z 面朝馬路
 //           ['flood',x,z,方位,淨寬,門洞深,淨高,河側翼牆長,樣式]＝疏散門（車行門洞）；樣式 park 河濱公園門（藍色立柱、門額、鋼拱）、fish 魚市場門（管理室、鋼梯）。牆與土堤要在門的位置斷開
 //   M.levB＝[[牆背x,z,堤頂外緣x,z,坡腳x,z,堤頂高,…]…]（公尺，每 4 m 一組）土堤：牆後的堤頂與河側草坡，可行駛、可種樹（GND.berm 會給高度）
+//           尾端可再加兩個數 [樣式,坡腳高]：樣式 1＝混凝土格框護坡（平直坡面、格框、堤頂欄杆），0＝草坡；坡腳高＝前面另有矮擋牆時的起點高度。坡腳也可以朝馬路（通河西街）
 // 範例：明水路、樂群一路（2025 年街景）。用法見 docs/map-sop.md「堤防道路」
 // ── 防洪牆（OSM wall=flood_wall 的真實線形）：混凝土牆身、基座、扶壁柱、壓頂與伸縮縫；碰到車道、橋面、墩柱的節不立（疏散門開口）
 // M.lev＝一般段（3.6 m）；M.levH＝[牆高,樣式,折線]，樣式 c 素牆、m 彩繪、v 爬藤、p 花台，折線走向的左手邊是馬路；M.levG＝牆邊的閘門塔與樓梯
@@ -75,11 +76,16 @@ function levGate(k,x,z,ry,w,d,h){const b=new KB(x,z,ry);
   b.done(700)}
 // ── 土堤：擋土牆後方的堤頂與河側草坡。高度由資料算出，樹、可行駛地面、草坡網格三者一致
 const lvB=A=>{const o=[];for(let i=0;i+6<A.length;i+=7)o.push(A.slice(i,i+7));return o};
-const lvBankQ=()=>WD.lvBank??=(M.levB||[]).flatMap(A=>{const S=lvB(A);return S.slice(1).map((c,i)=>{const a=S[i],xs=[a[0],a[4],c[0],c[4]],zs=[a[1],a[5],c[1],c[5]];return{a,c,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)}})});
-function levBankH(x,z){for(const q of lvBankQ()){if(x<q.x0||x>q.x1||z<q.z0||z>q.z1)continue;const{a,c}=q,dx=c[0]-a[0],dz=c[1]-a[1],t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1);if(t<-.02||t>1.02)continue;const L=k=>lerp(a[k],c[k],clamp(t)),bx=L(0),bz=L(1),tx=L(4)-bx,tz=L(5)-bz,w=Math.hypot(tx,tz)||1,u=((x-bx)*tx+(z-bz)*tz)/w,cr=Math.hypot(L(2)-bx,L(3)-bz),h=L(6);if(u<-.05||u>w)continue;return u<cr?h:h*(1-sstep(0,1,(u-cr)/Math.max(w-cr,.1)))}return 0}
-function levBank(A){const S=lvB(A),N_=5;for(let i0=0;i0<S.length-1;i0+=24){const so=new KB(0,0,0);so.c('#6c7d43',.95).t(20,1);const row=s=>{const[bx,bz,cx,cz,tx,tz,h]=s,o=[[bx,h,bz],[cx,h,cz]];for(let j=1;j<=N_;j++){const t=j/N_;o.push([lerp(cx,tx,t),h*(1-sstep(0,1,t))-(j===N_?.12:0),lerp(cz,tz,t)])}return o};
+const lvX=A=>A.length%7===2?A.slice(-2):[0,0],lvF=([m,b],h,t)=>b+(h-b)*(m?1-t:1-sstep(0,1,t));      // 坡面高度
+const lvBankQ=()=>WD.lvBank??=(M.levB||[]).flatMap(A=>{const S=lvB(A);return S.slice(1).map((c,i)=>{const a=S[i],xs=[a[0],a[4],c[0],c[4]],zs=[a[1],a[5],c[1],c[5]];return{a,c,e:lvX(A),x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)}})});
+function levBankH(x,z){for(const q of lvBankQ()){if(x<q.x0||x>q.x1||z<q.z0||z>q.z1)continue;const{a,c}=q,dx=c[0]-a[0],dz=c[1]-a[1],t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1);if(t<-.02||t>1.02)continue;const L=k=>lerp(a[k],c[k],clamp(t)),bx=L(0),bz=L(1),tx=L(4)-bx,tz=L(5)-bz,w=Math.hypot(tx,tz)||1,u=((x-bx)*tx+(z-bz)*tz)/w,cr=Math.hypot(L(2)-bx,L(3)-bz),h=L(6);if(u<-.05||u>w)continue;return u<cr?h:lvF(q.e,h,(u-cr)/Math.max(w-cr,.1))}return 0}
+function levBank(A){const S=lvB(A),EX=lvX(A),CO=EX[0],N_=CO?2:5;for(let i0=0;i0<S.length-1;i0+=24){const so=new(CO?LB:KB)(0,0,0);CO?so.c('#8a857a',.95).t(2,1.6):so.c('#6c7d43',.95).t(20,1);const row=s=>{const[bx,bz,cx,cz,tx,tz,h]=s,o=[[bx,h,bz],[cx,h,cz]];for(let j=1;j<=N_;j++){const t=j/N_;o.push([lerp(cx,tx,t),lvF(EX,h,t)-(j===N_?.12:0),lerp(cz,tz,t)])}return o};
     for(let i=i0;i<Math.min(i0+24,S.length-1);i++){const a=row(S[i]),c=row(S[i+1]);for(let j=0;j<a.length-1;j++){const s=(c[j][0]-a[j][0])*(a[j+1][2]-a[j][2])-(c[j][2]-a[j][2])*(a[j+1][0]-a[j][0]);s<0?so.quad(a[j],c[j],c[j+1],a[j+1]):so.quad(a[j+1],c[j+1],c[j],a[j])}
       const s0=S[i],s1=S[i+1],R=[[s0[0],s0[1]],[s1[0],s1[1]],[s1[4],s1[5]],[s0[4],s0[5]]],xs=R.map(p=>p[0]),zs=R.map(p=>p[1]);(GND.pave||=[]).push({r:[R.flat()],x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs),h:levBankH})}
+    if(CO){/* 格框：每 4 m 一道斜肋、坡面中間一道橫梁、坡腳與堤頂收邊；堤頂鍍鋅鋼管欄杆 */const E=Math.min(i0+24,S.length-1),at=(s,t,d)=>[lerp(s[2],s[4],t),lvF(EX,s[6],t)+d,lerp(s[3],s[5],t)];
+      so.c('#77736a',.95).t(2,1.4);for(let i=i0;i<E+(E===S.length-1?1:0);i++)so.bar([at(S[i],0,-.2),at(S[i],.5,-.2),at(S[i],.985,-.2)],.28,.29);
+      for(let i=i0;i<E;i++)for(const t of[.01,.5,.97])so.bar([at(S[i],t,-.2),at(S[i+1],t,-.2)],.26,.30);
+      so.c('#9aa09c',.45).t(0);for(let i=i0;i<E;i++){const a=at(S[i],0,0),c=at(S[i+1],0,0);for(const y of[.55,1.0])so.tube([[a[0],a[1]+y,a[2]],[c[0],c[1]+y,c[2]]],.028,6);for(const t of[0,.5])so.cyl(lerp(a[0],c[0],t),lerp(a[1],c[1],t),lerp(a[2],c[2],t),.03,.03,1.02,6)}}
     so.done().userData.soil=1}}
 // ── 疏散門：混凝土石砌門框、門洞內的綠色鋼門槽、河側翼牆；局部 -z 朝市區、+z 朝河
 const LVF='"DFKai-SB","BiauKai","Noto Serif TC",serif';
