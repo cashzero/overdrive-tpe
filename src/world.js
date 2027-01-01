@@ -1361,7 +1361,7 @@ async function buildFar(){const[x0,z0,s,nx,nz]=M.far;const h=await WKR.delta(awa
     map:`vec3 cWN=vec3(0.,1.,0.);float fMask=0.,cSh=1.,cAO=1.;
      {vec3 wTN=normalize((vec4(vNormal,0.)*viewMatrix).xyz);
       float a=texture2D(uNoise,vWP.xz*.0021).r,b=texture2D(uNoise,vWP.xz*.017).g,c=texture2D(uNoise,vWP.xz*.09).b;
-      vec3 u=vec3(.34,.33,.31)*(.6+.7*step(.5,c));
+      /* 平地：和範圍內的草地同色 */vec3 u=mix(vec3(.085,.135,.036),vec3(.160,.190,.066),c)*mix(.8,1.15,texture2D(uNoise,vWP.xz*.011).r);
       fMask=smoothstep(4.,18.,vWP.y+b*8.);
       vec3 f=mix(vec3(.035,.075,.022),vec3(.075,.13,.04),b)*mix(.7,1.2,a)*(.75+.5*c);
       yWat=0.;float yl=ylIn(vWP.xz);
@@ -1373,7 +1373,7 @@ async function buildFar(){const[x0,z0,s,nx,nz]=M.far;const h=await WKR.delta(awa
     rough:'roughnessFactor=mix(roughnessFactor,.16,yWat);',out:'if(yWat*uRefl>.05)gl_FragColor.a=.62-.48*yWat;',
     norm:`{if(fMask>.01){float k=fMask*smoothstep(13000.,3000.,length(vWP-cameraPosition))*.96;normal=normalize(mix(normal,(viewMatrix*vec4(cWN,0.)).xyz,k));}}`,
     lp:`{if(fMask>.01){reflectedLight.directDiffuse*=mix(1.,cSh,fMask);reflectedLight.indirectDiffuse*=mix(1.,mix(.18,1.16,cAO),fMask);reflectedLight.indirectSpecular*=mix(1.,.15,fMask);}}`
-  }:{key:'far',base:'vWP.y',map:'{float a=texture2D(uNoise,vWP.xz*.0021).r,b=texture2D(uNoise,vWP.xz*.017).g,c=texture2D(uNoise,vWP.xz*.09).b;vec3 f=mix(vec3(.035,.075,.022),vec3(.075,.13,.04),b)*mix(.7,1.2,a)*(.75+.5*c);vec3 u=vec3(.34,.33,.31)*(.6+.7*step(.5,c));diffuseColor.rgb=mix(u,f,smoothstep(3.,16.,vWP.y+b*8.));if(vWP.y<.0)diffuseColor.rgb=vec3(.4,.35,.25);}'}
+  }:{key:'far',base:'vWP.y',map:'{float a=texture2D(uNoise,vWP.xz*.0021).r,b=texture2D(uNoise,vWP.xz*.017).g,c=texture2D(uNoise,vWP.xz*.09).b;vec3 f=mix(vec3(.035,.075,.022),vec3(.075,.13,.04),b)*mix(.7,1.2,a)*(.75+.5*c);/* 平地：和範圍內的草地同色 */vec3 u=mix(vec3(.085,.135,.036),vec3(.160,.190,.066),c)*mix(.8,1.15,texture2D(uNoise,vWP.xz*.011).r);diffuseColor.rgb=mix(u,f,smoothstep(3.,16.,vWP.y+b*8.));if(vWP.y<.0)diffuseColor.rgb=vec3(.4,.35,.25);}'}
   );WD.farM=GS.map(g=>{const m=addMesh(g,fm,{recv:true});m.userData.noH=1;return m})}
 // 開發用：網址 ?box=x0,z0,x1,z1 或檢查工具 --box 只載入範圍內的建物、樹、設施（道路與橋面照常），迭代時快很多
 function cropMap(B){const[x0,z0,x1,z1]=B.map(v=>v*10),i_=(x,z)=>x>x0&&x<x1&&z>z0&&z<z1,keep=(A,n)=>{const o=[];for(let i=0;i<A.length;i+=n)if(i_(A[i],A[i+1]))for(let k=0;k<n;k++)o.push(A[i+k]);return o},near=q=>{const p=Array.isArray(q[0])?q[0]:q;for(let i=0;i<p.length;i+=2)if(i_(p[i],p[i+1]))return true;return false};
