@@ -10,4 +10,4 @@ s=s.replace(k,k.slice(0,-1)+`;const T0=[];{const B=process.argv[process.argv.ind
  {const e=RR.at(-1);NAV.at(e,e.L/2,q);T0.push(['陷入',q.x,q.z]);for(let i=2;i<e.p.length;i+=3)e.p[i]-=1}}
 const `);
 s=s.replace("const c={};for(const o of O)","let bad=0;for(const[k,x,z]of T0){const ok=O.some(o=>o.k===k&&Math.hypot(o.x-x,o.z-z)<25);bad+=!ok;console.log(ok?'✓':'✗ 沒抓到',k)}process.exit(bad?1:0);const c={};for(const o of O)");
-fs.writeFileSync(f,s);if(!process.argv.includes('--box'))process.argv.push('--box','-1000,-900,-200,-100');try{await import(pathToFileURL(f))}finally{fs.existsSync(f)&&fs.unlinkSync(f)}
+fs.writeFileSync(f,s);if(!process.argv.includes('--box'))process.argv.push('--box','-1400,-2400,-400,-1500');try{await import(pathToFileURL(f))}finally{fs.existsSync(f)&&fs.unlinkSync(f)}
