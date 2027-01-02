@@ -70,7 +70,7 @@ function ktBooth(b,D,u,v,ry,o={}){const w=o.w||3.4,L=o.l||7;b.push(u,.15,v,ry);b
 // 局部旋轉後的多邊形
 const ktW2=(u,v,ry,P)=>{const c=Math.cos(ry),s=Math.sin(ry);return P.map(([x,z])=>[u+c*x+s*z,v-s*x+c*z])};
 // 停車場燈桿（雙燈頭）
-function ktLotLamp(D,u,v,ry=0,h=8){D.push(u,.15,v,ry);D.c('#9ea3a4',.5).t(0).box(0,0,0,.5,.55,.5);D.c('#b9bec0',.4).t(8).cyl(0,.55,0,.10,.065,h-.55,8);for(const s of[-1,1]){D.tube([[0,h-.15,0],[s*1.0,h+.18,0]],.04,6);D.c('#6f7678',.5).box(s*1.35,h+.12,0,.8,.12,.34);D.c('#fff3d8').t(7,1.4).box(s*1.35,h+.10,0,.66,.03,.26);D.c('#b9bec0',.4).t(8)}D.pop();ktTight(D,ktW2(u,v,ry,D.rect(0,0,.5,.5)),0,h);return D}
+function ktLotLamp(D,u,v,ry=0,h=8,o={}){const pc=o.col||'#b9bec0';D.push(u,.15,v,ry);D.c('#9ea3a4',.5).t(0).box(0,0,0,.5,.55,.5);D.c(pc,.4).t(8).cyl(0,.55,0,.10,.065,h-.55,8);for(const s of[-1,1]){D.tube([[0,h-.15,0],[s*1.0,h+.18,0]],.04,6);D.c('#6f7678',.5).box(s*1.35,h+.12,0,.8,.12,.34);D.c('#fff3d8').t(7,1.4).box(s*1.35,h+.10,0,.66,.03,.26);D.c(pc,.4).t(8)}D.pop();ktTight(D,ktW2(u,v,ry,D.rect(0,0,.5,.5)),0,h);return D}
 // 庭園矮燈（人行道、廣場）
 function ktPost(D,u,v,h=3.6){D.push(u,.15,v);D.c('#2f3436',.45).t(0).cyl(0,0,0,.12,.10,.5,8).cyl(0,.5,0,.05,.045,h-.9,7);D.c('#fff2d2').t(7,1.2).cyl(0,h-.42,0,.13,.18,.34,8);D.c('#2f3436',.45).t(0).lathe(0,h-.08,0,[[.30,0],[.10,.16],[0,.2]],8);D.pop();ktTight(D,D.rect(u,v,.26,.26),0,h);return D}
 // 立柱招牌（停車場 P、店招）：兩面

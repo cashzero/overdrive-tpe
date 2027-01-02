@@ -23,6 +23,9 @@ const rtDone=(b,D,G)=>{b.done(1500);D.done(330);if(G)G.done(420)};
 // 直條鋼板大牆（上緣色帶、下段石砌腰牆）
 function rtShell(b,P,H,o){const{col,rib=.42,band,by,bh,base,hb=3.0,cop='#c9cdce'}=o;b.c(col,.55).t(23,rib).prism(P,0,H,{cap:0});b.c(o.roof||'#a7a7a2',.9).t(0).cap(ktOff(P,-.1),H-.55);const I=ktOff(P,-.28);b.c(cop,.5).t(0).prism(P,H,H+.1,{cap:0});b.prism(I.slice().reverse(),H-.55,H+.1,{cap:0});for(let i=0;i<P.length;i++){const j=(i+1)%P.length;b.quad([P[i][0],H+.1,P[i][1]],[P[j][0],H+.1,P[j][1]],[I[j][0],H+.1,I[j][1]],[I[i][0],H+.1,I[i][1]])}if(band)b.c(band,.42).t(0).prism(ktOff(P,.07),by,by+bh,{bot:1});if(base)b.c(base,.85).t(17,.42).prism(ktOff(P,.10),0,hb);return b}
 
+// 收貨碼頭：紅色雨遮、捲門、緩衝墊與防撞柱（w 寬、n 門數）
+const rtDock=(b,w,n,RD)=>{b.c(RD,.42).t(0).box(0,4.9,1.4,w,.6,2.8,0,{bot:1});b.c('#6f7476',.7).t(0).box(0,.15,.25,w-.6,1.15,.5);for(let i=0;i<n;i++){const x=(i-(n-1)/2)*4.1;b.c('#9aa1a3',.45).t(8,.6).box(x,1.3,.06,2.9,3.1,.10);b.c('#1c1e1f',.9).t(0).box(x-1.62,1.2,.42,.34,3.3,.5).box(x+1.62,1.2,.42,.34,3.3,.5).box(x,4.4,.42,3.6,.36,.5);b.c('#e2b622',.6).box(x-1.0,.2,.56,.22,.75,.16).box(x+1.0,.2,.56,.22,.75,.16)}};
+
 // ── 1. 好市多內湖店（舊宗路一段 268 號）
 const LCO=new KLot(1697,-1426.8,31.2,[[-40,-90.9],[-40,-44],[-62,-44],[-62,71.9],[-34.9,71.2],[20.6,68.5],[21.2,70.6],[27.6,70.4],[29.15,69.8],[30.5,68.3],[30.9,58.5],[32.6,-5.3],[32.7,-21],[32.6,-36.8],[30.85,-90.9]],{seed:31});
 function lmCostco(){const L=LCO;L.open();const b=L.kb(),D=L.kb(),H=15.2,WH='#e3e4e0',RD='#c9202b';
@@ -43,7 +46,7 @@ function lmCostco(){const L=LCO;L.open();const b=L.kb(),D=L.kb(),H=15.2,WH='#e3e
   // 投射燈
   D.c('#8a9092',.4).t(8);for(const[x,z,nx,nz,l]of[[29,-24,1,0,66],[-34,-42.0,0,-1,0],[-30,-42,0,-1,0],[-22,-42,0,-1,0],[-16,-42,0,-1,0]]){const n=l?10:1;for(let i=0;i<n;i++){const X=x,Z=z+(l?i*5.2:0),y=H;D.tube([[X,y,Z],[X+nx*.9,y+1.3,Z+nz*.9],[X+nx*2.1,y+1.0,Z+nz*2.1]],.045,5);D.box(X+nx*2.2,y+.82,Z+nz*2.2,.42,.2,.42)}}
   // 收貨碼頭（南面、西南附屬棟）
-  const dock=(b,w,n)=>{b.c(RD,.42).t(0).box(0,4.9,1.4,w,.6,2.8,0,{bot:1});b.c('#6f7476',.7).t(0).box(0,.15,.25,w-.6,1.15,.5);for(let i=0;i<n;i++){const x=(i-(n-1)/2)*4.1;b.c('#9aa1a3',.45).t(8,.6).box(x,1.3,.06,2.9,3.1,.10);b.c('#1c1e1f',.9).t(0).box(x-1.62,1.2,.42,.34,3.3,.5).box(x+1.62,1.2,.42,.34,3.3,.5).box(x,4.4,.42,3.6,.36,.5);b.c('#e2b622',.6).box(x-1.0,.2,.56,.22,.75,.16).box(x+1.0,.2,.56,.22,.75,.16)}};
+  const dock=(b,w,n)=>rtDock(b,w,n,RD);
   ktFace(b,-42,45,0,b=>{dock(b,11.4,2);ltText(b,'receiving',0,6.7,.1,4.6,0,.7)});
   ktFace(b,-23,50,0,b=>{dock(b,18,4);ltText(b,'receiving',0,6.7,.1,4.6,0,.7);for(const x of[14,21,28])ktStrip(b,x,6.6,1.2,1.5,1)});
   // 卸貨場
