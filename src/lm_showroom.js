@@ -41,6 +41,7 @@ const SRM={
  ltDef('sr_lex',820,140,(g,w,h)=>{SRM.lexus(g,h*.68,h*.5,h*.62,'#d5dadd');ltFit(g,'LEXUS',w*.60,h*.54,w*.74,h*.70,{col:'#d5dadd',ff:'"Arial Black",Arial,sans-serif',wt:900})});T_('sr_lex_nh',420,100,'內湖營業所','#d5dadd',{ff:F_B,wt:700});T_('sr_lex_bj',420,100,'濱江服務廠','#d5dadd',{ff:F_B,wt:700});E_('sr_lex_p','lexus','#dfe3e5',{w:220,h:640,bg:'#15171d',y:.13,f:.13,t:'LEXUS',ty:.25,tk:.05});
  ltDef('sr_maz',620,130,(g,w,h)=>{SRM.mazda(g,h*.68,h*.5,h*.58,'#d3d8db');ltFit(g,'mazda',w*.62,h*.52,w*.66,h*.72,{col:'#d3d8db',ff:SRF,wt:800})});T_('sr_maz_n',240,100,'北 達','#d3d8db',{ff:F_B,wt:700});E_('sr_maz_p','mazda','#d9dee1',{w:300,h:300,t:'mazda',y:.38,f:.36,ty:.86,tk:.2});
  E_('sr_ford_o','ford','',{w:520,h:240,f:1.0});T_('sr_ford_n',560,110,'九和汽車 濱江','#f0f3f6',{ff:F_B,wt:700});
+ T_('sr_hon_xz',900,110,'Honda Cars Hsichih','#2a2f33');T_('sr_nis_xz',640,90,'裕信汽車 汐止展示中心','#f3f4f3',{ff:F_B,wt:700});T_('sr_ford_xz',560,110,'中太汽車 汐止','#33506f',{ff:F_B,wt:700});T_('sr_svc_w',420,110,'Service','#e6e9ea');
  T_('sr_nis',620,120,'NISSAN','#c4202e',{wt:800});ltDef('sr_nis_e',300,220,(g,w,h)=>{SRM.nissan(g,w/2,h/2,h*.46,'#e9ecee');ltFit(g,'NISSAN',w/2,h*.505,h*.80,h*.13,{col:'#4a1016',ff:SRF,wt:800})});T_('sr_nis_c',420,100,'裕信汽車','#53595e',{ff:F_B,wt:700});T_('sr_nis_s',420,100,'服務廠 Service','#53595e',{ff:F_B,wt:700});
  const AD=(k,a,c,t,s)=>ltDef(k,300,440,(g,w,h)=>{const G=g.createLinearGradient(0,0,w*.4,h);G.addColorStop(0,a);G.addColorStop(1,c);g.fillStyle=G;g.fillRect(0,0,w,h);ltFit(g,t,w/2,h*.13,w*.84,h*.10,{col:'#f6f8f9',ff:SRF,wt:800});ltFit(g,s,w/2,h*.24,w*.84,h*.055,{col:'#e6edf1',ff:F_B,wt:700});g.fillStyle='rgba(10,14,18,.55)';g.beginPath();g.ellipse(w*.5,h*.74,w*.42,h*.03,0,0,TAU);g.fill();g.fillStyle='#e9edef';g.beginPath();g.moveTo(w*.10,h*.72);g.bezierCurveTo(w*.08,h*.60,w*.22,h*.58,w*.29,h*.56);g.bezierCurveTo(w*.38,h*.46,w*.68,h*.46,w*.76,h*.56);g.bezierCurveTo(w*.90,h*.58,w*.92,h*.64,w*.90,h*.72);g.fill();g.fillStyle='#26323b';g.beginPath();g.moveTo(w*.33,h*.565);g.bezierCurveTo(w*.42,h*.49,w*.64,h*.49,w*.72,h*.565);g.fill();for(const x of[.25,.75]){g.fillStyle='#15181b';g.beginPath();g.arc(w*x,h*.715,w*.085,0,TAU);g.fill();g.fillStyle='#a4abb0';g.beginPath();g.arc(w*x,h*.715,w*.052,0,TAU);g.fill()}});
  for(const[k,t,bg,fg]of[['sr_u1','高價收車','#c8191f','#fff3c4'],['sr_u2','全額貸款','#f2c313','#a3141a'],['sr_u3','實車在店','#14539a','#ffffff'],['sr_u4','代辦過戶','#1f7a45','#ffffff']])ltDef(k,150,400,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=fg;g.lineWidth=5;g.strokeRect(8,8,w-16,h-16);[...t].forEach((c,i)=>ltFit(g,c,w/2,h*(.155+i*.23),w*.7,w*.58,{col:fg}))});
@@ -317,7 +318,66 @@ dealer_bj_bmw(S){const C=srOpen(S,{col:'#85868a',t:[0,1]}),{b,D}=C,x0=-25,x1=25,
   b.c('#f3f4f3',.4).t(0).box(8.4,4.35,z1+1.38,18,1.5,.3,0,{bot:1});ltText(b,'sr_bmw_bj',8.4,5.1,z1+1.55,17.6,0,.8,1.42);ltSolid(b,'sr_bmw_e',11.4,14.9,z1+.2,2.6,0,.9,.12,4);
   b.c('#e6e8e7',.5).t(8).box(-2.4,3.0,z1+.4,4.4,.3,2.6,0,{bot:1});for(let i=0;i<6;i++)srBanner(C,-26+i*1.95,13.2,'sr_bmw_f',6.8);srPark(C,-13.6,3.2,8,{f:.9});srPark(C,12.6,3.2,8,{f:.9});srPark(C,8,11.4,8,{f:.6});srBed(C,20.8,26.6,13.0,{h:.25});
   b.wall(P,0,18);srDone(C,22)},
+
+// ── 汐止大同路一段（Costco 兩側與對面），街景 2024-01～2025-12 ──
+// Honda Cars 汐止（156-2 號）：左側挑高車道口、中段三層鋼構格架展廳、右側 Service 廠房，白色斜格紋板，銀色立牌
+dealer_xz_honda(S){const C=srOpen(S,{col:'#9fa6a8',t:[2,2.2]}),{b,D}=C,x0=-20,xa=-11.6,xb=9.4,x1=20,z0=-13.8,z1=-1.6,zs=z1+.95,ST='#8b9296',WH='#d3d5d1';
+  srShow(C,{x0:xa,x1:xb,z0:z0+.3,z1,h:4.3,L:.7,R:0,fr:'#3a4146',fl:'#b5b3ad',key:'sr_hon',kw:5,fc:'#d9dad8',door:-7.4,cars:[[-2.6,-5.6,.45,0],[2.4,-5.8,.25,0],[7,-5.6,-.4,0]]});
+  xyG(b,'#3d4a51',4.2,1.7,.05).prism(srQ(xa,xb,z0+.5,z1),4.5,8.4,{cap:0});b.c(WH,.6).t(8,1.6).prism(srQ(x0,x1,z0,z0+.3),0,8.8,{cap:0});
+  // 車道口與廠房：斜格紋白板
+  b.c(WH,.58).t(8,1.9).prism(srQ(x0,xa,z0,zs+.2),4.3,8.9,{bot:1,cap:0});b.prism(srQ(xb,x1,z0,z1+.3),4.3,8.6,{bot:1,cap:0});srLat(D,x0,xa,4.4,8.8,zs+.22,1.5);srLat(D,xb,x1,4.4,8.5,z1+.32,1.5);b.push(x0-.0,0,(z0+zs)/2,-PI/2);D.push(x0,0,(z0+zs)/2,-PI/2);srLat(D,-(zs-z0)/2,(zs-z0)/2,4.4,8.8,.03,1.5);D.pop();b.pop();
+  for(const x of[x0+.35,xa-.35]){b.c('#c9ccc9',.6).t(0).box(x,.1,zs-.1,.55,4.3,.55).box(x,.1,z0+1.2,.55,4.3,.55);ktTight(b,b.rect(x,zs-.1,.6,.6),0,4.3)}b.c('#4f7f9e',.7).t(0).box((x0+xa)/2,.1,(z0+z1)/2,xa-x0-1.4,.02,z1-z0-1);b.c('#fff3df').t(7,-1.1);for(const z of[-11,-7,-3.4])b.box((x0+xa)/2,4.22,z,5,.06,.2,0,{bot:1});srCar(C,(x0+xa)/2,-9.6,0,{});
+  srRoll(C,12.3,.1,z1+.2,4.6,3.6,{op:.8});srRoll(C,17.3,.1,z1+.2,4.6,3.6,{glass:1});b.c(WH,.58).t(8,1.9).prism(srQ(x1-.3,x1,z0,z1),0,4.4,{cap:0});ltSolid(b,'sr_svc',14.7,6.5,z1+.36,5.2,0,.5,.06,3);
+  srRoof(C,srQ(x0,x1,z0,z1+.3),8.6,{ph:.7,col:WH,plant:0,ac:5});
+  // 鋼構格架
+  const n=6,X=i=>lerp(xa,xb,i/n);b.c(ST,.4).t(8,.8);for(let i=0;i<=n;i++){for(const d of[0,.42]){b.box(X(i),.1,zs-d,.14,8.5,.14)}D.c(ST,.4).t(8,.8);for(let k=0;k<8;k++)D.tube([[X(i),.3+k,zs-(k&1?.42:0)],[X(i),1.3+k,zs-(k&1?0:.42)]],.03,4)}
+  for(const y of[2.55,4.35,6.5,7.5,8.5])b.box((xa+xb)/2,y,zs,xb-xa,.13,.13);D.c(ST,.4).t(8,.8);for(let i=0;i<n;i++){const a=X(i),c=X(i+1);D.tube([[a,2.6,zs],[c,4.3,zs]],.035,5);D.tube([[a,8.5,zs],[c,7.55,zs]],.035,5);D.box((a+c)/2,.1,zs,.07,8.4,.07)}
+  b.c('#d3d7d9',.3).t(8,2).box((xa+xb)/2,5.0,zs+.16,xb-xa+.5,1.05,.3,0,{bot:1});ltText(b,'sr_hon_e',xa+1.1,5.52,zs+.33,1.0,0,.8);ltSolid(b,'sr_hon',xa+4.2,5.52,zs+.33,4,0,.8,.08,3);ltText(b,'sr_hon_xz',xb-7,5.52,zs+.34,6.4,0,.6);
+  // 銀色立牌在左前方，水泥座
+  b.c('#8f8a80',.9).t(2,.8).box(-17.2,.1,9.6,2.6,1.0,1.6);b.c('#c3c8cb',.32).t(8,1.5).box(-17.2,1.1,9.6,1.9,7.2,.7);for(const s of[0,PI])ltText(b,'sr_hon_e',-17.2,7.5,9.6+(s?-1:1)*.37,1.5,s,.9);ktTight(b,b.rect(-17.2,9.6,2.6,1.6),0,8.4);
+  srPark(C,-1.5,4.4,7,{f:.75});srPark(C,13.6,4.6,4,{f:.8});srPark(C,4,11.2,10,{f:.6,stop:0});b.wall(srQ(xa,x1,z0,z1+.3),0,9);b.wall(srQ(x0,xa,z0,z0+.4),0,9);srDone(C,11)},
+
+// Nissan 裕信汐止（199 號）：單層展廳，深灰門楣、白底紅字 NISSAN，右側紅框入口與標誌，屋頂大型車款看板
+dealer_xz_nissan(S){const C=srOpen(S,{col:'#a9a69e',t:[25,.4]}),{b,D}=C,x0=-16,x1=15.4,z0=-10.2,z1=-1.2,xr=8.6,GY='#6d7479';
+  srShow(C,{x0,x1,z0:z0+.3,z1,h:4.1,L:.9,R:.5,fr:'#4a5258',fl:'#c2c1bc',fc:'#8f1822',key:'sr_nis_e',kw:2.4,door:xr,df:'#c4202e',cars:[[-12.4,-5,.5,0],[-6.6,-5.2,.3,0],[-.6,-5,-.3,0],[13,-5.2,-.5,0]]});
+  const P=srQ(x0,x1,z0,z1);b.c(GY,.42).t(8,1.7).prism(ktOff(P,.5),4.2,6.3,{bot:1,cap:0});b.c('#eef0ef',.4).t(8,2).box(-5.2,4.5,z1+.56,20.4,1.5,.2,0,{bot:1});ltSolid(b,'sr_nis',-8.6,5.25,z1+.68,8.4,0,.9,.12,4);srRoof(C,ktOff(P,.5),6.3,{ph:.5,col:GY,plant:0,ac:3});
+  b.c('#c4202e',.35).t(0).box(xr,3.95,z1+.55,5.4,2.9,.7,0,{bot:1});for(const s of[-1,1])b.box(xr+s*2.5,.1,z1+.6,.34,3.9,.5);ltSolid(b,'sr_nis_e',xr,5.72,z1+.92,2.5,0,.9,.10,4);ltText(b,'sr_nis_xz',xr,4.32,z1+.92,4.8,0,.7);
+  for(const[x,k]of[[-14.6,'sr_ad2'],[3.9,'sr_ad1']]){b.c('#e8eaea',.5).t(0).box(x,.35,z1+.06,2.3,3.5,.1);ltText(b,k,x,2.1,z1+.13,2.2,0,.8,3.3)}
+  // 屋頂看板：鋼架加車款帆布
+  {const x=9.6,z=-6.6;b.c('#7b8387',.45).t(8,.8);for(const u of[-4,0,4]){b.box(x+u,6.3,z-.5,.16,6.6,.16);b.tube([[x+u,6.4,z-3],[x+u,11.6,z-.5]],.07,5)}b.c('#dfe3e4',.5).t(0).box(x,7.6,z,10.4,5.2,.3,0,{bot:1});b.c('#e3e8ea',.5).quad([x-5,7.8,z+.16],[x+5,7.8,z+.16],[x+5,12.6,z+.16],[x-5,12.6,z+.16]);ltText(b,'sr_ad2',x+2.9,10.2,z+.18,3.2,0,.8,4.6);ltText(b,'sr_nis',x-2,11.2,z+.18,4.4,0,.8);ltText(b,'sr_nis_e',x-2,9.2,z+.18,2,0,.8)}
+  srPark(C,-9.4,3.9,5,{f:.85});srPark(C,1.6,3.9,2,{f:1});srBanner(C,15.6,2.4,'sr_ad2',5.4);for(let i=0;i<5;i++){D.c('#b3241f',.6).t(0).box(5+i*1.8,.1,7.6,1.4,.9,.5)}ktTight(b,srQ(4.2,13,7.3,7.9),0,1);
+  b.wall(P,0,6.5);srDone(C,13)},
+
+// Mazda 展間（對街「經緯中心」大樓一樓）：銀灰水平窗帶辦公大樓，底層黑色門楣與黑框轉角入口
+dealer_xz_mazda(S){const C=srOpen(S,{col:'#8f8d87',t:[2,1.1]}),{b,D}=C,x0=-15.6,x1=15.6,z0=-11.2,z1=3.4,BK='#1c1f23',P=srQ(x0,x1,z0,z1),H=44.6,fh=3.5;
+  srShow(C,{x0:x0+.4,x1:x1-.4,z0:z0+.3,z1:z1-1.4,h:4.2,L:.7,R:.7,fr:'#111315',fl:'#8a8781',bw:'#3a342f',fc:'#17191c',key:'sr_maz',kw:5,tr:9,door:10.6,cols:5,cars:[[-11,-2,.45,0],[-5.4,-2.2,.3,0],[.4,-2,-.3,0],[5.6,-2.2,-.5,0]]});
+  b.c(BK,.34).t(8,1.8).prism(ktOff(P,.35),4.3,6.1,{bot:1,cap:0});b.c(BK,.34).t(8,1.8).cap(ktOff(P,.35),6.1);ltSolid(b,'sr_maz',-8,5.2,z1+.38,6.2,0,.9,.08,3);ltSolid(b,'sr_maz_p',10.6,5.25,z1+.38,1.5,0,.9,.05,2);b.c(BK,.34).t(8,1.8);for(const s of[-1,1])b.box(10.6+s*3,.1,z1-.3,.7,4.3,1.6);
+  // 塔身：銀色鋁板帶＋綠灰玻璃，直向分割；左右端為實牆柱
+  const T_=srQ(x0,x1,z0,z1);xyG(b,'#7d9592',fh,1.5,.08).prism(ktOff(T_,-.35),6.1,H,{cap:0});b.c('#aeb4b3',.45).t(8,1.5);for(let k=0;k<=11;k++)b.prism(T_,6.1+k*fh-.05,6.1+k*fh+1.25,{bot:1});for(const x of[x0+1.1,x1-1.1])for(const z of[z0+1.1,z1-1.1]){b.c('#b8bcba',.5).t(8,1.5).box(x,6.1,z,2.3,H-6.1,2.3)}D.c('#8f9796',.45).t(8);for(let i=1;i<14;i++){const x=lerp(x0+2.2,x1-2.2,i/14);D.box(x,6.1,z1-.2,.14,H-6.1,.2)}
+  srRoof(C,T_,H,{ph:1.3,col:'#b8bcba',tank:1,ac:5});b.c('#b8bcba',.5).t(8,1.5).prism(srQ(-5,6,z0+1.6,-2.4),H,H+5.4);
+  srBed(C,x0+.6,x0+10,6.4,{h:.3});srPark(C,4.6,8.6,6,{f:.7,stop:0});b.wall(P,0,H);srDone(C,H+8)},
+
+// Mazda 汐止服務廠（Costco 東側）：深灰單層長盒，左端黑色方框與標誌，右段開放式接車區，深色格柵圍籬
+dealer_xz_mazda2(S){const C=srOpen(S,{col:'#8b8a86',t:[2,1.6]}),{b,D}=C,x0=-16.6,xm=-7.4,x1=16.6,z0=-9.2,z1=1.6,BK='#24282c',GR='#4b5054';
+  b.c(BK,.4).t(8,1.8).prism(srQ(x0,xm,z0,z1+.5),.1,6.2);srShow(C,{x0:xm+.1,x1:1.4,z0:z0+.3,z1:z1-1,h:4.1,L:0,R:0,fr:'#111315',fl:'#8a8781',bw:'#3a342f',fc:'#17191c',key:'sr_maz',kw:3,tr:9,door:-.8,cars:[[-4.4,-4.4,.4,0]]});ltSolid(b,'sr_maz_p',x0+3.2,4.2,z1+.53,2.4,0,.9,.06,3);xyG(b,'#5f7076',3.4,1.3,.05).box(x0+6.6,.1,z1+.5,3.2,3.4,.1);
+  // 接車區：三跨開口
+  for(const x of[3.9,8.9,13.9])srRoll(C,x,.1,z1-.4,4.5,3.7,{op:1});b.c(GR,.5).t(8,1.4);for(const x of[1.5,6.4,11.4,16.4])b.box(x,.1,z1-.3,.5,4.2,.9);b.c(GR,.5).t(8,1.4).prism(srQ(1.4,x1,z0,z0+.3),0,4.3,{cap:0});b.prism(srQ(x1-.3,x1,z0,z1-.4),0,4.3,{cap:0});
+  b.c(GR,.45).t(8,2).prism(srQ(xm,x1+.3,z0,z1+1.1),4.3,5.7,{bot:1,cap:0});srRoof(C,srQ(xm,x1+.3,z0,z1+1.1),5.7,{ph:.35,col:GR,plant:0,ac:4});ltSolid(b,'sr_maz',-3.2,5.0,z1+1.13,4.6,0,.9,.05,2);ltSolid(b,'sr_svc_w',8.9,5.0,z1+1.13,3.2,0,.8,.05,2);
+  for(let i=0;i<22;i++)D.c('#2b2f33',.5).t(0).box(17.3,.1,z0+1+i*.72,.09,2.3,.3);D.box(17.3,2.4,-.6,.14,.1,16);ktTight(b,b.rect(17.3,-.6,.3,16),0,2.4);srPark(C,-10.8,5.0,4,{f:.8});srPark(C,7.6,5.2,6,{f:.6,stop:0});srBed(C,-5.2,-.2,8.2,{w:1.2,h:.45,hh:.8});
+  b.wall(srQ(x0,1.4,z0,z1),0,6);b.wall(srQ(1.4,x1,z0,z1-5),0,6);srDone(C,8)},
+
+// Ford 中太汐止（大同路一段北側）：銀白鋁板兩層，轉角圓弧，上層整片素面板帶，橢圓標誌，底層落地窗
+dealer_xz_ford(S){const C=srOpen(S,{col:'#a09d95',t:[25,.45]}),{b,D}=C,x0=-20,x1=20,z0=-11.8,z1=-.6,WH='#d5d9db',P=xyRR(0,(z0+z1)/2,x1-x0,z1-z0,2.6,6);
+  srShow(C,{x0:x0+1,x1:7.6,z0:z0+.3,z1:z1-.7,h:4.3,L:.5,R:0,fl:'#c4c3be',key:'sr_ford_o',kw:3.6,fc:'#123f8c',door:-3,cars:[[-15,-4.8,.5,0],[-9.4,-5,.3,0],[1.8,-4.8,-.3,0],[5.4,-7.4,-.5,0]]});
+  b.c(WH,.38).t(8,2.4).prism(P,4.45,9.9,{bot:1,cap:0});b.c('#8d969b',.4).t(0).prism(ktOff(P,.05),4.45,4.62,{cap:0,bot:1});b.prism(ktOff(P,.06),9.1,9.2,{cap:0,bot:1});D.c('#b4babd',.4).t(0);for(const y of[6.1,7.7])D.prism(ktOff(P,.02),y,y+.05,{cap:0});
+  // 上層帶狀窗（右半）、底層右側維修口
+  xyG(b,'#50636c',2,1.5,.04).box(12.6,6.2,z1-.06,10,1.7,.16);b.c('#9ba3a7',.4).t(0);for(const y of[6.1,7.9])b.box(12.6,y,z1+.02,10.3,.12,.2);b.c(WH,.38).t(8,2.4).prism(srQ(7.7,8.5,z0+.3,z1-.3),0,4.5,{cap:0});b.prism(srQ(18.6,19.6,z0+.5,z1-.5),0,4.5,{cap:0});b.prism(srQ(7.7,19.6,z0+.3,z0+.6),0,4.5,{cap:0});srRoll(C,13.5,.1,z1-.5,9,3.8,{op:.72});for(const x of[x0+.8,-12.4,-5.6,1.2])b.box(x,0,z1-.5,.8,4.5,.7);
+  srRoof(C,ktOff(P,-.1),9.9,{ph:.6,col:WH,tank:1,ac:5});for(const x of[-14.6,3.2])ltSolid(b,'sr_ford_o',x,7.3,z1+.04,4.2,0,.9,.14,4);ltSolid(b,'sr_ford_xz',-6,7.25,z1+.04,7.4,0,.5,.06,3);ktFace(b,x0,-6.2,-PI/2,b=>ltSolid(b,'sr_ford_o',0,7.3,.04,3.6,0,.9,.12,3));
+  {const x=-19.4,z=9.8;b.c('#8f8c85',.85).t(2,.8).box(x,0,z,1.5,.5,1.5);b.c('#123f8c',.35).t(8).box(x,.5,z,1.5,6.6,.5);for(const s of[0,PI])ltText(b,'sr_ford_o',x,6.2,z+(s?-1:1)*.27,1.45,s,.9);ktTight(b,b.rect(x,z,1.5,1.5),0,7.2)}
+  srPark(C,-6.5,3.9,9,{f:.8});srPark(C,4,9.8,8,{f:.55,stop:0});srBed(C,-16.6,-8.6,10.6,{h:.25});b.wall(srQ(x0,x1,z0,z1),0,10);srDone(C,12)},
 };
+// 白板上的斜格紋（細金屬線），面朝 +z
+function srLat(D,x0,x1,y0,y1,z,st){D.c('#8f9693',.5).t(0);const h=y1-y0;for(const s of[-1,1])for(let x=x0-h;x<x1+h;x+=st){const P=[[x,y0],[x+s*h,y1]].sort((p,q)=>p[0]-q[0]);let[p,q]=P;const f=X=>lerp(p[1],q[1],(X-p[0])/(q[0]-p[0]));if(q[0]<=x0||p[0]>=x1)continue;const A=p[0]<x0?[x0,f(x0)]:p,B=q[0]>x1?[x1,f(x1)]:q;if(B[0]-A[0]>.15)D.bar([[A[0],A[1],z],[B[0],B[1],z]],.03,.05)}return D}
 // Nissan：銀色鋁板樓房；xs 起為維修入口
 function srNissan(S,o){const C=srOpen(S,{col:'#99978f',t:[25,.32]}),{b,D}=C,{x0,xs,x1,z0,z1,nF}=o,AL='#bfc4c7',xr=lerp(x0,xs,.52);
   srShow(C,{x0:x0+.4,x1:xs-.3,z0:z0+.3,z1:z1-.45,h:3.95,L:.6,R:xs<x1?0:.6,fr:'#4a5258',fl:'#b9b8b3',fc:'#8f1822',key:'sr_nis_e',kw:2.4,door:xr,df:'#c4202e',cars:[[x0+4.4,z1-4.4,.5,0],[xr-5,z1-4.6,.3,0],[xr+6,z1-4.4,-.4,0]]});

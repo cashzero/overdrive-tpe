@@ -6,6 +6,7 @@
 //   ty:'skew' 斜跨單拱：a、b 是兩端拱腳（分別在橋的兩側），拱面斜跨車道上空，斜吊索拉到兩側橋緣；hi 與 hi2 是左右兩片橋面，橋墩照一般橋面
 //   ty:'deck2' 雙層橋、中央單片拱：上層 hi（a→b 的反向）與 hi2、下層 lo 與 lo2，四片橋面左右對稱；拱肋立在上層兩向之間，由下層橋面起腳；
 //      arch:拱肋全長, wo:外側立柱離中線, col:鋼構黃, 其餘同上。上下層之間有三排立柱，兩端有大斜撐與端柱
+//   ty:'truss' 下承式桁架橋：rise 桁高（路面到上弦中心）、np 格數、wb 桁架中心離橋中線、w／t 弦桿寬高；兩端斜端柱、每格豎桿與交替斜桿、上方橫梁加交叉斜撐（範例：汐止康寧街接國道1號匝道）
 // 拱跨內的一般橋墩由 archSkip 取消，兩端的雙柱墩在這裡畫。
 // 範例：環東大道跨基隆河（成功橋東側）。依 2024 正射影像與 2026-11 河濱街景：箱形拱肋內傾、上方 9 道橫梁、上下層橋面之間有吊柱。
 const archF=A=>{if(A.F!==undefined)return A.F;const[ax,az]=A.a,[bx,bz]=A.b,L=Math.hypot(bx-ax,bz-az),tx=(bx-ax)/L,tz=(bz-az)/L,rb=i=>i===undefined?null:WD.rib.find(r=>r.ri===i),hi=rb(A.hi),lo=rb(A.lo);if(!hi||A.lo!==undefined&&!lo)return A.F=null;/* 局部檢查時橋面不在範圍內 */
@@ -15,10 +16,10 @@ const archF=A=>{if(A.F!==undefined)return A.F;const[ax,az]=A.a,[bx,bz]=A.b,L=Mat
 const archSkip=(r,x,z)=>(M.arch||[]).some(A=>{if(A.ty==='skew'||r.ri!==A.hi&&r.ri!==A.lo&&r.ri!==A.hi2&&r.ri!==A.lo2)return false;const F=archF(A);if(!F)return false;const u=(x-A.a[0])*F.tx+(z-A.a[1])*F.tz;return u>-9&&u<F.L+9});
 const ARCH_PIER={o:4.15,rx:1.25,rt:1.05}; // 雙柱墩：柱中心離中線、橫向與順向半寬
 // 先登記兩端墩柱與拱肋的淨空，其他橋墩、路燈、行道樹會讓開
-function archOcc(){for(const A of M.arch||[]){const F=archF(A);if(!F)continue;if(A.ty==='deck2'){archOcc3(A,F);continue}if(A.ty){archOcc2(A,F);continue}const Y=u=>(F.yL||F.yH)(u),ry=Math.atan2(F.tx,F.tz);
+function archOcc(){for(const A of M.arch||[]){const F=archF(A);if(!F)continue;if(A.ty==='deck2'){archOcc3(A,F);continue}if(A.ty==='truss'){trussOcc(A,F);continue}if(A.ty){archOcc2(A,F);continue}const Y=u=>(F.yL||F.yH)(u),ry=Math.atan2(F.tx,F.tz);
   for(const u of[0,F.L])for(const s of[-1,1]){const c=F.p(u,s*ARCH_PIER.o);OCC.put(OCC.rect(c[0],c[1],ry,-ARCH_PIER.rx-.2,ARCH_PIER.rx+.2,-ARCH_PIER.rt-.2,ARCH_PIER.rt+.2),-3,Y(u)-1,'r');(WD.pil??=[]).push([c[0],c[1],1.45,Y(u)-1])}
   for(const s of[-1,1])for(let u=0;u<F.L;u+=12){const v=Math.min(F.L,u+12),h=w=>A.rise-(A.rise+A.foot)*(2*w/F.L-1)**2,y=Math.min(F.yH(u),F.yH(v)),P=[[u,A.wt-1],[v,A.wt-1],[v,A.wb+1],[u,A.wb+1]].map(([w,o])=>F.p(w,o*s));OCC.put(P,y-A.foot-1.5,y+Math.max(h(u),h(v),h((u+v)/2))+1.2,'l')}}}
-function lmArch(){for(const A of M.arch||[]){const F=archF(A);if(!F)continue;if(A.ty==='deck2'){archD(A,F);continue}if(A.ty){archB(A,F);continue}
+function lmArch(){for(const A of M.arch||[]){const F=archF(A);if(!F)continue;if(A.ty==='deck2'){archD(A,F);continue}if(A.ty==='truss'){trussB(A,F);continue}if(A.ty){archB(A,F);continue}
   const{L,tx,tz,nx,nz,p}=F,GY=A.col||'#aaa6a4',GD='#8f8b89',OR=A.org||'#dc6a38',OD='#b9552b',m=p(L/2,0),b=new LB(m[0],m[1],0),ry=Math.atan2(-tz,tx);
   const q=(u,o,y)=>{const c=p(u,o);return[c[0]-m[0],y,c[1]-m[1]]},K=A.rise+A.foot,h=u=>A.rise-K*(2*u/L-1)**2,YM=F.yH(L/2),yr=u=>YM+h(u),lat=u=>lerp(A.wb,A.wt,(h(u)+A.foot)/K),yh=F.yH,yl=F.yL;
   const bx=(u,o,y,du,H,dz,e)=>{const c=q(u,o,0);b.box(c[0],y,c[2],du,H,dz,ry,e||{})};          // du 順橋向、dz 橫向
@@ -116,3 +117,25 @@ function archD(A,F){const{L,tx,tz,nx,nz,p,yH,yL}=F,R=archR3(A,F),YE=A.col||'#ac8
   for(const[u,e]of[[0,1],[L,-1]]){const Y=yL(u),top=Y-2.62;b.c(GY,.56).t(30,60);bx(u+e*.7,0,Y-2.5,1.2,1.9,2*WO-.6);b.c('#5f5d5a',.75).t(0);for(const o of[-WO+.2,-WO*.36,WO*.36,WO-.2])bx(u+e*.7,o,top,.95,.24,.95);
     b.c(CN,.9).t(2,1.6);const c=p(u,0);b.push(c[0]-m[0],0,c[1]-m[1],ry);b.prism([[-1.3,WO+.9],[1.3,WO+.9],[1.3,-WO-.9],[-1.3,-WO-.9]],top-1.75,top,{bot:1});for(const o of[-1,-.36,.36,1]){const z=-o*(WO-1.6),P=[...Array(18)].map((_,i)=>[Math.cos(-i*PI/9)*1.02,z+Math.sin(-i*PI/9)*1.02].map(v=>v)),g=p(u,o*(WO-1.6)),t=GND.terr(g[0],g[1]);b.prism(P.slice().reverse(),Math.min(t,0)-1.6,top-1.7);b.wall(P.slice().reverse(),Math.max(t,-3)-.3,top-1.75)}b.pop();b.t(0)}
   b.done(1500)}
+// ── 下承式桁架橋 ──
+function trussOcc(A,F){const{L,yH,p}=F,d=L/A.np;for(const s of[-1,1])for(let u=0;u<L-.1;u+=d)OCC.put([[u,s*A.wb-.35],[u+d,s*A.wb-.35],[u+d,s*A.wb+.35],[u,s*A.wb+.35]].map(([a,o])=>p(a,o)),Math.min(yH(u),yH(u+d))-1.6,Math.max(yH(u),yH(u+d))+A.rise+.5,'l');
+  OCC.put([[d,-A.wb],[L-d,-A.wb],[L-d,A.wb],[d,A.wb]].map(([a,o])=>p(a,o)),Math.min(yH(0),yH(L))+5.4,Math.max(yH(0),yH(L/2),yH(L))+A.rise+.5,'l');
+  for(const u of[0,L]){OCC.put([[u-1.3,-A.wb-.9],[u+1.3,-A.wb-.9],[u+1.3,A.wb+.9],[u-1.3,A.wb+.9]].map(([a,o])=>p(a,o)),-3,yH(u)-1,'r');const c=p(u,0);(WD.pil??=[]).push([c[0],c[1],1.5,yH(u)-1])}}
+function trussB(A,F){const{L,tx,tz,nx,nz,p,yH}=F,n=A.np,d=L/n,C=A.col||'#cfe0d6',CD=A.cod||'#b3c9bd',W=A.w||.34,H=A.t||.42,m=p(L/2,0),b=new LB(m[0],m[1],0),D=new LB(m[0],m[1],0),ry=Math.atan2(-tz,tx),q=(u,o,y)=>{const c=p(u,o);return[c[0]-m[0],y,c[1]-m[1]]},X=(a,c)=>[a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]],N=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+  // 箱形桿件：兩端點，w 為沿參考軸 R 的寬、t 為另一向
+  const bm=(a,c,w,t,R,g=b)=>{const e=N(c.map((v,i)=>v-a[i])),k=R[0]*e[0]+R[1]*e[1]+R[2]*e[2],e1=N(R.map((v,i)=>v-k*e[i])),e3=X(e1,e),f=(o)=>[[-1,1],[1,1],[1,-1],[-1,-1]].map(([x,z])=>o.map((v,i)=>v+e1[i]*x*w/2+e3[i]*z*t/2));g.hex(f(a),f(c))},LT=[nx,0,nz],AL=[tx,0,tz];
+  const top=u=>yH(u)+A.rise,bot=u=>yH(u)-.55,US=Array.from({length:n+1},(_,i)=>i*d);
+  for(const s of[-1,1]){const o=s*A.wb,T_=i=>q(US[i],o,top(US[i])),B_=i=>q(US[i],o,bot(US[i]));b.c(C,.45).t(0);
+    for(let i=0;i<n;i++)bm(B_(i),B_(i+1),W+.1,H+.36,LT);for(let i=1;i<n-1;i++)bm(T_(i),T_(i+1),W+.06,H+.06,LT);
+    bm(B_(0),T_(1),W+.06,H+.06,LT);bm(B_(n),T_(n-1),W+.06,H+.06,LT);                      // 斜端柱
+    for(let i=1;i<n;i++)bm(B_(i),T_(i),W-.06,H-.10,LT);
+    for(let i=1;i<n-1;i++){const up=i<n/2-.5?i%2===0:(n-1-i)%2===0;up?bm(B_(i),T_(i+1),W-.04,H-.04,LT):bm(T_(i),B_(i+1),W-.04,H-.04,LT)}
+    // 節點板與螺栓接頭
+    b.c(CD,.5);for(let i=0;i<=n;i++)for(const[k,y]of[[i>0&&i<n,top],[1,bot]])if(k){const c=q(US[i],o,0);b.box(c[0],y(US[i])-.52,c[2],1.5,1.04,W+.14,ry,{bot:1})}}
+  // 橫梁、上弦交叉斜撐、端門架隅撐
+  for(let i=1;i<n;i++){const u=US[i],y=top(u);b.c(C,.45).t(0);bm(q(u,-A.wb,y-.05),q(u,A.wb,y-.05),.34,.5,AL);if(i<n-1){const v=US[i+1],y1=top(v);b.c(CD,.5);bm(q(u,-A.wb,y),q(v,A.wb,y1),.22,.20,[0,1,0]);bm(q(u,A.wb,y),q(v,-A.wb,y1),.22,.20,[0,1,0])}
+    for(const s of[-1,1]){b.c(C,.45);bm(q(u,s*A.wb,y-1.25),q(u,s*(A.wb-1.25),y-.15),.22,.24,AL)}}
+  for(let i=0;i<=n;i++){const u=US[i],c=q(u,0,0);b.c(CD,.6).box(c[0],yH(u)-1.45,c[2],.42,.95,2*A.wb-.3,ry,{bot:1})}
+  // 兩端混凝土墩、支承
+  for(const u of[0,L]){const y=yH(u)-1.6,c=p(u,0),g=Math.min(GND.terr(c[0],c[1]),0);b.push(c[0]-m[0],0,c[1]-m[1],ry);b.c('#a8a49b',.9).t(2,1.6);const P=[[-1.1,A.wb+.8],[1.1,A.wb+.8],[1.1,-A.wb-.8],[-1.1,-A.wb-.8]],Q=P.map(([a,o])=>[a*.75,o*.86]);if(y-.9>g)b.prism(Q,g-1.6,y-.8);b.prism(P,Math.max(g-1.6,y-.9),y,{bot:1});if(y>.6)b.wall(Q,-2,y);b.c('#3c3c3c',.8).t(0);for(const s of[-1,1])b.box(0,y,s*A.wb,.9,.3,.7);b.pop()}
+  b.done(1500);D.g.n&&D.done(500)}

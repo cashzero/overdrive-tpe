@@ -604,7 +604,7 @@ async function buildRibbons(){
   }
   // 匝道落地口到街道之間是行車路面：先登記佔用，橋墩、路樹、路燈、綠籬都會避開
   for(const e of NAV.E){if(!'RQ'.includes(e.t))continue;const q={},w=e.w-.35;for(const d of[0,1]){NAV.at(e,d?e.L:0,q);if(Math.abs(q.y)>.5)continue;let p=null;for(let s=0;s<Math.min(e.L,120);s+=2.5){NAV.at(e,d?e.L-s:s,q);if(Math.abs(q.y)>.5)break;const on=GND.rib(q.x,q.z,.6,1.1),v=[q.x,q.z,-q.tz*w,q.tx*w];if(p&&!inMed(q.x,q.z)&&!onLane(q.x,q.z))OCC.put([[p[0]-p[2],p[1]-p[3]],[v[0]-v[2],v[1]-v[3]],[v[0]+v[2],v[1]+v[3]],[p[0]+p[2],p[1]+p[3]]],0,2.4,'r');if(on)break;p=v}}}
-  redOcc();archOcc();xwPiers(RB,XG);
+  redOcc();archOcc();railOcc();xwPiers(RB,XG);
   for(const r of RB){if(!XWY(r.t)&&r.t!=='T')continue;for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1],n=r.nr[i],m=r.nr[i+1],w=(r.wv?r.wv[i]:r.w)+.45,v=(r.wv?r.wv[i+1]:r.w)+.45;OCC.put([[a[0]-n[0]*w,a[2]-n[1]*w],[b[0]-m[0]*v,b[2]-m[1]*v],[b[0]+m[0]*v,b[2]+m[1]*v],[a[0]+n[0]*w,a[2]+n[1]*w]],Math.min(a[1],b[1])-(Math.min(a[1],b[1])>2.85&&Math.min(a[1],b[1])<3?1.8:1.6)/* 3 m 以下兩側是落地擋牆 */,r.t==='T'&&r.und?(i>=r.cv[0]&&i<r.cv[1]?-.3:2.4):Math.max(a[1],b[1])+5,'r')}}
   const cM=gMat('conc',{color:0xb9b6ae,side:T.DoubleSide,base:'min(vWP.y,9.)'}),lodB=(C,mt,o)=>{for(const g of C.m.values()){if(!g.ix.n&&!g.n)continue;const q=g.build(),c=q.boundingSphere;(WD.lod??=[]).push({m:addMesh(q,mt,o),x:c.center.x,z:c.center.z,r:c.radius+1500})}};
   addMesh(top.build(),laneMat(),{cast:1,ro:-3});addMesh(con.build(),cM,{cast:1});lodB(XG.top,laneMat(),{cast:1,ro:-3});lodB(XG.con,cM,{cast:1});
@@ -652,9 +652,9 @@ function buildRibbonDetails(RB){
       map:'diffuseColor.rgb=floor(vC.a*.5)>.5?textureLod(tP,vQ,0.).rgb:vC.rgb;',
       emi:'if(floor(vC.a*.5)>.5)totalEmissiveRadiance+=diffuseColor.rgb*(.16*uNight+uHLi*smoothstep(.76,.985,dot(normalize(vWP-uHLp),uHLd))*.95/(1.+dot(vWP-uHLp,vWP-uHLp)*.0015));'
     });
-    const PL=[],tagIdx=rn=>/建國/.test(rn)?0:/市民/.test(rn)?1:/新生/.test(rn)?2:/環東/.test(rn)?3:/國道1/.test(rn)?4:/國道3/.test(rn)?5:/汐五/.test(rn)?6:7;
+    const PL=[],tagIdx=rn=>/建國/.test(rn)?0:/市民/.test(rn)?1:/新生/.test(rn)?2:/環東/.test(rn)?3:/國道1/.test(rn)?4:/國道3/.test(rn)?5:/汐五/.test(rn)?6:/水源/.test(rn)?7:-1;
     for(const p of WD.pierMeta||[]){
-      const ti=tagIdx(p.rn),id=ti*8+(p.pidx%8),py=Math.min(p.y1-.9,Math.max(p.gy+2.35,2.2));
+      const ti=tagIdx(p.rn);if(ti<0)continue;const id=ti*8+(p.pidx%8),py=Math.min(p.y1-.9,Math.max(p.gy+2.35,2.2));
       for(const s of[-1,1]){
         const fx=p.tx*s,fz=p.tz*s,x=p.x+fx*(p.pb+.022),z=p.z+fz*(p.pb+.022);
         PL.push({x,y:py,z,a:Math.atan2(fx,fz),e:[id,0,0,0]});
@@ -1055,6 +1055,11 @@ function buildBridges(){bridgeJoints();const con=new GB({position:3,normal:3}),r
         OCC.put([[P[0]-nn[0]*.15,P[1]-nn[1]*.15],[Q[0]-nn[0]*.15,Q[1]-nn[1]*.15],[Q[0]+nn[0]*.25,Q[1]+nn[1]*.25],[P[0]+nn[0]*.25,P[1]+nn[1]*.25]],-1.5,1.06,'r');box(con,P,Q,nn,-.15,.25,-1.5,.62);box(rail,P,Q,nn,-.02,.08,.98,1.06);if((s/st|0)%1===0)box(rail,P,[P[0]+q.tx*.09,P[1]+q.tz*.09],nn,-.02,.06,.6,1.0);
         WD.walls.add(P[0],P[1],Q[0],Q[1],{x:P[0]-nn[0]*.15,z:P[1]-nn[1]*.15,X:Q[0]-nn[0]*.15,Z:Q[1]-nn[1]*.15,nx:-nn[0],nz:-nn[1],y0:-1.5,y1:1,bar:1});n++}
       const tc=GND.terr(mx,mz);if(tc<-1.2){box(con,[q.x,q.z],[q2.x,q2.z],[N[0],N[1]],-e.w-.2,e.w+.2,-1.0,-.12);if(tc<-2.4&&s-lastP>26&&s>8&&e.L-s>8){lastP=s;box(con,[q.x,q.z],[q.x+q.tx*1.5,q.z+q.tz*1.5],[N[0],N[1]],-e.w*.8,e.w*.8,tc-1,-1.0)}}}}
+  /* M.wrail＝[[矮牆高,x,z,x,z…]…]（公尺）：人行道外緣臨水的矮牆＋金屬欄杆（同跨河橋材質），高度取人行道面 */
+  for(const q of M.wrail||[]){const H=q[0],low=H>.4?-1.5:-.5;let u=0;for(let i=1;i+3<q.length;i+=2){const A=[q[i],q[i+1]],B=[q[i+2],q[i+3]],L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<.3)continue;const tx=(B[0]-A[0])/L,tz=(B[1]-A[1])/L,nn=[-tz,tx],c=[-.14,.14],F=[[A[0]+nn[0]*c[0],A[1]+nn[1]*c[0]],[B[0]+nn[0]*c[0],B[1]+nn[1]*c[0]],[B[0]+nn[0]*c[1],B[1]+nn[1]*c[1]],[A[0]+nn[0]*c[1],A[1]+nn[1]*c[1]]];
+    if(OCC.hit(F,-.4,1.1,'b',.02)||GND.rib((A[0]+B[0])/2,(A[1]+B[1])/2,.6,1.1))continue;OCC.put(F,low,1.2,'r');box(con,A,B,nn,-.14,.14,low,H+.16);for(const y of H>.4?[1.1,.88]:[1.1,.8,.5])box(rail,A,B,nn,-.03,.03,y,y+.06);
+    for(let s=(2-u%2)%2;s<L;s+=2){const P=[A[0]+tx*s,A[1]+tz*s];box(rail,P,[P[0]+tx*.07,P[1]+tz*.07],nn,-.04,.04,H+.1,1.14)}u+=L;
+    WD.walls.add(A[0],A[1],B[0],B[1],{x:A[0],z:A[1],X:B[0],Z:B[1],nx:nn[0],nz:nn[1],y0:-1.5,y1:1.1,bar:1,th:.14});n++}}
   deckWalks(con,rail);
   if(con.n)addMesh(con.build(),gMat('conc',{color:0xc0bcb2}),{cast:1});if(rail.n)addMesh(rail.build(),gMat('conc',{color:0x7e8a8c}),{cast:1});parkFix();return n}
 // ── 河岸與湖岸（依 M.water 真實水岸線建置平滑 3D 護岸、壓頂、親水步道與水際浪花）
@@ -1077,7 +1082,9 @@ function waterRingsInfo(){
         if(!p1&&p2)vote++;else if(p1&&!p2)vote--}
       const sg=vote>=0?1:-1;
       // 長線段細分（每段 <= 9m），確保彎道與高程取樣平順
-      const P=[],bd=[];for(let i=0;i<raw.length;i++){const a=raw[i],b=raw[(i+1)%raw.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.2)continue;const B=onB(a,b),k=B?1:Math.max(1,Math.ceil(l/9));for(let j=0;j<k;j++){P.push([lerp(a[0],b[0],j/k),lerp(a[1],b[1],j/k)]);bd.push(B)}}
+      // 岸邊有落地的匝道口或路面時加密到 2.2m，否則壓頂石會從兩側直接拉過路面
+      const nearPv=(a,b,l)=>{const nx=(b[1]-a[1])/l*sg,nz=-(b[0]-a[0])/l*sg,n=Math.ceil(l/4);for(let j=0;j<=n;j++)for(const o of[1,3.2]){const x=lerp(a[0],b[0],j/n)+nx*o,z=lerp(a[1],b[1],j/n)+nz*o;if(GND.paved(x,z))return true;const q=GND.rib(x,z,1.4,1.8);if(q&&q.y<1.4)return true}return false};
+      const P=[],bd=[];for(let i=0;i<raw.length;i++){const a=raw[i],b=raw[(i+1)%raw.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.2)continue;const B=onB(a,b),k=B?1:Math.max(1,Math.ceil(l/(nearPv(a,b,l)?2.2:9)));for(let j=0;j<k;j++){P.push([lerp(a[0],b[0],j/k),lerp(a[1],b[1],j/k)]);bd.push(B)}}
       const m=P.length;if(m<3)continue;
       const eN=[],eT=[],eL=[];for(let i=0;i<m;i++){const a=P[i],b=P[(i+1)%m],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;eT.push([dx/l,dz/l]);eN.push([dz/l*sg,-dx/l*sg]);eL.push(l)}
       const vN=[],mit=[],s=[0];for(let i=0;i<m;i++){const n0=eN[(i-1+m)%m],n1=eN[i];let mx=n0[0]+n1[0],mz=n0[1]+n1[1],ml=Math.hypot(mx,mz);if(ml<1e-3){mx=n1[0];mz=n1[1];ml=1}mx/=ml;mz/=ml;const dp=Math.max(mx*n1[0]+mz*n1[1],.35);vN.push([mx,mz]);mit.push(clamp(1/dp,1,1.65));if(i>0)s.push(s[i-1]+eL[i-1])}
@@ -1094,6 +1101,8 @@ function shoalMesh(BG,P,eL){const S=2,m=P.length,rg=[P.flat()],B=OCC.bb(P),x0=B[
     const d=Math.sqrt(q)*(GND.pip(rg,x,z)?1:-1);D[j*w+i]=d;Y[j*w+i]=f(d+(d>.5&&d<7?.45*Math.sin(x*.41+z*.23)+.35*Math.sin(z*.67-x*.19):0))}
   const id=new Map(),at=(g,i,j)=>{const k=j*w+i;let M_=id.get(g);if(!M_)id.set(g,M_=new Map());let v=M_.get(k);if(v===undefined){const y=(a,b)=>Y[clamp(b,0,h-1)*w+clamp(a,0,w-1)],nx=y(i-1,j)-y(i+1,j),nz=y(i,j-1)-y(i,j+1),l=Math.hypot(nx,2*S,nz),X=x0+i*S,Z=z0+j*S;v=g.v({position:[X,Y[k],Z],normal:[nx/l,2*S/l,nz/l],aB:[X+Z,1,3,0]});M_.set(k,v)}return v};
   for(let j=0;j<h-1;j++)for(let i=0;i<w-1;i++){const k=j*w+i,q=[k,k+1,k+w+1,k+w];if(q.every(n=>D[n]<-1.9)||q.every(n=>D[n]>6.5&&GND.terr(x0+n%w*S,z0+(n/w|0)*S)>-.03))continue;const g=BG.g(x0+(i+.5)*S,z0+(j+.5)*S);g.quad(at(g,i,j),at(g,i,j+1),at(g,i+1,j+1),at(g,i+1,j))}}
+// M.creek＝[{n,w,p:[[x,z]…]}…]：兩岸是草坡的溪（w＝水面半寬），岸腳一道塊石，不做混凝土護岸與步道
+const onCreek=(x,z)=>(M.creek||[]).some(c=>{const r=c.w+3.2;for(let i=1;i<c.p.length;i++){const a=c.p[i-1],b=c.p[i],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)),u=x-a[0]-dx*t,v=z-a[1]-dz*t;if(u*u+v*v<r*r)return true}return false});
 function buildRiverbanks(rings){
   const BG=new CGB({position:3,normal:3,aB:4}),FG=new CGB({position:3,normal:3,aF:3});
   const addQuad=(g,a,b,c,d,n,flip,ex)=>{
@@ -1109,13 +1118,13 @@ function buildRiverbanks(rings){
       const y6=GND.terr(x+nx*6,z+nz*6),y10=GND.terr(x+nx*10,z+nz*10),y14=GND.terr(x+nx*14,z+nz*14);
       const narrow=y10<-1.1&&y14<-1.1||GND.pip(rs,(x+nx*9.5)*10,(z+nz*9.5)*10);
       const hill=!lake&&!narrow&&(y10>1.35||y14>2.8);
-      st[i]=hill?2:lake?1:0;
+      const ck=onCreek(x,z);st[i]=ck?4:hill?2:lake?1:0;
       let rdIn=false,rdOut=false,lmHit=false;
-      for(const o of[0,1.6,3.2]){const px=x+nx*o,pz=z+nz*o;if(onLane(px,pz,.75)||GND.deck(px,pz)||GND.walk(px,pz)>.05){rdIn=true;break}const rb=GND.rib(px,pz,1.4,1.8);if(rb&&rb.y<1.4){rdIn=true;break}}
-      for(const o of[4.2,6.5,9.0,11.0]){const px=x+nx*o,pz=z+nz*o;if(onLane(px,pz,.6)||GND.walk(px,pz)>.05||OCC.hit(OCC.circ(px,pz,.7),-.2,1.8,'b')){rdOut=true;break}const rb=GND.rib(px,pz,1.4,1.8);if(rb&&rb.y<1.4){rdOut=true;break}}
+      for(const o of[0,1.6,3.2]){const px=x+nx*o,pz=z+nz*o;if(onLane(px,pz,.75)||GND.deck(px,pz)||GND.walk(px,pz)>.05||GND.paved(px,pz)){rdIn=true;break}const rb=GND.rib(px,pz,1.4,1.8);if(rb&&rb.y<1.4){rdIn=true;break}}
+      for(const o of[4.2,6.5,9.0,11.0]){const px=x+nx*o,pz=z+nz*o;if(onLane(px,pz,.6)||GND.walk(px,pz)>.05||GND.paved(px,pz)||OCC.hit(OCC.circ(px,pz,.7),-.2,1.8,'b')){rdOut=true;break}const rb=GND.rib(px,pz,1.4,1.8);if(rb&&rb.y<1.4){rdOut=true;break}}
       for(const o of[1.2,2.8,4.2]){const px=x+nx*o,pz=z+nz*o;if(OCC.hit(OCC.circ(px,pz,.9),-.3,1.6,'l')){lmHit=true;break}}
       yTop[i]=hill?clamp(Math.max(y6,0),0,2.4):rdIn?-.16:.015;
-      lip[i]=(hill||rdIn||lmHit)?0:lake?.065:.085;
+      lip[i]=(ck||hill||rdIn||lmHit)?0:lake?.065:.085;
       reach[i]=(narrow?.48:1)*sharp;
       tuck[i]=(rdIn||rdOut)?1:0;
       // 往陸地側尋找 8m 地形網格回到平地 (>-0.12m) 的距離，避免湖角凹處步道後方露出下陷溝槽
@@ -1153,8 +1162,14 @@ function buildRiverbanks(rings){
           [pt(5.8*r,yt+.08),0.78],[pt(8.2*r,Math.max(GND.terr(x+nx*8.2*r*mt,z+nz*8.2*r*mt)-.08,yt-.15)),0.91],[pt(10.8*r,yOut(10.8*r)),1.00],[pt(11.4*r,yOut(11.4*r)-.15),1.00]
         ];
       }
-      // 都市河川（淡水河、基隆河、新店溪）：混凝土／塊石護岸斜坡＋壓頂＋親水步道＋草皮過渡
       const o6=Math.max(6.8*r,ol-.4),o7=o6+1.8;
+      if(k===4){ // 草坡溪岸：岸腳塊石，其上整面草坡到岸頂
+        return [
+          [pt(-1.1,-2.75),0.00],[pt(.15,-1.90),0.24],[pt(.55,-1.50),0.34],[pt(2.5*r,lerp(-1.5,yt,.52)),0.60],
+          [pt(4.3*r,yt-.05),0.72],[pt(5.6*r,tk?-.14:yt+.012),0.82],[pt(o6,tk?-.16:Math.max(yt-.018,-.018)),0.91],[pt(o7,tk?yOut(o7):Math.min(GND.terr(x+nx*o7*mt,z+nz*o7*mt),-.02)-.12),1.00]
+        ];
+      }
+      // 都市河川（淡水河、基隆河、新店溪）：混凝土／塊石護岸斜坡＋壓頂＋親水步道＋草皮過渡
       return [
         [pt(-1.1,-2.75),0.00],[pt(.35,-1.90),0.24],[pt(2.85,yt-.03),0.55],[pt(2.98,yt+lp),0.59],
         [pt(3.52,yt+lp),0.64],[pt(5.85*r,tk?-.14:yt+.016),0.78],[pt(o6,tk?-.16:Math.max(yt-.018,-.018)),0.91],[pt(o7,tk?yOut(o7):Math.min(GND.terr(x+nx*o7*mt,z+nz*o7*mt),-.02)-.12),1.00]
@@ -1166,7 +1181,7 @@ function buildRiverbanks(rings){
       if(bd[i])continue;
       const j=(i+1)%m,A=rows[i],B=rows[j],mx=(P[i][0]+P[j][0])/2,mz=(P[i][1]+P[j][1])/2;
       const g=BG.g(mx,mz),fg=FG.g(mx,mz),flip=(eT[i][0]*eN[i][1]-eT[i][1]*eN[i][0])<0;
-      const s0=s[i],s1=j>i?s[j]:s[i]+R.eL[i],sti=st[i],stj=st[j],ti=tuck[i],tj=tuck[j];
+      const s0=s[i],s1=j>i?s[j]:s[i]+R.eL[i],ck=st[i]===4||st[j]===4,sti=ck?4:st[i],stj=ck?4:st[j],ti=tuck[i],tj=tuck[j];
       if(!shoal)for(let k=0;k<A.length-1;k++){
         const a0=A[k][0],a1=A[k+1][0],b0=B[k][0],b1=B[k+1][0];
         const u=[a1[0]-a0[0],a1[1]-a0[1],a1[2]-a0[2]],v=[b0[0]-a0[0],b0[1]-a0[1],b0[2]-a0[2]];
@@ -1204,7 +1219,11 @@ function buildRiverbanks(rings){
       vec3 grs=mix(mix(vec3(.082,.128,.034),vec3(.150,.190,.058),fc),vec3(.235,.215,.105),dry*.55)*(.40+gl*2.3)*mix(.82,1.14,n2);
       grs=mix(grs,vec3(.175,.135,.088)*(.55+gl*1.4),smoothstep(.66,.80,n2*.5+f2*.3+n1*.2)*.75);
       vec3 col=grs;
-      if(st>2.5){ // Style 3: 河中沙洲的泥灘，越高草越密
+      if(st>3.5){ // Style 4: 草坡溪岸，只有岸腳一道塊石
+        vec2 bu=vec2(s*1.6,vWP.y*2.2);bu.x+=.45*mod(floor(bu.y),2.);vec2 bf=abs(fract(bu)-.5);float stone=smoothstep(.47,.36,max(bf.x,bf.y)+(n3-.5)*.14);
+        vec3 rk=mix(vec3(.075,.07,.055),mix(vec3(.17,.165,.145),vec3(.30,.285,.245),h21(floor(bu)))*(.65+cn*1.1),stone);
+        float gk=smoothstep(-1.72,-1.42,vWP.y+(n2-.5)*.35);col=mix(rk,grs*mix(.78,1.,smoothstep(-1.6,-.4,vWP.y)),gk);gBRo=mix(.80,.96,gk);
+      }else if(st>2.5){ // Style 3: 河中沙洲的泥灘，越高草越密
         float mh=vWP.y+(n2-.5)*.7+(f2-.5)*.6;vec3 md=mix(vec3(.150,.122,.086),vec3(.235,.200,.145),n3)*(.62+cn*.9)*mix(.84,1.12,n1);
         float ck=texture2D(uNoise,vWP.xz*.9).r;md*=mix(.80,1.06,smoothstep(.35,.6,ck));
         col=mix(md,grs,smoothstep(-1.05,-.30,mh));gBRo=mix(.70,.96,smoothstep(-1.05,-.30,mh));
