@@ -64,24 +64,24 @@ function archB(A,F){const{L,tx,tz,nx,nz,p}=F,{K,YM,h,y:yr}=archH(A,F),sk=A.ty===
   // 沿橋方向的箱梁：兩端點（u,o,y 中心），寬 w、高 t
   const beam=(a,c,w,t)=>{const dx=c[0]-a[0],dz=c[1]-a[1],l=Math.hypot(dx,dz)||1,ox=-dz/l*w/2,oz=dx/l*w/2,f=(v,y)=>[[v[0]-ox,v[1]-oz],[v[0]+ox,v[1]+oz]].map(([u,o])=>q(u,o,v[2]+y));const[A0,A1]=f(a,-t/2),[B0,B1]=f(c,-t/2),[A2,A3]=f(a,t/2),[B2,B3]=f(c,t/2);b.hex([A1,B1,B0,A0],[A3,B3,B2,A2])};
   const S=sk?[0]:[-1,1],n=Math.floor((L/2-2)/A.panel),US=[];for(let i=-n;i<=n;i++)US.push(L/2+i*A.panel);
-  for(const s of S){b.c(C,.42).t(0);rib(s,W,-T_,T_);b.c(CD,.48);rib(s,W+.05,T_-.07,T_+.05);rib(s,W+.05,-T_-.05,-T_+.07);
+  for(const s of S){b.c(C,.42).t(30,A.panel);rib(s,W,-T_,T_);b.c(CD,.48);rib(s,W+.05,T_-.07,T_+.05);rib(s,W+.05,-T_-.05,-T_+.07);
     b.c(CD,.5);for(let i=-n;i<n;i++){const u=L/2+(i+.5)*A.panel,o=s*lat(u),k=dY(u),sl=yr(u+.5)-yr(u-.5);for(const t of[-1,1]){const a=o+t*(W+.022),c=[[u-.28,-T_*.8],[u+.28,-T_*.8],[u+.28,T_*.8],[u-.28,T_*.8]];b.quad(...(t>0?c:[c[1],c[0],c[3],c[2]]).map(([v,y])=>q(v,a,yr(u)+(v-u)*sl+y*k)))}}}
   if(!sk){const yh=F.yH,Y=u=>yh(u);
     // 吊桿落在護欄外側的邊梁上；邊梁補滿橋面與人行道之間
     const er=Math.max(0,L/2*(1-Math.sqrt(Math.max(0,(A.rise-.6)/K))));
-    for(const s of S){const P=[];for(let i=0;i<=24;i++){const u=L*i/24,c=q(u,s*(A.wb-.02),Y(u));P.push([...c,nx,nz])}b.c(CD,.55).sweep(P,[[-.60,-1.35],[.60,-1.35],[.60,.02],[-.60,.02]],{cap:1});
-      for(const u of US){if(h(u)<2.2)continue;const o=s*lat(u),yb=Y(u)+.02;b.c('#eceae4',.35).t(8);for(const d of[-.17,.17])b.tube([q(u+d,s*A.wb,yb+.35),q(u+d,o,yr(u)-T_*dY(u)+.03)],.036,6);b.c(C,.45).t(0);bx(u,s*A.wb,yb,.62,.42,.34);b.c(CD,.5);bx(u,o,yr(u)-T_*dY(u)-.26,.56,.32,.3)}}
+    for(const s of S){const P=[];for(let i=0;i<=24;i++){const u=L*i/24,c=q(u,s*(A.wb-.02),Y(u));P.push([...c,nx,nz])}b.c(CD,.55).t(30,A.panel).sweep(P,[[-.60,-1.35],[.60,-1.35],[.60,.02],[-.60,.02]],{cap:1});
+      for(const u of US){if(h(u)<2.2)continue;const o=s*lat(u),yb=Y(u)+.02;b.c('#eceae4',.35).t(8);for(const d of[-.17,.17])b.tube([q(u+d,s*A.wb,yb+.35),q(u+d,o,yr(u)-T_*dY(u)+.03)],.036,6);b.c(C,.45).t(30,60);bx(u,s*A.wb,yb,.62,.42,.34);b.c(CD,.5);bx(u,o,yr(u)-T_*dY(u)-.26,.56,.32,.3)}}
     // 橫梁、每格一根斜撐（中央對稱）、端部門形加腋
-    const X=US.filter(u=>h(u)>6.6);b.c(C,.42);for(const[i,u]of X.entries()){const o=lat(u)-W+.05,y=yr(u);bx(u,0,y-.38,.52,.76,2*o);if(i<X.length-1){const v=X[i+1],f=u+A.panel/2<L/2?1:-1,o1=lat(v)-W+.05;beam([u+.2,f*o,yr(u)],[v-.2,-f*o1,yr(v)],.34,.34)}}
+    const X=US.filter(u=>h(u)>6.6);b.c(C,.42).t(30,60);for(const[i,u]of X.entries()){const o=lat(u)-W+.05,y=yr(u);bx(u,0,y-.38,.52,.76,2*o);if(i<X.length-1){const v=X[i+1],f=u+A.panel/2<L/2?1:-1,o1=lat(v)-W+.05;beam([u+.2,f*o,yr(u)],[v-.2,-f*o1,yr(v)],.34,.34)}}
     for(const u of[X[0],X.at(-1)]){const o=lat(u)-W,y=yr(u)-.38,d=u<L/2?-1:1;b.c(C,.42);for(const s of S){const R=[];for(let i=0;i<=6;i++){const a=i/6*PI/2;R.push([o-2.9*(1-Math.sin(a)),2.3*(1-Math.cos(a))])}for(let i=0;i<6;i++){const[a0,y0]=R[i],[a1,y1]=R[i+1],uy=t=>u+d*t*.55,V=(a,t,e)=>q(uy(t)+e,s*a,y+.3-t);const lo=[V(a0,y0+.55,-.22),V(a0,y0+.55,.22),V(a1,y1+.55,.22),V(a1,y1+.55,-.22)],hi=[V(a0,y0,-.22),V(a0,y0,.22),V(a1,y1,.22),V(a1,y1,-.22)];s>0?b.hex([lo[1],lo[0],lo[3],lo[2]],[hi[1],hi[0],hi[3],hi[2]]):b.hex(lo,hi)}}}
-    for(const u of US){b.c(CD,.6);bx(u,0,Y(u)-1.5,.42,.95,2*A.wb-1)}
+    for(const u of US){b.c(CD,.6).t(30,60);bx(u,0,Y(u)-1.5,.42,.95,2*A.wb-1)}
     // 端墩：牆式墩與帽梁
-    for(const[u,e]of[[0,1],[L,-1]]){const top=Y(u)-1.45,P=[[-1.1,A.wb+.85],[1.1,A.wb+.85],[1.1,-A.wb-.85],[-1.1,-A.wb-.85]],Q=[[-.8,A.wb-.5],[.8,A.wb-.5],[.8,-A.wb+.5],[-.8,-A.wb+.5]],c=p(u,0);b.c('#a8a49b',.9).t(2,1.6);b.push(c[0]-m[0],0,c[1]-m[1],ry);b.prism(P,top-.9,top,{bot:1});b.prism(Q,Math.min(GND.terr(c[0],c[1]),0)-2.2,top-.85);b.wall(Q,-2.5,top);b.pop();b.c(C,.45).t(0);for(const s of S){bx(u+e*.9,s*A.wb,top,2.3,Math.max(.3,yr(u+.9)-top),W*2+.24)}}
+    for(const[u,e]of[[0,1],[L,-1]]){const top=Y(u)-1.45,P=[[-1.1,A.wb+.85],[1.1,A.wb+.85],[1.1,-A.wb-.85],[-1.1,-A.wb-.85]],Q=[[-.8,A.wb-.5],[.8,A.wb-.5],[.8,-A.wb+.5],[-.8,-A.wb+.5]],c=p(u,0);b.c('#a8a49b',.9).t(2,1.6);b.push(c[0]-m[0],0,c[1]-m[1],ry);b.prism(P,top-.9,top,{bot:1});b.prism(Q,Math.min(GND.terr(c[0],c[1]),0)-2.2,top-.85);b.wall(Q,-2.5,top);b.pop();b.c(C,.45).t(30,60);for(const s of S){bx(u+e*.9,s*A.wb,top,2.3,Math.max(.3,yr(u+.9)-top),W*2+.24)}}
   }else{
     // 斜吊索：拱上每格兩條，拉到左右橋緣的托架
     const ed=[F.hi,F.h2].filter(Boolean);
     for(const u of US){if(h(u)<5)continue;const c=p(u,0);for(const[k,r]of ed.entries()){const g=ribNear(r,c[0],c[1]),s=g.s,a=ribAt(r,s),w=ribW(r,s)+.42,tx1=a.tx,tz1=a.tz,d0=k?ed[0]:ed[1],o0=d0?ribAt(d0,ribNear(d0,a.x,a.z).s):null,sg=o0?Math.sign((a.x-o0.x)*-tz1+(a.z-o0.z)*tx1)||1:1,E=[a.x-tz1*sg*(w+.55),a.y+.05,a.z+tx1*sg*(w+.55)];
-        b.c('#dfe9ec',.35).t(8);b.tube([[c[0]-m[0],yr(u)-T_*dY(u)+.05,c[1]-m[1]],[E[0]-m[0],E[1]+.35,E[2]-m[1]]],.045,6);b.c(C,.45).t(0);b.box(E[0]-m[0]+tz1*sg*.35,E[1]-.75,E[2]-m[1]-tx1*sg*.35,.75,.7,1.3,Math.atan2(-tz1,tx1),{bot:1});b.box(E[0]-m[0],E[1]-.1,E[2]-m[1],.5,.5,.34,Math.atan2(-tz1,tx1))}}
+        b.c('#dfe9ec',.35).t(8);b.tube([[c[0]-m[0],yr(u)-T_*dY(u)+.05,c[1]-m[1]],[E[0]-m[0],E[1]+.35,E[2]-m[1]]],.045,6);b.c(C,.45).t(30,60);b.box(E[0]-m[0]+tz1*sg*.35,E[1]-.75,E[2]-m[1]-tx1*sg*.35,.75,.7,1.3,Math.atan2(-tz1,tx1),{bot:1});b.box(E[0]-m[0],E[1]-.1,E[2]-m[1],.5,.5,.34,Math.atan2(-tz1,tx1))}}
     // 拱腳：混凝土座
     for(const[u,e]of[[0,1],[L,-1]]){const c=p(u,0),g=Math.min(GND.terr(c[0],c[1]),0);b.c('#a8a49b',.9).t(2,1.6);b.push(c[0]-m[0],0,c[1]-m[1],ry);const P=[[-2,1.5],[2,1.5],[2,-1.5],[-2,-1.5]];b.prism(P,g-1.5,Math.max(g,GND.terr(c[0],c[1]))+.7);b.wall(P,-2,.8);b.pop();b.t(0)}}
   b.done(1500)}
@@ -125,7 +125,7 @@ function trussB(A,F){const{L,tx,tz,nx,nz,p,yH}=F,n=A.np,d=L/n,C=A.col||'#cfe0d6'
   // 箱形桿件：兩端點，w 為沿參考軸 R 的寬、t 為另一向
   const bm=(a,c,w,t,R,g=b)=>{const e=N(c.map((v,i)=>v-a[i])),k=R[0]*e[0]+R[1]*e[1]+R[2]*e[2],e1=N(R.map((v,i)=>v-k*e[i])),e3=X(e1,e),f=(o)=>[[-1,1],[1,1],[1,-1],[-1,-1]].map(([x,z])=>o.map((v,i)=>v+e1[i]*x*w/2+e3[i]*z*t/2));g.hex(f(a),f(c))},LT=[nx,0,nz],AL=[tx,0,tz];
   const top=u=>yH(u)+A.rise,bot=u=>yH(u)-.55,US=Array.from({length:n+1},(_,i)=>i*d);
-  for(const s of[-1,1]){const o=s*A.wb,T_=i=>q(US[i],o,top(US[i])),B_=i=>q(US[i],o,bot(US[i]));b.c(C,.45).t(0);
+  for(const s of[-1,1]){const o=s*A.wb,T_=i=>q(US[i],o,top(US[i])),B_=i=>q(US[i],o,bot(US[i]));b.c(C,.45).t(30,d);
     for(let i=0;i<n;i++)bm(B_(i),B_(i+1),W+.1,H+.36,LT);for(let i=1;i<n-1;i++)bm(T_(i),T_(i+1),W+.06,H+.06,LT);
     bm(B_(0),T_(1),W+.06,H+.06,LT);bm(B_(n),T_(n-1),W+.06,H+.06,LT);                      // 斜端柱
     for(let i=1;i<n;i++)bm(B_(i),T_(i),W-.06,H-.10,LT);
@@ -133,9 +133,9 @@ function trussB(A,F){const{L,tx,tz,nx,nz,p,yH}=F,n=A.np,d=L/n,C=A.col||'#cfe0d6'
     // 節點板與螺栓接頭
     b.c(CD,.5);for(let i=0;i<=n;i++)for(const[k,y]of[[i>0&&i<n,top],[1,bot]])if(k){const c=q(US[i],o,0);b.box(c[0],y(US[i])-.52,c[2],1.5,1.04,W+.14,ry,{bot:1})}}
   // 橫梁、上弦交叉斜撐、端門架隅撐
-  for(let i=1;i<n;i++){const u=US[i],y=top(u);b.c(C,.45).t(0);bm(q(u,-A.wb,y-.05),q(u,A.wb,y-.05),.34,.5,AL);if(i<n-1){const v=US[i+1],y1=top(v);b.c(CD,.5);bm(q(u,-A.wb,y),q(v,A.wb,y1),.22,.20,[0,1,0]);bm(q(u,A.wb,y),q(v,-A.wb,y1),.22,.20,[0,1,0])}
+  for(let i=1;i<n;i++){const u=US[i],y=top(u);b.c(C,.45).t(30,60);bm(q(u,-A.wb,y-.05),q(u,A.wb,y-.05),.34,.5,AL);if(i<n-1){const v=US[i+1],y1=top(v);b.c(CD,.5);bm(q(u,-A.wb,y),q(v,A.wb,y1),.22,.20,[0,1,0]);bm(q(u,A.wb,y),q(v,-A.wb,y1),.22,.20,[0,1,0])}
     for(const s of[-1,1]){b.c(C,.45);bm(q(u,s*A.wb,y-1.25),q(u,s*(A.wb-1.25),y-.15),.22,.24,AL)}}
-  for(let i=0;i<=n;i++){const u=US[i],c=q(u,0,0);b.c(CD,.6).box(c[0],yH(u)-1.45,c[2],.42,.95,2*A.wb-.3,ry,{bot:1})}
+  for(let i=0;i<=n;i++){const u=US[i],c=q(u,0,0);b.c(CD,.6).t(30,60).box(c[0],yH(u)-1.45,c[2],.42,.95,2*A.wb-.3,ry,{bot:1})}
   // 兩端混凝土墩、支承
   for(const u of[0,L]){const y=yH(u)-1.6,c=p(u,0),g=Math.min(GND.terr(c[0],c[1]),0);b.push(c[0]-m[0],0,c[1]-m[1],ry);b.c('#a8a49b',.9).t(2,1.6);const P=[[-1.1,A.wb+.8],[1.1,A.wb+.8],[1.1,-A.wb-.8],[-1.1,-A.wb-.8]],Q=P.map(([a,o])=>[a*.75,o*.86]);if(y-.9>g)b.prism(Q,g-1.6,y-.8);b.prism(P,Math.max(g-1.6,y-.9),y,{bot:1});if(y>.6)b.wall(Q,-2,y);b.c('#3c3c3c',.8).t(0);for(const s of[-1,1])b.box(0,y,s*A.wb,.9,.3,.7);b.pop()}
   b.done(1500);D.g.n&&D.done(500)}

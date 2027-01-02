@@ -90,7 +90,7 @@ const SPLIT_=(r,e)=>!e&&r.n==='汐五高架';
 function goreMarks(lnw){const g=new CGB({position:3,normal:3,color:3});let n=0;const wy=.78;
   const strip=(a,b,c,d,G)=>G.quad(...[a,b,c,d].map(p=>G.v({position:p,normal:[0,1,0],color:[wy,wy,wy*.98]})));
   const up=(a,b,c,d,G)=>{const k=(b[0]-a[0])*(d[2]-a[2])-(b[2]-a[2])*(d[0]-a[0]);k<0?strip(a,b,c,d,G):strip(d,c,b,a,G)};
-  const ALL=[],SEEN=[];for(const r of WD.rib){if(M.mj?.includes(r.ri))continue;/* 中央匝道接口自己畫槽化線（M.mj） */const L=r.s.at(-1);for(const e of[0,1]){if(r.t!=='R'&&!SPLIT_(r,e))continue;const S=[];
+  const ALL=[],SEEN=[];for(const r of WD.rib){if(M.mj?.includes(r.ri))continue;/* 中央匝道接口自己畫槽化線（M.mj） */const L=r.s.at(-1);for(const e of[0,1]){if(r.t!=='R'&&!SPLIT_(r,e)||M.mj?.includes(r.ri+'_'+e)/* 這一端和對向併成一片橋面，不是分岔 */)continue;const S=[];
     for(let u=.4;u<Math.min(L*.6,220);u+=.5){const s=e?L-u:u,q=ribAt(r,s),w=ribW(r,s);let h=null;for(const o of[0,w+.6,-w-.6]){h=GND.rib(q.x-q.tz*o,q.z+q.tx*o,q.y,1.2,r);if(h&&!h.s.r.fill&&XWY(h.s.r.t))break;h=null}if(!h&&S.length)h={s:{r:S.M}};if(!h){if(S.length)break;continue}
       const M_=S.M??=h.s.r,m=ribNear(M_,q.x,q.z),c=ribAt(M_,m.s),sp=m.d-w-ribW(M_,m.s);if(sp>.25&&!GND.rib(q.x+(c.x-q.x)*(w+sp/2)/m.d,q.z+(c.z-q.z)*(w+sp/2)/m.d,(q.y+c.y)/2,.6,null)?.s.r.fill)break;const wr=w-.85,wm=ribW(M_,m.s)-.85-((q.x-c.x)*-c.tz+(q.z-c.z)*c.tx>0?hwSh(M_,m.s):0),gap=m.d-wr-wm;if(gap<.3||m.d<.5){if(S.length&&gap<.1)S.length=0;continue}
       const f=wr/m.d,k=1-wm/m.d,y=Math.max(q.y,c.y)+(r.jo?.[e]?.036:.016)/* 這一端匝道面高出主線 2 cm，槽化線要再高過它 */,P=t=>[q.x+(c.x-q.x)*t,y,q.z+(c.z-q.z)*t];S.push([u,P(f),P(k),gap])}
