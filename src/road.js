@@ -1,6 +1,6 @@
 // ───────── 道路：車道座標路面、標線標字、孔蓋、緣石側溝、分隔島 ─────────
 // 尺寸依「道路交通標誌標線號誌設置規則」；配置與磨損參考台北實景
-const RF={DY:1,DC:2,EDGE:4,GREEN:8,BOX:16,BUS:32,DITCH:64,DECK:128,MT:256,NOSTOP:512,OW:1024,CF:2048,HWY:4096,YL:8192,AX:16384};
+const RF={DY:1,DC:2,EDGE:4,GREEN:8,BOX:16,BUS:32,DITCH:64,DECK:128,MT:256,NOSTOP:512,OW:1024,CF:2048,HWY:4096,YL:8192,AX:16384,SV:32768/* 橋面：路肩逐點給定；市區道路的 32768／65536 是路邊停車格 */};
 // 路名去掉方位與段，方便整條路共用設定
 const RNB=n=>n.replace(/[東西南北]路(.段)?$/,'路');
 const BUSR=new Set(['南京路','民權路','信義路','羅斯福路','仁愛路']);
@@ -35,8 +35,9 @@ vec2 wsh=vec2(0.),bgr=vec2(0.);float bh=0.;{vec3 V=vWP-cameraPosition;float dd=l
 int fl=int(vK.w+.5);
 #define FL(b) ((fl&(b))!=0)
 #define DKL FL(8192)
-float hw=vR.z,sd=DKL?floor(-vK.x*1024.+.5)/1024.:floor(vR.w*1024.+.5)/1024.,ao=abs(o),m=DKL?0.:vK.x,nl=vK.y,lw=vK.z;
-float shw=DKL?vR.w:FL(128)&&FL(1024)&&nl>1.5?clamp(hw*2.-nl*lw-1.45,0.,2.6):0.;float al=DKL?o+hw-.725:FL(1024)?o+shw*.5+nl*lw*.5:ao;
+#define DKS (DKL||FL(128)&&FL(32768))
+float hw=vR.z,sd=DKS?floor(-vK.x*1024.+.5)/1024.:floor(vR.w*1024.+.5)/1024.,ao=abs(o),m=DKS?0.:vK.x,nl=vK.y,lw=vK.z;
+float shw=DKS?vR.w:FL(128)&&FL(1024)&&nl>1.5?clamp(hw*2.-nl*lw-1.45,0.,2.6):0.;float al=DKL?o+hw-.725:FL(1024)?o+shw*.5+nl*lw*.5:ao;
 bool rt=o>0.;float sg=rt?1.:0.,q=FL(1024)?(FL(2048)&&al<lw?s-vX.x:vX.y-s):rt?vX.y-s:s-vX.x;float po=length(vec2(dFdx(vR.x),dFdy(vR.x)))+1e-4,ps=length(vec2(dFdx(vR.y),dFdy(vR.y)))+1e-4,pm_=max(po,ps);
 vec2 wp=vWP.xz+wsh;vec4 as=asph(wp);vec3 mk=msk(wp*.97),ck=msk(vec2(o,s)*.155+sd*vec2(3.7,9.1));float nz=texture2D(uNoise,wp*.21).r;
 float ef=smoothstep(0.,3.5,min(s-vX.z,vX.w-s));if(FL(256))ef=1.;if(FL(128))ef=smoothstep(0.,16.,min(s-vX.x,vX.y-s)); // 橋面落地端：鋪面漸漸融進路口底面，不留方塊接縫
@@ -89,7 +90,7 @@ const SPLIT_=(r,e)=>!e&&r.n==='汐五高架';
 function goreMarks(lnw){const g=new CGB({position:3,normal:3,color:3});let n=0;const wy=.78;
   const strip=(a,b,c,d,G)=>G.quad(...[a,b,c,d].map(p=>G.v({position:p,normal:[0,1,0],color:[wy,wy,wy*.98]})));
   const up=(a,b,c,d,G)=>{const k=(b[0]-a[0])*(d[2]-a[2])-(b[2]-a[2])*(d[0]-a[0]);k<0?strip(a,b,c,d,G):strip(d,c,b,a,G)};
-  const ALL=[],SEEN=[];for(const r of WD.rib){const L=r.s.at(-1);for(const e of[0,1]){if(r.t!=='R'&&!SPLIT_(r,e))continue;const S=[];
+  const ALL=[],SEEN=[];for(const r of WD.rib){if(M.mj?.includes(r.ri))continue;/* 中央匝道接口自己畫槽化線（M.mj） */const L=r.s.at(-1);for(const e of[0,1]){if(r.t!=='R'&&!SPLIT_(r,e))continue;const S=[];
     for(let u=.4;u<Math.min(L*.6,220);u+=.5){const s=e?L-u:u,q=ribAt(r,s),w=ribW(r,s);let h=null;for(const o of[0,w+.6,-w-.6]){h=GND.rib(q.x-q.tz*o,q.z+q.tx*o,q.y,1.2,r);if(h&&!h.s.r.fill&&XWY(h.s.r.t))break;h=null}if(!h&&S.length)h={s:{r:S.M}};if(!h){if(S.length)break;continue}
       const M_=S.M??=h.s.r,m=ribNear(M_,q.x,q.z),c=ribAt(M_,m.s),sp=m.d-w-ribW(M_,m.s);if(sp>.25&&!GND.rib(q.x+(c.x-q.x)*(w+sp/2)/m.d,q.z+(c.z-q.z)*(w+sp/2)/m.d,(q.y+c.y)/2,.6,null)?.s.r.fill)break;const wr=w-.85,wm=ribW(M_,m.s)-.85-((q.x-c.x)*-c.tz+(q.z-c.z)*c.tx>0?hwSh(M_,m.s):0),gap=m.d-wr-wm;if(gap<.3||m.d<.5){if(S.length&&gap<.1)S.length=0;continue}
       const f=wr/m.d,k=1-wm/m.d,y=Math.max(q.y,c.y)+(r.jo?.[e]?.036:.016)/* 這一端匝道面高出主線 2 cm，槽化線要再高過它 */,P=t=>[q.x+(c.x-q.x)*t,y,q.z+(c.z-q.z)*t];S.push([u,P(f),P(k),gap])}

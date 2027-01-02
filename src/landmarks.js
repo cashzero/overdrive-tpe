@@ -65,6 +65,19 @@ else if(ty<16.5){ // 花台：葉片與小簇花朵，遠處收斂為平均色
  vec3 foliage=vec3(.055,.132,.025)*(.35+leaf.b*1.2);
  c=mix(foliage,c,pr*mix(bud,.29,smoothstep(24.,72.,far_)));
  c*=.64+.7*leaf.g;tn.xy=(leaf.rg-.5)*.58;}
+else if(ty>29.5&&ty<30.5){ // 橋梁鋼構漆面：|pr|=節段長（正值沿 u 分節、負值沿 v 分節）；褪色、雨痕、髒污、節段接縫與螺栓
+ vec3 N0=normalize(vN_);float sd=1.-abs(N0.y),dn=smoothstep(.4,.9,-N0.y),up=smoothstep(.4,.9,N0.y),q=dot(vWP.xz,vec2(.75,.66)),L=abs(pr);
+ float f1=texture2D(uNoise,vec2(q*.021,vWP.y*.034)).r,f2=texture2D(uNoise,vec2(q*.17,vWP.y*.13)+.37).g,s1=texture2D(uNoise,vec2(q*.43,vWP.y*.016)).r,s2=texture2D(uNoise,vec2(q*1.7,vWP.y*.045)+.21).g,f3=texture2D(uNoise,u*1.9).b;
+ float lm=dot(c,vec3(.30,.59,.11)),fd=clamp(smoothstep(.36,.68,f1)*.62+up*.30,0.,1.); // 日曬褪色：變淡、變灰
+ c=mix(c,mix(c,vec3(lm)*vec3(1.16,1.06,.86),.42),fd);c*=mix(.84,1.07,f2);
+ float st=(smoothstep(.50,.76,s1)*.60+smoothstep(.54,.80,s2)*.34)*sd;c=mix(c,c*vec3(.56,.53,.50),st); // 雨水帶下來的灰塵
+ c*=1.-.20*dn;
+ vec2 a=pr>0.?u:u.yx,p2=pr>0.?px:px.yx;float m=mod(a.x+L*.5,L)-L*.5,near_=1.-smoothstep(25.,70.,far_);
+ float sp=clamp((.34-abs(m))/p2.x+.5,0.,1.),sl=bx(m,.010,p2.x),eg=bx(abs(m)-.34,.012,p2.x);vec2 bo=vec2(mod(abs(m),.12)-.06,mod(a.y,.12)-.06);float bt=(1.-smoothstep(.016,.026,length(bo)))*sp*step(.05,abs(m))*near_;
+ c*=1.+.05*sp;c*=1.-.50*max(sl,eg*.6);c*=1.-.30*bt;
+ float ru=smoothstep(.70,.84,f3*.55+s2*.45)*(.20+.55*sp+.35*dn);c=mix(c,vec3(.17,.066,.026),ru*.62); // 接頭與下緣的鏽斑
+ rR=clamp(rR+.16*fd+.22*st+.30*ru-.10*f2,.30,.95);
+ vec2 wv=texture2D(uNoise,u*.27).rg-.5;tn.xy=wv*.055+(pr>0.?bo:bo.yx)*bt*9.;}
 diffuseColor.rgb=c*mix(1.,.72,uWet*(.4+.6*step(.3,vN_.y)));`;
 const LA={position:3,normal:3,aC:4,aU:4};
 let _lkm=null;const lkMat=()=>_lkm??=lkMk(),lkMk=o=>patch(new T.MeshStandardMaterial({roughness:.8,...o}),{key:'lmk',nosvf:1,u:RDTX(),vp:'attribute vec4 aC,aU;varying vec4 vC,vU;varying vec3 vN_;',vb:`vC=aC;vU=aU;

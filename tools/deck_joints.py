@@ -57,41 +57,59 @@ def blank(M,d,a,b): M.setdefault('deckBlank',{}).setdefault(str(d.i),[]).append(
 def snap(d,u,up): i=int(np.searchsorted(d.S,u));return float(d.S[min(max(i if up else i-1,0),len(d.S)-1)])      # 標線開關只能落在節點上
 def fork(M,mk,log,mk_drop):
     """市民高架→麥帥二橋（左側分岔）：左邊 2 線接麥帥，其餘直行，最右側基隆路匯入的車道漸變收掉"""
-    h=pick(M,'市民高架道路',(1350.1,-313.6),'K',4);b=pick(M,'麥帥二橋',(1344.9,-314.3),'K',4);u0=snap(h,h.loc(b.g[0])[0]-14,False);n0=h.N(u0)
+    h=pick(M,'市民高架道路',(1343.5,-314.),'K',5);b=pick(M,'麥帥二橋',(1344.9,-314.3),'K',4);u0=snap(h,h.loc(b.g[0])[0]-14,False);n0=h.N(u0)
     ue=next(u for u in np.arange(6,90,1.) if abs(h.loc(b.at(u))[1])>(h.w(h.loc(b.at(u))[0])+b.w(u))/2+.2);ub=snap(b,ue+8,True);us=h.loc(b.at(ue))[0];u1=snap(h,next(u for u in np.arange(us+20,h.L-6,1.) if h.w(u)<9.4),True)
-    blank(M,h,u0,u1);blank(M,b,0,ub);t0,tb=h.t(u0),b.t(ub);o=lambda k:h.lane(u0,k,n0);x=lambda k:b.lane(ub,k,2)
-    C=lambda a,z:herm(h.p(u0,a),t0,b.p(ub,z),tb);line(mk,C(o(0)-1.75,x(0)-1.75),.15,None,1);line(mk,C((o(0)+o(1))/2,(x(0)+x(1))/2),.12,(4,6));R=C(o(1)+1.75,x(1)+1.75)
-    # 直行：車道 2、3 → 收窄後的兩線
-    f=lambda a,z:lambda u:a+(z-a)*ss((u-u0)/(u1-u0));e=lambda k:h.lane(u1,k,2);Lf=strip(h,u0,u1,f(o(2)-1.75,e(0)-1.75));gap=np.hypot(*(R[:,None,:2]-Lf[None,:,:2]).transpose(2,0,1)).min(1);g=int(np.argmax(gap>.5)) or 6;g2=int(np.argmin(np.hypot(*(Lf[:,:2]-R[g,:2]).T)))
-    line(mk,R[:g+1],.12,(4,6));line(mk,R[g:],.15);line(mk,Lf[g2:],.15,None,1);line(mk,strip(h,u0,u1,f((o(2)+o(3))/2,(e(0)+e(1))/2)),.12,(4,6))
+    blank(M,h,u0,u1);blank(M,b,0,ub);o=lambda k:h.lane(u0,k,n0);x=lambda k:b.lane(ub,k,2)
+    # 直行：車道 2、3 → 收窄後的兩線。支線右緣 R 與直行左緣 Lf 都換成主線座標比較：還沒分開以前是同一條虛線，分開後各自成邊線，不會交叉
+    f=lambda a,z:lambda u:a+(z-a)*ss((u-u0)/(u1-u0));e=lambda k:h.lane(u1,k,2)
+    def onh(x0,x1,s1=46.,n=40):      # 支線上的線（主線座標）：由主線線位漸變到支線自己的線位
+        q=[]
+        for s in np.linspace(0,ub,n): a=h.loc(b.p(s,x1)[:2]);q.append((a[0],x0+(a[1]-x0)*ss(s/s1),b.at(s)[2]))
+        return np.array([(u0,x0,h.at(u0)[2])]+[v for v in q if v[0]>u0+2])
+    hp=lambda u,l,y=None:np.r_[h.p(u,l)[:2],h.at(u)[2] if y is None else y];dr=lambda q:[hp(*v) for v in q]
+    line(mk,dr(onh(o(0)-1.75,x(0)-1.75)),.15,None,1);line(mk,dr(onh((o(0)+o(1))/2,(x(0)+x(1))/2)),.12,(4,6))
+    Rq=onh(o(1)+1.75,x(1)+1.75);U=np.arange(u0,u1+.1,2.);Ru=np.interp(U,Rq[:,0],Rq[:,1]);Lu=np.array([f(o(2)-1.75,e(0)-1.75)(u) for u in U]);d=Lu-Ru;on=U<=Rq[-1,0];c=np.flatnonzero((d<.35)&on);c=int(c[-1]) if len(c) else 0;uc=U[c];mid=lambda u:float(np.interp(u,U,(Ru+Lu)/2))
+    line(mk,[hp(u,mid(u)) for u in np.append(np.arange(u0,uc,3.),uc)],.12,(4,6)) if uc>u0+4 else None
+    fr=lambda u:ss((u-uc)/14);line(mk,[hp(v[0],mid(v[0])*(1-fr(v[0]))+v[1]*fr(v[0]) if v[0]<U[-1] else v[1],v[2]) for v in Rq if v[0]>=uc],.15);lf=lambda u:mid(u)*(1-fr(u))+float(np.interp(u,U,Lu))*fr(u) if u<Rq[-1,0] else float(np.interp(u,U,Lu));line(mk,[hp(u,lf(u)) for u in np.append(np.arange(uc,u1,3.),u1)],.15,None,1)
+    line(mk,strip(h,u0,u1,f((o(2)+o(3))/2,(e(0)+e(1))/2)),.12,(4,6))
     # 右側：基隆路入口匝道併入的車道，維持到一半再漸變收掉；邊線由匝道右緣接到主線右緣
-    r=pick(M,'基隆路入口匝道',(1363.,-318.),'R',6);ur=float(max(u for u in r.S if h.loc(r.at(u))[0]<u0)) if h.loc(r.at(0))[0]<u0 else 0.;blank(M,r,ur,r.L);X=np.array([h.loc(r.at(u)) for u in np.linspace(ur,r.L,20)]);er=r.w(r.L)/2-.85;ud=u0+(u1-u0)*.55
+    r=pick(M,'基隆路入口匝道',(1335.4,-291.7),'R',6);RM=h.loc(r.at(r.L))[0]<u0      # 匝道在分岔以前就併完：主線已是 4 線，只要右側邊線
+    if RM: line(mk,strip(h,u0,u1,f(o(3)+1.75,e(1)+1.75)),.15);ur=r.L
+    else: ur=float(max(u for u in r.S if h.loc(r.at(u))[0]<u0)) if h.loc(r.at(0))[0]<u0 else 0.;RM or blank(M,r,ur,r.L);X=np.array([h.loc(r.at(u)) for u in np.linspace(ur,r.L,20)]);er=r.w(r.L)/2-.85;ud=u0+(u1-u0)*.55
     right=lambda u:float(np.interp(u,X[:,0],X[:,1]+er)) if u<=X[-1,0] else (X[-1,1]+er)+(f(o(3)+1.75,e(1)+1.75)(u)-(X[-1,1]+er))*ss((u-X[-1,0])/(u1-X[-1,0]))
-    line(mk,strip(h,X[0,0],u1,lambda u:min(right(u),h.w(u)/2-.6) if u>X[-1,0] else right(u)),.15);line(mk,strip(h,u0,ud+12,f(o(3)+1.75,e(1)+1.75)),.2,(2,2))
-    for u in(ud-4,ud-34):
+    RM or line(mk,strip(h,X[0,0],u1,lambda u:min(right(u),h.w(u)/2-.6) if u>X[-1,0] else right(u)),.15);RM or line(mk,strip(h,u0,ud+12,f(o(3)+1.75,e(1)+1.75)),.2,(2,2))
+    for u in() if RM else(ud-4,ud-34):
         if u>u0+6: c=h.p(u,(f(o(3)+1.75,e(1)+1.75)(u)+right(u))/2);t=h.t(u);mk_drop.append([round(c[0]*100),round(c[1]*100),round(math.atan2(t[1],t[0])*1000),53,round(c[2]*100)])
     # 鼻端槽化線：麥帥右緣與主線左緣之間還是橋面的部分
-    z=float(h.loc(Lf[g2])[0])+4;lat=np.array([h.loc(q) for q in R[g:]])
-    while z<u1-4:
-        lo=max(float(np.interp(z,lat[:,0],lat[:,1],right=-99)),-h.w(z)/2+.6);hi=f(o(2)-1.75,e(0)-1.75)(z)
+    for z in np.arange(uc+3,us+1,3.2):
+        lo,hi=float(np.interp(z,Rq[:,0],Rq[:,1])),lf(z)
         if hi-lo>.7: line(mk,[h.p(z-min((hi-lo)*.5,2.5),lo),h.p(z,hi)],.4)
-        elif z>u0+50: break
-        z+=3.2
     log('橋面分岔 市民高架→麥帥二橋',f'主線 {u0:.0f}–{u1:.0f}、支線 0–{ub:.0f}')
 def merge(M,mk,log,mk_drop):
-    """麥帥二橋→市民高架（右側匯入）：主線第 3 線先收掉，麥帥 2 線接成外側兩線"""
-    h=pick(M,'市民高架道路',(1335.,-310.),'K',9)
-    b=pick(M,'麥帥二橋',(1336.,-310.),'K',4)
-    if h.loc(b.g[-1])[1]<0 or h.i==pick(M,'市民高架道路',(1350.1,-313.6),'K',4).i: h=next(Deck(M,i) for i,r in enumerate(M['rib']) if r[0]=='K' and M['names'][r[1]]=='市民高架道路' and i!=h.i and np.hypot(*(np.reshape(r[3],(-1,3))[:,:2]/10-(1336,-310)).T).min()<14)
-    ue=next(u for u in np.arange(b.L-4,b.L-90,-1.) if abs(h.loc(b.at(u))[1])>(h.w(h.loc(b.at(u))[0])+b.w(u))/2+.2);ub=snap(b,ue-6,False);uj=h.loc(b.g[-1])[0];n1=h.N(uj+24)
+    """麥帥二橋→市民高架（右側匯入）：主線 2 線（3 線時第 3 線先收掉）＋麥帥 2 線接成外側兩線"""
+    h=pick(M,'市民高架道路',(1329.5,-314.),'K',5)
+    b=pick(M,'麥帥二橋',(1326.6,-313.8),'K',4)
+    assert h.loc(b.g[-1])[1]>0
+    ue=next(u for u in np.arange(b.L-4,b.L-170,-1.) if abs(h.loc(b.at(u))[1])>(h.w(h.loc(b.at(u))[0])+b.w(u))/2+.2);ub=snap(b,ue-6,False);uj=h.loc(b.g[-1])[0];n1=h.N(uj+24)
     u0=snap(h,h.loc(b.at(ue))[0]-4,False);u1=snap(h,uj+34,True);nh=h.N(u0)
-    if n1<4 or nh!=3: log('橋面匯入：車道數變了，略過',nh,n1);return
-    blank(M,h,u0,u1);blank(M,b,ub,b.L);o=lambda k:h.lane(u0,k,nh);e=lambda k:h.lane(u1,k,n1);x=lambda k:b.lane(ub,k,2);tb,t1=b.t(ub),h.t(u1);f=lambda a,z:lambda u:a+(z-a)*ss((u-u0)/(u1-u0))
-    line(mk,strip(h,u0,u1,f(o(0)-1.75,e(0)-1.75)),.15,None,1);line(mk,strip(h,u0,u1,f((o(0)+o(1))/2,(e(0)+e(1))/2)),.12,(4,6))
-    C=lambda a,z:herm(b.p(ub,a),tb,h.p(u1,z),t1);Lb=C(x(0)-1.75,e(2)-1.75);Rh=strip(h,u0,u1,f(o(2)+1.75,e(2)-1.75));gap=np.hypot(*(Lb[:,None,:2]-Rh[None,:,:2]).transpose(2,0,1)).min(1);g=int(np.argmax(gap<.5)) or len(Lb)-6;g2=int(np.argmin(np.hypot(*(Rh[:,:2]-Lb[g,:2]).T)))
-    line(mk,Lb[:g+1],.15);line(mk,Rh[:g2+1],.15);line(mk,Lb[g:],.12,(4,6));line(mk,C((x(0)+x(1))/2,(e(2)+e(3))/2),.12,(4,6));line(mk,C(x(1)+1.75,e(3)+1.75),.15)
-    um=u0+(u1-u0)*.45;line(mk,strip(h,u0,um,f((o(1)+o(2))/2,(e(1)+e(2))/2)),.2,(2,2))
-    for q in range(3):      # 主線第 3 線的縮減箭頭
+    if n1<4 or nh not in(2,3): log('橋面匯入：車道數變了，略過',nh,n1);return
+    blank(M,h,u0,u1);blank(M,b,ub,b.L);o=lambda k:h.lane(u0,k,nh);e=lambda k:h.lane(u1,k,n1);x=lambda k:b.lane(ub,k,2);f=lambda a,z:lambda u:a+(z-a)*ss((u-u0)/(u1-u0))
+    T=lambda u,j:e(0)-1.75+h.w(u1)/2-h.w(u)/2+3.5*j      # 下游 4 線的第 j 條線，由主線左緣量
+    hp=lambda u,l,y=None:np.r_[h.p(u,l)[:2],h.at(u)[2] if y is None else y];U=np.append(np.arange(u0,u1,3.),u1);M_=lambda a,j:[hp(u,a+(T(u,j)-a)*ss((u-u0)/40)) for u in U]
+    line(mk,M_(o(0)-1.75,0),.15,None,1);line(mk,M_((o(0)+o(1))/2,1),.12,(4,6))
+    hu0=h.loc(b.at(ue)[:2])[0]
+    def B_(x1,j):      # 匯入側的線：由匝道線位漸變到下游線位（主線座標）
+        q=[]
+        for s in np.append(np.arange(ub,b.L,3.),b.L): a=h.loc(b.p(s,x1)[:2]);q.append((a[0],a[1]+(T(a[0],j)-a[1])*ss((a[0]-hu0)/46),b.at(s)[2]))
+        return np.array(q+[(u,T(u,j),h.at(u)[2]) for u in U if u>q[-1][0]+2])
+    dr=lambda q:[hp(*v) for v in q];line(mk,dr(B_((x(0)+x(1))/2,3)),.12,(4,6));line(mk,dr(B_(x(1)+1.75,4)),.15)
+    Lq=B_(x(0)-1.75,2);ao=o(nh-1)+1.75;Rl=lambda u:ao+(T(u,2)-ao)*ss((u-u0)/46);ll=lambda u:float(np.interp(u,Lq[:,0],Lq[:,1]));V=[u for u in U if u>=Lq[0,0]];c=next((u for u in V if ll(u)-Rl(u)<.35),V[-1]);mid=lambda u:(ll(u)+Rl(u))/2;fr=lambda u:ss((c-u)/14)
+    line(mk,[hp(v[0],mid(v[0])*(1-fr(v[0]))+v[1]*fr(v[0]) if v[0]>u0 else v[1],v[2]) for v in Lq if v[0]<=c],.15);line(mk,[hp(u,mid(u)*(1-fr(u))+Rl(u)*fr(u) if u>=Lq[0,0] else Rl(u)) for u in U if u<=c],.15);line(mk,[hp(u,mid(u)) for u in U if u>=c],.12,(4,6))
+    for z in np.arange(hu0+2,c-2,3.2):      # 鼻端槽化
+        lo,hi=Rl(z),ll(z)
+        if hi-lo>.7: line(mk,[h.p(z,lo),h.p(z+min((hi-lo)*.5,2.5),hi)],.4)
+    um=u0+(u1-u0)*.45;nh>2 and line(mk,strip(h,u0,um,f((o(1)+o(2))/2,(e(1)+e(2))/2)),.2,(2,2))
+    for q in range(3 if nh>2 else 0):      # 主線第 3 線的縮減箭頭
         s=u0-6-35*q
         if s>6 and h.N(s)==3: c=h.p(s,h.lane(s,2,3));t=h.t(s);mk_drop.append([round(c[0]*100),round(c[1]*100),round(math.atan2(t[1],t[0])*1000),53,round(c[2]*100)])
     log('橋面匯入 麥帥二橋→市民高架',f'主線 {u0:.0f}–{u1:.0f}、支線 {ub:.0f}–{b.L:.0f}',nh,'→',n1)

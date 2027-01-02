@@ -4,19 +4,21 @@
 //            col:拱肋色, org:吊桿與橫梁色}]
 //   ty:'pair' 街道用的雙肋拱：兩片橋面 hi（往 a→b）與 hi2（反向），拱肋在車道護欄與人行道之間（M.brw 第 6 欄要留出內緣），細直吊桿、上方橫梁加斜撐、兩端門形加腋；wb／wt 幾乎相等
 //   ty:'skew' 斜跨單拱：a、b 是兩端拱腳（分別在橋的兩側），拱面斜跨車道上空，斜吊索拉到兩側橋緣；hi 與 hi2 是左右兩片橋面，橋墩照一般橋面
+//   ty:'deck2' 雙層橋、中央單片拱：上層 hi（a→b 的反向）與 hi2、下層 lo 與 lo2，四片橋面左右對稱；拱肋立在上層兩向之間，由下層橋面起腳；
+//      arch:拱肋全長, wo:外側立柱離中線, col:鋼構黃, 其餘同上。上下層之間有三排立柱，兩端有大斜撐與端柱
 // 拱跨內的一般橋墩由 archSkip 取消，兩端的雙柱墩在這裡畫。
 // 範例：環東大道跨基隆河（成功橋東側）。依 2024 正射影像與 2026-11 河濱街景：箱形拱肋內傾、上方 9 道橫梁、上下層橋面之間有吊柱。
 const archF=A=>{if(A.F!==undefined)return A.F;const[ax,az]=A.a,[bx,bz]=A.b,L=Math.hypot(bx-ax,bz-az),tx=(bx-ax)/L,tz=(bz-az)/L,rb=i=>i===undefined?null:WD.rib.find(r=>r.ri===i),hi=rb(A.hi),lo=rb(A.lo);if(!hi||A.lo!==undefined&&!lo)return A.F=null;/* 局部檢查時橋面不在範圍內 */
   const yAt=r=>{let m=null;return u=>{const q=ribNear(r,ax+tx*u,az+tz*u);return q.y}};
   return A.F={L,tx,tz,nx:-tz,nz:tx,hi,lo,h2:rb(A.hi2),yH:yAt(hi),yL:lo&&yAt(lo),p:(u,o)=>[ax+tx*u-tz*o,az+tz*u+tx*o]}};
 // 橋面 r 上的點是否在拱跨內（不立一般橋墩）
-const archSkip=(r,x,z)=>(M.arch||[]).some(A=>{if(A.ty==='skew'||r.ri!==A.hi&&r.ri!==A.lo&&r.ri!==A.hi2)return false;const F=archF(A);if(!F)return false;const u=(x-A.a[0])*F.tx+(z-A.a[1])*F.tz;return u>-9&&u<F.L+9});
+const archSkip=(r,x,z)=>(M.arch||[]).some(A=>{if(A.ty==='skew'||r.ri!==A.hi&&r.ri!==A.lo&&r.ri!==A.hi2&&r.ri!==A.lo2)return false;const F=archF(A);if(!F)return false;const u=(x-A.a[0])*F.tx+(z-A.a[1])*F.tz;return u>-9&&u<F.L+9});
 const ARCH_PIER={o:4.15,rx:1.25,rt:1.05}; // 雙柱墩：柱中心離中線、橫向與順向半寬
 // 先登記兩端墩柱與拱肋的淨空，其他橋墩、路燈、行道樹會讓開
-function archOcc(){for(const A of M.arch||[]){const F=archF(A);if(!F)continue;if(A.ty){archOcc2(A,F);continue}const Y=u=>(F.yL||F.yH)(u),ry=Math.atan2(F.tx,F.tz);
+function archOcc(){for(const A of M.arch||[]){const F=archF(A);if(!F)continue;if(A.ty==='deck2'){archOcc3(A,F);continue}if(A.ty){archOcc2(A,F);continue}const Y=u=>(F.yL||F.yH)(u),ry=Math.atan2(F.tx,F.tz);
   for(const u of[0,F.L])for(const s of[-1,1]){const c=F.p(u,s*ARCH_PIER.o);OCC.put(OCC.rect(c[0],c[1],ry,-ARCH_PIER.rx-.2,ARCH_PIER.rx+.2,-ARCH_PIER.rt-.2,ARCH_PIER.rt+.2),-3,Y(u)-1,'r');(WD.pil??=[]).push([c[0],c[1],1.45,Y(u)-1])}
   for(const s of[-1,1])for(let u=0;u<F.L;u+=12){const v=Math.min(F.L,u+12),h=w=>A.rise-(A.rise+A.foot)*(2*w/F.L-1)**2,y=Math.min(F.yH(u),F.yH(v)),P=[[u,A.wt-1],[v,A.wt-1],[v,A.wb+1],[u,A.wb+1]].map(([w,o])=>F.p(w,o*s));OCC.put(P,y-A.foot-1.5,y+Math.max(h(u),h(v),h((u+v)/2))+1.2,'l')}}}
-function lmArch(){for(const A of M.arch||[]){const F=archF(A);if(!F)continue;if(A.ty){archB(A,F);continue}
+function lmArch(){for(const A of M.arch||[]){const F=archF(A);if(!F)continue;if(A.ty==='deck2'){archD(A,F);continue}if(A.ty){archB(A,F);continue}
   const{L,tx,tz,nx,nz,p}=F,GY=A.col||'#aaa6a4',GD='#8f8b89',OR=A.org||'#dc6a38',OD='#b9552b',m=p(L/2,0),b=new LB(m[0],m[1],0),ry=Math.atan2(-tz,tx);
   const q=(u,o,y)=>{const c=p(u,o);return[c[0]-m[0],y,c[1]-m[1]]},K=A.rise+A.foot,h=u=>A.rise-K*(2*u/L-1)**2,YM=F.yH(L/2),yr=u=>YM+h(u),lat=u=>lerp(A.wb,A.wt,(h(u)+A.foot)/K),yh=F.yH,yl=F.yL;
   const bx=(u,o,y,du,H,dz,e)=>{const c=q(u,o,0);b.box(c[0],y,c[2],du,H,dz,ry,e||{})};          // du 順橋向、dz 橫向
@@ -81,4 +83,36 @@ function archB(A,F){const{L,tx,tz,nx,nz,p}=F,{K,YM,h,y:yr}=archH(A,F),sk=A.ty===
         b.c('#dfe9ec',.35).t(8);b.tube([[c[0]-m[0],yr(u)-T_*dY(u)+.05,c[1]-m[1]],[E[0]-m[0],E[1]+.35,E[2]-m[1]]],.045,6);b.c(C,.45).t(0);b.box(E[0]-m[0]+tz1*sg*.35,E[1]-.75,E[2]-m[1]-tx1*sg*.35,.75,.7,1.3,Math.atan2(-tz1,tx1),{bot:1});b.box(E[0]-m[0],E[1]-.1,E[2]-m[1],.5,.5,.34,Math.atan2(-tz1,tx1))}}
     // 拱腳：混凝土座
     for(const[u,e]of[[0,1],[L,-1]]){const c=p(u,0),g=Math.min(GND.terr(c[0],c[1]),0);b.c('#a8a49b',.9).t(2,1.6);b.push(c[0]-m[0],0,c[1]-m[1],ry);const P=[[-2,1.5],[2,1.5],[2,-1.5],[-2,-1.5]];b.prism(P,g-1.5,Math.max(g,GND.terr(c[0],c[1]))+.7);b.wall(P,-2,.8);b.pop();b.t(0)}}
+  b.done(1500)}
+
+// ── 雙層橋、中央單片拱 ──
+// 範例：麥帥一橋（2025-05 街景、2024 正射影像）：上層環東大道、下層南京東路；黃色箱形拱立在中央，吊柱是寬扁的箱柱，上下層之間三排黃色立柱，邊梁為灰色箱梁
+const archU3=A=>{const L=Math.hypot(A.b[0]-A.a[0],A.b[1]-A.a[1]),n=Math.round(L/A.panel);return[...Array(n+1)].map((_,i)=>L*i/n)};
+const archR3=(A,F)=>{const Ra=A.arch,K=A.rise+A.foot,c=F.L/2;return{Ra,K,h:u=>A.rise-K*(2*(u-c)/Ra)**2,in:u=>Math.abs(u-c)<Ra/2,y:u=>F.yH(u)+A.rise-K*(2*(u-c)/Ra)**2}};
+function archOcc3(A,F){const R=archR3(A,F),put=(u0,u1,o0,o1,a,b)=>OCC.put([[u0,o0],[u1,o0],[u1,o1],[u0,o1]].map(([u,o])=>F.p(u,o)),a,b,'l');
+  for(let u=F.L/2-R.Ra/2;u<F.L/2+R.Ra/2;u+=6)put(u,u+6,-.9,.9,F.yL(u),Math.max(R.y(u),R.y(u+6))+1.3);
+  for(const s of[-1,1]){const a=s*(A.wo-.5),b=s*(A.wo+.5);put(0,F.L,Math.min(a,b),Math.max(a,b),F.yL(0)-2.4,F.yH(0)+.1)}
+  for(const u of[0,F.L])for(const o of[-1,-.36,.36,1]){const c=F.p(u,o*(A.wo-1.6));OCC.put(OCC.circ(c[0],c[1],1.5),-3,F.yL(u)-1,'r');(WD.pil??=[]).push([c[0],c[1],1.2,F.yL(u)-1])}}
+function archD(A,F){const{L,tx,tz,nx,nz,p,yH,yL}=F,R=archR3(A,F),YE=A.col||'#ac833c',YD=A.cod||'#916b2f',GY='#a9adae',GD='#8d9193',CN='#a8a49b',m=p(L/2,0),b=new LB(m[0],m[1],0),ry=Math.atan2(-tz,tx),WO=A.wo,US=archU3(A),pn=US[1];
+  const q=(u,o,y)=>{const c=p(u,o);return[c[0]-m[0],y,c[1]-m[1]]},bx=(u,o,y,du,H,dz)=>{const c=q(u,o,0);b.box(c[0],y,c[2],du,H,dz,ry,{bot:1})};
+  const beam=(a,c,w,t)=>{const dx=c[0]-a[0],dy=c[2]-a[2],l=Math.hypot(dx,dy)||1,ux=-dy/l*t/2,uy=dx/l*t/2,f=(v,s,o)=>q(v[0]+ux*s,v[1]+o,v[2]+uy*s);b.hex([f(a,-1,-w),f(c,-1,-w),f(c,-1,w),f(a,-1,w)].reverse(),[f(a,1,-w),f(c,1,-w),f(c,1,w),f(a,1,w)].reverse())};
+  const sw=(o,y,prof,col,r,n=30,ty=30)=>{const P=[];for(let i=0;i<=n;i++){const u=L*i/n,c=q(u,o,y(u));P.push([...c,nx,nz])}b.c(col,r).t(ty,pn).sweep(P,prof,{cap:1})},rc=(w,a,c)=>[[-w,a],[w,a],[w,c],[-w,c]];
+  // 拱肋：箱形，上下翼板外挑
+  const N=76,u0=L/2-R.Ra/2,rib=(w,t0,t1)=>{const Q=[];for(let i=0;i<=N;i++){const u=u0+R.Ra*i/N,sl=4*R.K/R.Ra*(2*(u-L/2)/R.Ra),k=Math.hypot(1,sl);Q.push([[-w,t0*k],[w,t0*k],[w,t1*k],[-w,t1*k]].map(([a,y])=>q(u,a,R.y(u)+y)))}for(let i=0;i<N;i++)for(let k=0;k<4;k++){const c=Q[i],d=Q[i+1],k1=(k+1)%4;b.quad(c[k],d[k],d[k1],c[k1],R.Ra*i/N)}b.quad(...Q[0]);const e=Q.at(-1);b.quad(e[3],e[2],e[1],e[0])};
+  b.c(YE,.50).t(30,pn);rib(.55,-.85,.85);b.c(YD,.55);rib(.68,.78,.92);rib(.68,-.92,-.78);
+  // 中央吊柱（拱→上層）與中央立柱（上層→下層）
+  b.t(30,-7.2);for(const[i,u]of US.entries()){const e=i===0||i===US.length-1,Yu=yH(u),Yl=yL(u),h=R.in(u)?R.h(u):-99;
+    if(h>2.2){b.c(YE,.52);bx(u,0,Yu-.1,.62,h-.7,.46);b.c(YD,.57);for(const d of[-.33,.33])bx(u+d,0,Yu-.1,.06,h-.72,.58);bx(u,0,Yu-.05,.95,.5,.8)}
+    const top=Yu-1.55;if(!(h<1.6&&h>-(Yu-Yl)-1)){b.c(YE,.52);bx(u,0,Yl-.1,e?.95:.62,top-Yl+.15,e?.9:.5)}
+    for(const s of[-1,1]){b.c(YE,.52);bx(u,s*WO,Yl-.55,e?1.05:.6,Yu-1.5-Yl+.6,e?.86:.5);if(!e){b.c(YD,.57);for(const d of[-.31,.31])bx(u+d,s*WO,Yl-.55,.05,Yu-1.5-Yl+.6,.6)}}
+    // 橫梁
+    b.c(GD,.58);bx(u,0,Yu-1.55,.5,.95,2*WO-.5);bx(u,0,Yl-2.15,.55,1.5,2*WO-.5)}
+  // 兩端大斜撐：端柱下緣斜上到第二根立柱頂
+  b.t(30,60);  for(const[u,e]of[[0,1],[L,-1]])for(const o of[-WO,0,WO]){const v=u+e*pn;if(o===0&&R.in(v)&&R.h(v)>-7&&R.h(v)<1)continue;b.c(YE,.52);beam([u+e*.3,o,yL(u)+.1],[v-e*.25,o,yH(v)-1.5],o?.3:.26,.72)}
+  // 邊梁與中央分隔帶的橋面板
+  for(const s of[-1,1]){sw(s*WO,yH,rc(.42,-1.75,-.02),GY,.5);sw(s*WO,yH,rc(.5,-1.82,-1.7),GD,.55);sw(s*WO,yL,rc(.46,-2.5,-.06),GY,.5);sw(s*WO,yL,rc(.55,-2.58,-2.45),GD,.55);sw(s*WO*.36,yL,rc(.4,-2.4,-.9),GD,.58)}
+  const hw=A.mid;sw(0,yH,rc(hw,-.42,-.03),CN,.9,30,0);sw(0,yL,rc(hw,-.45,-.03),CN,.9,30,0);
+  // 兩端：端橫梁、支承、多柱墩
+  for(const[u,e]of[[0,1],[L,-1]]){const Y=yL(u),top=Y-2.62;b.c(GY,.56).t(30,60);bx(u+e*.7,0,Y-2.5,1.2,1.9,2*WO-.6);b.c('#5f5d5a',.75).t(0);for(const o of[-WO+.2,-WO*.36,WO*.36,WO-.2])bx(u+e*.7,o,top,.95,.24,.95);
+    b.c(CN,.9).t(2,1.6);const c=p(u,0);b.push(c[0]-m[0],0,c[1]-m[1],ry);b.prism([[-1.3,WO+.9],[1.3,WO+.9],[1.3,-WO-.9],[-1.3,-WO-.9]],top-1.75,top,{bot:1});for(const o of[-1,-.36,.36,1]){const z=-o*(WO-1.6),P=[...Array(18)].map((_,i)=>[Math.cos(-i*PI/9)*1.02,z+Math.sin(-i*PI/9)*1.02].map(v=>v)),g=p(u,o*(WO-1.6)),t=GND.terr(g[0],g[1]);b.prism(P.slice().reverse(),Math.min(t,0)-1.6,top-1.7);b.wall(P.slice().reverse(),Math.max(t,-3)-.3,top-1.75)}b.pop();b.t(0)}
   b.done(1500)}
